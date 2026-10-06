@@ -9,6 +9,7 @@ import { EXPERIENCE_LEVEL_OPTIONS } from "@/lib/leads/experience-level";
 import { logAdminAction, requireAdminAction } from "@/lib/admin";
 import { insertLeadWithEnquiryNumber } from "@/lib/leads/allocate-enquiry-number";
 import { phoneKey } from "@/lib/leads/phone";
+import { classifyCourseGroup, isCourseGroup } from "@/lib/leads/course-group";
 
 /**
  * Details the COUNSELLOR fills in, not the visitor.
@@ -32,7 +33,9 @@ const counsellorFields = {
 
 const updateLeadSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
-  email: z.string().email("Please enter a valid email address."),
+  // WhatsApp and walk-in enquiries often come with no email; requiring one
+  // made those leads impossible to edit after they were imported.
+  email: z.string().email("Please enter a valid email address.").or(z.literal("")),
   phone: z.string().min(10, "Please enter a valid phone number."),
   courseInterest: z.string().optional(),
   experienceLevel: z.enum(EXPERIENCE_LEVEL_OPTIONS).or(z.literal("")).optional(),
@@ -257,4 +260,43 @@ export async function deleteLead(id: number): Promise<ActionResult> {
     success: true,
     message: "Lead deleted successfully.",
   };
+}
+
+/**
+ * Move a lead to another course group on the leads sheet.
+ *
+ * Passing the group the classifier would pick anyway stores null instead, so
+ * the lead keeps following its course interest if that is corrected later;
+ * only a genuine override is pinned.
+ */
+export async function setLeadCourseGroup(id: number, group: string): Promise<ActionResult> {
+  await requireAdminAction();
+
+  if (!isCourseGroup(group)) {
+    return { success: false, message: "Unknown course group." };
+  }
+
+  const existing = await db.select().from(leads).where(eq(leads.id, id)).limit(1);
+  const lead = existing[0];
+  if (!lead) {
+    return { success: false, message: "Lead not found." };
+  }
+
+  const pinned = classifyCourseGroup(lead.courseInterest) === group ? null : group;
+  await db
+    .update(leads)
+    .set({ courseGroup: pinned, updatedAt: new Date() })
+    .where(eq(leads.id, id));
+
+  revalidatePath("/admin/leads");
+
+  await logAdminAction({
+    action: "lead.course_group",
+    entityType: "lead",
+    entityId: id,
+    summary: `Moved lead "${lead.name}" to ${group}`,
+    metadata: { from: lead.courseGroup, to: group, pinned: pinned !== null },
+  });
+
+  return { success: true, message: `Moved to ${group}.` };
 }

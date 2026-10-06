@@ -239,6 +239,16 @@ export const leads = sqliteTable(
   closedAt: integer("closed_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  /**
+   * The course group (one of COURSE_GROUPS, lib/leads/course-group.ts) this
+   * lead is filed under on the admin leads sheet.
+   *
+   * Null means "classify from courseInterest" — the normal case, so a new
+   * website enquiry lands on the right tab with nobody touching it. Set only
+   * when a counsellor moves a lead by hand or an import carried an explicit
+   * group, and that choice then sticks even if the classifier changes.
+   */
+  courseGroup: text("course_group"),
 },
   (table) => [
     // Every duplicate check is a lookup on this column, on every website

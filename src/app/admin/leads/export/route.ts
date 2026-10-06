@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { leads } from "@/db/schema";
 import { isAdmin } from "@/lib/auth";
 import { buildSourceCondition } from "@/lib/leads/source-filter";
+import { effectiveCourseGroup } from "@/lib/leads/course-group";
 import { csvDateTime, csvResponse, toCsv } from "@/lib/reports/csv";
 
 export async function GET(request: NextRequest) {
@@ -48,6 +49,7 @@ export async function GET(request: NextRequest) {
       "Name",
       "Email",
       "Phone",
+      "Course Group",
       "Course",
       "Mode of Learning",
       "Experience",
@@ -56,12 +58,14 @@ export async function GET(request: NextRequest) {
       "Assigned To",
       "Follow Up Date",
       "Created At",
+      "Remark",
     ],
     rows.map((lead) => [
       lead.id,
       lead.name,
       lead.email,
       lead.phone,
+      effectiveCourseGroup(lead),
       lead.courseInterest,
       lead.modePreference,
       lead.experienceLevel,
@@ -70,6 +74,7 @@ export async function GET(request: NextRequest) {
       lead.assignedTo,
       csvDateTime(lead.followUpDate),
       csvDateTime(lead.createdAt),
+      lead.notes,
     ]),
   );
 
