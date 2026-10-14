@@ -20,7 +20,7 @@ import {
   courseLocations,
   getCourseLocationCombo,
 } from "@/data/course-locations";
-import { getCourse } from "@/data/courses";
+import { getCategory, getCourse } from "@/data/courses";
 import { getNeighbourhood } from "@/data/locations";
 import { siteConfig } from "@/data/site-config";
 import { buildPageMetadata } from "@/lib/seo";
@@ -64,6 +64,22 @@ export default async function CourseLocationPage({
   // duplicating data.
   const course = getCourse(combo.courseSlug);
   const location = getNeighbourhood(combo.locationSlug);
+  const category = course ? getCategory(course.categorySlug) : undefined;
+  const courseHref = course
+    ? `/courses/${course.categorySlug}/${course.slug}`
+    : undefined;
+
+  // The breadcrumb places this page UNDER its canonical course, not beside
+  // it. With Home > Courses > combo, Google read the 125 area pages as peers
+  // of the course pages and indexed the area variant instead: in Oct 2026 the
+  // "data science" queries went to data-science-in-deccan while the main Data
+  // Science page sat in "Crawled - currently not indexed".
+  const trail = [
+    ...(category
+      ? [{ name: category.name, href: `/courses/${category.slug}` }]
+      : []),
+    ...(course && courseHref ? [{ name: course.title, href: courseHref }] : []),
+  ];
 
   // Build the opening summary from as many intro paragraphs as it takes to
   // carry a real answer (~40 words). Some combos open with a single short
@@ -103,6 +119,7 @@ export default async function CourseLocationPage({
         items={[
           { name: "Home", url: "/" },
           { name: "Courses", url: "/courses" },
+          ...trail.map((t) => ({ name: t.name, url: t.href })),
           { name: combo.shortLabel, url: `/courses/in/${combo.slug}` },
         ]}
       />
@@ -116,6 +133,7 @@ export default async function CourseLocationPage({
               variant="light"
               items={[
                 { name: "Courses", href: "/courses" },
+                ...trail,
                 { name: combo.shortLabel },
               ]}
             />
@@ -171,6 +189,20 @@ export default async function CourseLocationPage({
               iso={EVERGREEN_LAST_REVIEWED}
               className="text-xs md:text-sm text-muted-foreground !mt-0 !mb-2"
             />
+            {/* In-body link to the canonical course, with the query it should
+                rank for as the anchor. The card further down links there too,
+                but a card's anchor is its whole text block. */}
+            {course && courseHref && (
+              <p className="text-lg leading-relaxed text-foreground">
+                This page covers {course.title} for students in{" "}
+                {location?.name ?? "this area"}. The full curriculum, fees and
+                batch dates are on the main{" "}
+                <Link href={courseHref} className="text-primary font-medium hover:underline">
+                  {course.title} training in Pune
+                </Link>{" "}
+                page.
+              </p>
+            )}
             {/* First intro paragraph is promoted to the definitive-answer
                 block so this page opens with a self-contained summary in its
                 highest-weighted chunk, instead of leading with narrative.
