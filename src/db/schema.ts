@@ -407,6 +407,16 @@ export const batchStudents = sqliteTable(
     addedByUserId: text("added_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    /**
+     * The fee decided for this student in this batch, in PAISE (see
+     * src/lib/admissions/money.ts). Null until someone decides it.
+     * `finalFee` is always courseFee - discount, worked out on the server.
+     */
+    courseFee: integer("course_fee"),
+    discount: integer("discount").notNull().default(0),
+    finalFee: integer("final_fee"),
+    feeNote: text("fee_note"),
+    feeDecidedAt: integer("fee_decided_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -418,6 +428,137 @@ export const batchStudents = sqliteTable(
 );
 
 export type BatchStudent = typeof batchStudents.$inferSelect;
+
+/**
+ * The instalment plan for one student in one batch: what is due, and when.
+ * Replaced as a whole when the plan is edited; payments are never tied to a
+ * single instalment — they are applied to the plan in date order, so paying
+ * early or in odd amounts never needs bookkeeping.
+ */
+export const feeInstallments = sqliteTable(
+  "fee_installments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    batchStudentId: integer("batch_student_id")
+      .notNull()
+      .references(() => batchStudents.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    dueDate: integer("due_date", { mode: "timestamp" }).notNull(),
+    /** Paise. */
+    amount: integer("amount").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("fee_installments_student_idx").on(table.batchStudentId)],
+);
+
+export const FEE_PAYMENT_MODES = ["CASH", "UPI", "CARD", "BANK_TRANSFER", "CHEQUE"] as const;
+export type FeePaymentMode = (typeof FEE_PAYMENT_MODES)[number];
+
+/**
+ * A fee payment, and its receipt.
+ *
+ * Receipts are never deleted: a mistake is CANCELLED (cancelledAt + reason)
+ * and stops counting towards what was paid, but its number stays used, so
+ * a receipt the student holds can always be found. Numbers come from
+ * reference_counters (scope "RCPT"), like enquiry numbers, so they are never
+ * handed out twice.
+ */
+export const feePayments = sqliteTable(
+  "fee_payments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    batchStudentId: integer("batch_student_id")
+      .notNull()
+      .references(() => batchStudents.id, { onDelete: "restrict" }),
+    leadId: integer("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "restrict" }),
+    /** RCPT-2026-0001 */
+    receiptNumber: text("receipt_number").notNull(),
+    /** Paise. */
+    amount: integer("amount").notNull(),
+    paidAt: integer("paid_at", { mode: "timestamp" }).notNull(),
+    mode: text("mode").notNull(),
+    /** UPI transaction id, cheque number, etc. */
+    reference: text("reference"),
+    note: text("note"),
+    createdByUserId: text("created_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    cancelledAt: integer("cancelled_at", { mode: "timestamp" }),
+    cancelReason: text("cancel_reason"),
+  },
+  (table) => [
+    uniqueIndex("fee_payments_receipt_idx").on(table.receiptNumber),
+    index("fee_payments_student_idx").on(table.batchStudentId),
+  ],
+);
+
+export type FeeInstallment = typeof feeInstallments.$inferSelect;
+export type FeePayment = typeof feePayments.$inferSelect;
+
+/**
+ * The current fee for each course, online and offline, in PAISE.
+ *
+ * Courses themselves live in courses.ts (see docs/lead-crm.md); this table
+ * only holds what the office charges, so a fee change is a click in
+ * /admin/course-fees rather than a deploy. Null means "not set yet".
+ * It is the starting point when a student's fee is decided in a batch; the
+ * fee actually agreed with each student is kept on batch_students.
+ */
+export const courseFees = sqliteTable("course_fees", {
+  courseSlug: text("course_slug").primaryKey(),
+  onlineFee: integer("online_fee"),
+  offlineFee: integer("offline_fee"),
+  note: text("note"),
+  updatedByUserId: text("updated_by_user_id").references(() => user.id, {
+    onDelete: "set null",
+  }),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type CourseFee = typeof courseFees.$inferSelect;
+
+/**
+ * The fee talked through with a lead, before (or while) they join a batch:
+ * the course and mode, the standard fee at the time (from course_fees), the
+ * discount offered, and the instalments proposed. One per lead, overwritten
+ * as the discussion moves on; each save is also a line in the follow-up
+ * history.
+ *
+ * It is a proposal. The fee actually charged is on batch_students, and
+ * "Apply to batch" copies this across when the student joins.
+ */
+export const leadFeeDiscussions = sqliteTable("lead_fee_discussions", {
+  leadId: integer("lead_id")
+    .primaryKey()
+    .references(() => leads.id, { onDelete: "cascade" }),
+  courseSlug: text("course_slug").notNull(),
+  /** "online" | "offline" */
+  mode: text("mode").notNull(),
+  /** All in PAISE. */
+  standardFee: integer("standard_fee").notNull(),
+  discount: integer("discount").notNull().default(0),
+  finalFee: integer("final_fee").notNull(),
+  /** JSON: [{ "dueDate": "2026-11-01", "amount": 1000000 }, ...] */
+  installments: text("installments").notNull().default("[]"),
+  note: text("note"),
+  updatedByUserId: text("updated_by_user_id").references(() => user.id, {
+    onDelete: "set null",
+  }),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type LeadFeeDiscussion = typeof leadFeeDiscussions.$inferSelect;
 
 export const DEMO_SESSION_STATUS = ["scheduled", "completed", "cancelled"] as const;
 export type DemoSessionStatus = (typeof DEMO_SESSION_STATUS)[number];

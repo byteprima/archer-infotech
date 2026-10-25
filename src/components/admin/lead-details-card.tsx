@@ -92,11 +92,14 @@ export function LeadDetailsCard({
   lead,
   enquiryDate,
   courseGroup,
+  aside,
 }: {
   lead: Lead;
   /** Formatted on the server so the timezone matches the rest of the admin. */
   enquiryDate: string;
   courseGroup: string;
+  /** Shown beside the details (the Profile Link). */
+  aside?: React.ReactNode;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -150,136 +153,139 @@ export function LeadDetailsCard({
         )}
       </CardHeader>
 
-      <CardContent className="pt-2">
-        {editing ? (
-          <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="ld-name">Name</Label>
-              <Input id="ld-name" value={formData.name} onChange={set("name")} />
-              {errors.name && <p className="text-sm text-red-500">{errors.name[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ld-phone">Contact Number</Label>
-              <Input id="ld-phone" value={formData.phone} onChange={set("phone")} />
-              {errors.phone && <p className="text-sm text-red-500">{errors.phone[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ld-email">Email</Label>
-              <Input id="ld-email" type="email" value={formData.email} onChange={set("email")} />
-              {errors.email && <p className="text-sm text-red-500">{errors.email[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ld-source">Source</Label>
-              <select id="ld-source" className={SELECT} value={formData.source} onChange={set("source")}>
-                <option value="">Not recorded</option>
-                {sourceOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {sourceLabel(option)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ld-experience">Experience</Label>
-              <select
-                id="ld-experience"
-                className={SELECT}
-                value={formData.experienceLevel}
-                onChange={set("experienceLevel")}
-              >
-                <option value="">Not recorded</option>
-                {EXPERIENCE_LEVEL_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="ld-mode">Mode</Label>
-              <select id="ld-mode" className={SELECT} value={formData.modePreference} onChange={set("modePreference")}>
-                <option value="">Not stated</option>
-                {MODE_PREFERENCE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {MODE_PREFERENCE_LABELS[option] ?? option}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <CoursePickerField
-                id="ld-course"
-                label="Course Interested In"
-                value={formData.courseInterest || ""}
-                onChange={(courseInterest) => setFormData((current) => ({ ...current, courseInterest }))}
-                customHint="Anything the caller asked about that isn't in the catalogue."
-              />
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="ld-message">Message</Label>
-              <Textarea id="ld-message" rows={4} value={formData.message} onChange={set("message")} />
-            </div>
-            <div className="flex gap-2 md:col-span-2">
-              <Button type="submit" disabled={pending}>
-                {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                Save Changes
-              </Button>
-              <Button type="button" variant="ghost" onClick={cancel} disabled={pending}>
-                <X className="mr-2 h-4 w-4" />
-                Cancel
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Field icon={Hash} label="Enquiry No.">
-              <span className="font-mono">{lead.enquiryNumber ?? `#${lead.id}`}</span>
-            </Field>
-            <Field icon={CalendarDays} label="Enquiry Date">
-              {enquiryDate}
-            </Field>
-            <Field icon={Signpost} label="Source">
-              {sourceLabel(lead.source)}
-            </Field>
-            <Field icon={User} label="Name">
-              {lead.name}
-            </Field>
-            <Field icon={Phone} label="Contact Number">
-              {lead.phone && (
-                <span className="flex items-center gap-2">
-                  <a href={`tel:${lead.phone}`} className="tabular-nums hover:underline">
-                    {lead.phone}
+      <CardContent className={`pt-2 ${aside ? "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]" : ""}`}>
+        <div className="min-w-0">
+          {editing ? (
+            <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="ld-name">Name</Label>
+                <Input id="ld-name" value={formData.name} onChange={set("name")} />
+                {errors.name && <p className="text-sm text-red-500">{errors.name[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-phone">Contact Number</Label>
+                <Input id="ld-phone" value={formData.phone} onChange={set("phone")} />
+                {errors.phone && <p className="text-sm text-red-500">{errors.phone[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-email">Email</Label>
+                <Input id="ld-email" type="email" value={formData.email} onChange={set("email")} />
+                {errors.email && <p className="text-sm text-red-500">{errors.email[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-source">Source</Label>
+                <select id="ld-source" className={SELECT} value={formData.source} onChange={set("source")}>
+                  <option value="">Not recorded</option>
+                  {sourceOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {sourceLabel(option)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-experience">Experience</Label>
+                <select
+                  id="ld-experience"
+                  className={SELECT}
+                  value={formData.experienceLevel}
+                  onChange={set("experienceLevel")}
+                >
+                  <option value="">Not recorded</option>
+                  {EXPERIENCE_LEVEL_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-mode">Mode</Label>
+                <select id="ld-mode" className={SELECT} value={formData.modePreference} onChange={set("modePreference")}>
+                  <option value="">Not stated</option>
+                  {MODE_PREFERENCE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {MODE_PREFERENCE_LABELS[option] ?? option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <CoursePickerField
+                  id="ld-course"
+                  label="Course Interested In"
+                  value={formData.courseInterest || ""}
+                  onChange={(courseInterest) => setFormData((current) => ({ ...current, courseInterest }))}
+                  customHint="Anything the caller asked about that isn't in the catalogue."
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="ld-message">Message</Label>
+                <Textarea id="ld-message" rows={4} value={formData.message} onChange={set("message")} />
+              </div>
+              <div className="flex gap-2 md:col-span-2">
+                <Button type="submit" disabled={pending}>
+                  {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                  Save Changes
+                </Button>
+                <Button type="button" variant="ghost" onClick={cancel} disabled={pending}>
+                  <X className="mr-2 h-4 w-4" />
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              <Field icon={Hash} label="Enquiry No.">
+                <span className="font-mono">{lead.enquiryNumber ?? `#${lead.id}`}</span>
+              </Field>
+              <Field icon={CalendarDays} label="Enquiry Date">
+                {enquiryDate}
+              </Field>
+              <Field icon={Signpost} label="Source">
+                {sourceLabel(lead.source)}
+              </Field>
+              <Field icon={User} label="Name">
+                {lead.name}
+              </Field>
+              <Field icon={Phone} label="Contact Number">
+                {lead.phone && (
+                  <span className="flex items-center gap-2">
+                    <a href={`tel:${lead.phone}`} className="tabular-nums hover:underline">
+                      {lead.phone}
+                    </a>
+                    <CallQrButton phone={lead.phone} name={lead.name} />
+                  </span>
+                )}
+              </Field>
+              <Field icon={Mail} label="Email">
+                {lead.email && (
+                  <a href={`mailto:${lead.email}`} className="break-all hover:underline">
+                    {lead.email}
                   </a>
-                  <CallQrButton phone={lead.phone} name={lead.name} />
-                </span>
-              )}
-            </Field>
-            <Field icon={Mail} label="Email">
-              {lead.email && (
-                <a href={`mailto:${lead.email}`} className="break-all hover:underline">
-                  {lead.email}
-                </a>
-              )}
-            </Field>
-            <Field icon={BookOpen} label="Course Interested In">
-              {lead.courseInterest}
-            </Field>
-            <Field icon={Layers} label="Course Group">
-              {courseGroup}
-            </Field>
-            <Field icon={Briefcase} label="Experience">
-              {lead.experienceLevel}
-            </Field>
-            <Field icon={MonitorSmartphone} label="Mode">
-              {lead.modePreference && (MODE_PREFERENCE_LABELS[lead.modePreference] ?? lead.modePreference)}
-            </Field>
-            <Field icon={MessageSquareText} label="Message" wide>
-              {lead.message && (
-                <p className="whitespace-pre-wrap rounded-lg bg-muted/50 px-3 py-2 font-normal">{lead.message}</p>
-              )}
-            </Field>
-          </dl>
-        )}
+                )}
+              </Field>
+              <Field icon={BookOpen} label="Course Interested In">
+                {lead.courseInterest}
+              </Field>
+              <Field icon={Layers} label="Course Group">
+                {courseGroup}
+              </Field>
+              <Field icon={Briefcase} label="Experience">
+                {lead.experienceLevel}
+              </Field>
+              <Field icon={MonitorSmartphone} label="Mode">
+                {lead.modePreference && (MODE_PREFERENCE_LABELS[lead.modePreference] ?? lead.modePreference)}
+              </Field>
+              <Field icon={MessageSquareText} label="Message" wide>
+                {lead.message && (
+                  <p className="whitespace-pre-wrap rounded-lg bg-muted/50 px-3 py-2 font-normal">{lead.message}</p>
+                )}
+              </Field>
+            </dl>
+          )}
+        </div>
+        {aside}
       </CardContent>
     </Card>
   );

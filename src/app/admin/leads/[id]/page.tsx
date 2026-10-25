@@ -19,6 +19,12 @@ import { effectiveCourseGroup } from "@/lib/leads/course-group";
 import { leadStatusLabel } from "@/lib/leads/lifecycle";
 import { leadStatusStyle } from "@/lib/leads/status-style";
 import { requireAdminPage } from "@/lib/admin";
+import { getCurrentRole } from "@/lib/auth";
+import { canAccessAdminPath } from "@/lib/leads/roles";
+import { getLeadFeeContext } from "@/lib/actions/lead-fees";
+import { getCrmBatches } from "@/lib/actions/crm-batches";
+import { LeadFeeSection } from "@/components/admin/lead-fee-section";
+import { LeadBatchBlock } from "@/components/admin/lead-batch-block";
 
 interface AdminLeadDetailPageProps {
   params: Promise<{ id: string }>;
@@ -54,13 +60,19 @@ export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPag
   }
 
   // Batches are handled on the Admitted and interested page (CRM), not here.
-  const [followUpRows, prepared, messageHistory, inviteStatus] =
+  const [followUpRows, prepared, messageHistory, inviteStatus, feeContext, openBatches, role] =
     await Promise.all([
       getLeadFollowUps(leadId),
       getAvailableMessages(leadId),
       getLeadMessages(leadId),
       getProfileInviteStatus(leadId),
+      getLeadFeeContext(leadId),
+      getCrmBatches(),
+      getCurrentRole(),
     ]);
+  const pickerBatches = openBatches
+    .filter((b) => b.status !== "planned")
+    .map((b) => ({ id: b.id, label: b.batchName || b.courseName, full: b.seatsAvailable <= 0 }));
 
   const enquiryDate = enquiryDateFormat.format(new Date(lead.createdAt));
 
@@ -139,18 +151,33 @@ export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPag
           lead={lead}
           enquiryDate={enquiryDate}
           courseGroup={effectiveCourseGroup(lead)}
-        />
-
-        <LeadFollowUpSection leadId={lead.id} leadStatus={lead.status} rows={followUpRows} />
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-          <LeadProfileTabs lead={lead} />
-          <div className="space-y-6">
+          aside={
             <ProfileInviteCard
               leadId={lead.id}
               status={inviteStatus}
               profileSubmittedAt={lead.profileSubmittedAt?.toISOString() ?? null}
+              className="bg-muted/30 shadow-none"
             />
+          }
+        />
+
+        <LeadProfileTabs lead={lead} />
+
+        <LeadFollowUpSection leadId={lead.id} leadStatus={lead.status} rows={followUpRows} />
+
+        {feeContext && (
+          <LeadFeeSection
+            leadId={lead.id}
+            context={feeContext}
+            canEditCourseFees={canAccessAdminPath(role, "/admin/course-fees")}
+          />
+        )}
+
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Messages and batch
+          </h2>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
             <div className="rounded-lg bg-background">
               <MessageComposer
                 leadId={lead.id}
@@ -159,8 +186,14 @@ export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPag
                 history={messageHistory}
               />
             </div>
+            <LeadBatchBlock
+              leadId={lead.id}
+              leadName={lead.name}
+              enrolments={feeContext?.enrolments ?? []}
+              batches={pickerBatches}
+            />
           </div>
-        </div>
+        </section>
       </main>
     </div>
   );

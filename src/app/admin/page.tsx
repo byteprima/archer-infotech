@@ -16,7 +16,9 @@ import {
   Building2,
   Presentation,
   Megaphone,
+  IndianRupee,
 } from "lucide-react";
+import { courses } from "@/data/courses";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { requireAdminPage } from "@/lib/admin";
@@ -97,10 +99,26 @@ async function getStats() {
   }
 }
 
+/** "42 of 62 courses have a fee", for the Course fees card. */
+async function getCourseFeeStat(): Promise<string> {
+  try {
+    const { db } = await import("@/db");
+    const { courseFees } = await import("@/db/schema");
+    const { count, or, isNotNull } = await import("drizzle-orm");
+    const [row] = await db
+      .select({ n: count() })
+      .from(courseFees)
+      .where(or(isNotNull(courseFees.onlineFee), isNotNull(courseFees.offlineFee)));
+    return `${row?.n ?? 0} of ${courses.length} courses have a fee`;
+  } catch {
+    return `${courses.length} courses`;
+  }
+}
+
 export default async function AdminDashboard() {
   await requireAdminPage("/admin");
 
-  const [stats, role] = await Promise.all([getStats(), getCurrentRole()]);
+  const [stats, role, courseFeeStat] = await Promise.all([getStats(), getCurrentRole(), getCourseFeeStat()]);
 
   const menuItems = [
     {
@@ -109,6 +127,13 @@ export default async function AdminDashboard() {
       href: "/admin/crm",
       icon: Users,
       stats: `${stats.leads.total} leads · ${stats.leads.new} new`,
+    },
+    {
+      title: "Course fees",
+      description: "Every course with its online and offline fee; add or update them",
+      href: "/admin/course-fees",
+      icon: IndianRupee,
+      stats: courseFeeStat,
     },
     {
       title: "Placements",

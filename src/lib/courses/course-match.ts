@@ -83,3 +83,34 @@ export function resolveCourseSlugs(stored: string | null | undefined): string[] 
     .filter((course) => entries.includes(normalise(course.title)))
     .map((course) => course.slug);
 }
+
+const GUESS_STOPWORDS = new Set(["course", "training", "in", "pune", "and", "the", "with", "of", "for", "development", "programming"]);
+
+/**
+ * The catalogue course a free-text interest most likely means.
+ *
+ * An exact title match wins (resolveCourseSlugs). Otherwise the course whose
+ * title shares the most words with the first entry, if it covers every
+ * meaningful word of it — so "Java full stack" finds "Java Full Stack
+ * Development", and "Java" alone is too vague to guess. Null when unsure.
+ */
+export function guessCourseSlug(stored: string | null | undefined): string | null {
+  const exact = resolveCourseSlugs(stored)[0];
+  if (exact) return exact;
+  const first = splitCourseValue(stored)[0];
+  if (!first) return null;
+  const words = normalise(first)
+    .split(" ")
+    .filter((w) => w && !GUESS_STOPWORDS.has(w));
+  if (words.length < 2) return null;
+
+  let best: { slug: string; extra: number } | null = null;
+  for (const course of courses) {
+    const titleWords = new Set(normalise(`${course.title} ${course.shortTitle ?? ""}`).split(" "));
+    if (!words.every((w) => titleWords.has(w))) continue;
+    // Fewest unmatched title words = the closest title.
+    const extra = normalise(course.title).split(" ").filter((w) => !words.includes(w) && !GUESS_STOPWORDS.has(w)).length;
+    if (!best || extra < best.extra) best = { slug: course.slug, extra };
+  }
+  return best?.slug ?? null;
+}

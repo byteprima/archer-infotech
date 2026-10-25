@@ -8,6 +8,7 @@
  */
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Loader2, Users, X } from "lucide-react";
 import { toast } from "sonner";
@@ -222,7 +223,9 @@ export function CrmBatchesPanel({
               <div key={batch.id} className="flex flex-col rounded-lg border border-slate-200 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{batch.batchName || batch.courseName}</p>
+                    <Link href={`/admin/crm/batches/${batch.id}`} className="block truncate font-medium text-primary hover:underline">
+                      {batch.batchName || batch.courseName}
+                    </Link>
                     <p className="truncate text-xs text-muted-foreground">{batch.courseName}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${STATUS_TONE[batch.status] ?? ""}`}>
@@ -241,7 +244,7 @@ export function CrmBatchesPanel({
                     {filled}/{batch.totalSeats} seats
                   </span>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-1 flex-wrap content-start gap-1.5">
                   {batch.students.length === 0 ? (
                     <span className="text-xs text-muted-foreground">No students yet</span>
                   ) : (
@@ -267,6 +270,12 @@ export function CrmBatchesPanel({
                     ))
                   )}
                 </div>
+                <Link
+                  href={`/admin/crm/batches/${batch.id}`}
+                  className="mt-3 inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                >
+                  Students &amp; fees →
+                </Link>
               </div>
             );
           })}

@@ -4,10 +4,11 @@ import { z } from "zod";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { BATCH_MODE, BATCH_STATUS, batchStudents, batches, followUps, leads } from "@/db/schema";
+import { BATCH_MODE, BATCH_STATUS, batchStudents, batches, feeInstallments, feePayments, followUps, leads } from "@/db/schema";
 import { logAdminAction, requireAdminAction } from "@/lib/admin";
 import { getCourse } from "@/data/courses";
 import { batchFormSchema } from "@/lib/validations/batches";
+import { applyDiscussionOnJoin } from "@/lib/fees/sync";
 
 /**
  * Batches on the Admitted and interested page: add a batch, put a student in
@@ -192,7 +193,13 @@ export async function addStudentToBatch(input: z.infer<typeof memberSchema>): Pr
     if (already) return { success: false, message: `${lead.name} is already in this batch.` };
     if (batch.seatsAvailable <= 0) return { success: false, message: "This batch is full." };
 
-    tx.insert(batchStudents).values({ batchId, leadId, addedByUserId: actor.actorId }).run();
+    const enrolment = tx
+      .insert(batchStudents)
+      .values({ batchId, leadId, addedByUserId: actor.actorId })
+      .returning({ id: batchStudents.id })
+      .get();
+    // A fee already discussed for this course becomes their fee here.
+    const feeCarried = applyDiscussionOnJoin(tx, enrolment.id, leadId, batch.courseSlug);
     tx.update(batches)
       .set({ seatsAvailable: sql`${batches.seatsAvailable} - 1`, updatedAt: new Date() })
       .where(eq(batches.id, batchId))
@@ -203,7 +210,7 @@ export async function addStudentToBatch(input: z.infer<typeof memberSchema>): Pr
         createdByUserId: actor.actorId,
         followUpType: "OTHER",
         outcome: "OTHER",
-        notes: `Added to batch ${batch.batchName || batch.courseName} (starts ${batch.startDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}).`,
+        notes: `Added to batch ${batch.batchName || batch.courseName} (starts ${batch.startDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}).${feeCarried ? " The discussed fee and instalments were carried over." : ""}`,
         followUpAt: new Date(),
         status: lead.status,
       })
@@ -231,6 +238,27 @@ export async function removeStudentFromBatch(input: z.infer<typeof memberSchema>
   if (!parsed.success) return { success: false, message: "Invalid request." };
   const { leadId, batchId } = parsed.data;
 
+  // Receipts must never lose the enrolment they belong to.
+  const [enrolment] = await db
+    .select({ id: batchStudents.id })
+    .from(batchStudents)
+    .where(and(eq(batchStudents.batchId, batchId), eq(batchStudents.leadId, leadId)))
+    .limit(1);
+  if (enrolment) {
+    const [paid] = await db
+      .select({ id: feePayments.id })
+      .from(feePayments)
+      .where(eq(feePayments.batchStudentId, enrolment.id))
+      .limit(1);
+    if (paid) {
+      return {
+        success: false,
+        message: "Receipts have been issued to this student in this batch, so they stay in it to keep the fee record complete (cancelled receipts count too).",
+      };
+    }
+  }
+
+  const enrolmentId = enrolment?.id;
   const outcome = db.transaction((tx) => {
     const batch = tx.select().from(batches).where(eq(batches.id, batchId)).get();
     const lead = tx
@@ -238,6 +266,7 @@ export async function removeStudentFromBatch(input: z.infer<typeof memberSchema>
       .from(leads)
       .where(eq(leads.id, leadId))
       .get();
+    if (enrolmentId) tx.delete(feeInstallments).where(eq(feeInstallments.batchStudentId, enrolmentId)).run();
     const removed = tx
       .delete(batchStudents)
       .where(and(eq(batchStudents.batchId, batchId), eq(batchStudents.leadId, leadId)))

@@ -35,10 +35,12 @@ export function ProfileInviteCard({
   leadId,
   status,
   profileSubmittedAt,
+  className,
 }: {
   leadId: number;
   status: InviteStatus | null;
   profileSubmittedAt: string | null;
+  className?: string;
 }) {
   const router = useRouter();
   const [created, setCreated] = useState<CreatedInvite | null>(null);
@@ -70,7 +72,7 @@ export function ProfileInviteCard({
   const live = status?.state === "active";
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader className="border-b">
         <div className="flex items-center gap-2">
           <Link2 className="h-5 w-5 text-primary" />
