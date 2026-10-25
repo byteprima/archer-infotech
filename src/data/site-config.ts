@@ -6,7 +6,7 @@ export const siteConfig = {
   description:
     "Archer Infotech is Pune's trusted IT training institute since 2009 — Java, Python, AWS, DevOps, Full Stack, Data Science, AI/ML and Cloud courses with placement assistance. 10,000+ students trained and 5,000+ placed.",
   url: "https://archerinfotech.in",
-  ogImage: "/images/og-image.jpg",
+  ogImage: "/opengraph-image",
   foundingYear: 2009,
 
   // Contact Information
