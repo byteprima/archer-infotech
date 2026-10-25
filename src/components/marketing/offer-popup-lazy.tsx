@@ -41,7 +41,9 @@ export function OfferPopupLazy() {
   const [triggered, setTriggered] = useState(false);
   const pathname = usePathname();
 
-  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+  // Also off on a student's profile link (/p/…): it would cover the form.
+  const isAdminRoute =
+    (pathname?.startsWith("/admin") || pathname?.startsWith("/p/")) ?? false;
 
   useEffect(() => {
     if (isAdminRoute || triggered) return;

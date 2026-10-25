@@ -62,6 +62,10 @@ interface CounselorDialogProps {
    * require a second click. Fires the same "opened" analytics event.
    */
   defaultOpen?: boolean;
+  /** Dialog heading. Defaults to "Ask an Archer Counsellor". */
+  title?: string;
+  /** Text under the heading. Defaults to the callback-hours note. */
+  description?: string;
 }
 
 type FieldErrors = Partial<Record<"name" | "email" | "phone" | "message", string>>;
@@ -73,6 +77,8 @@ export function CounselorDialog({
   triggerIcon,
   defaultCourse,
   defaultOpen = false,
+  title = "Ask an Archer Counsellor",
+  description = "Share your details and our counsellor will call you back during working hours (Mon–Sat, 9 AM–8 PM). It's free, no obligation.",
 }: CounselorDialogProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [isPending, startTransition] = useTransition();
@@ -228,11 +234,8 @@ export function CounselorDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Ask an Archer Counsellor</DialogTitle>
-          <DialogDescription>
-            Share your details and our counsellor will call you back during
-            working hours (Mon–Sat, 9 AM–8 PM). It&apos;s free, no obligation.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">

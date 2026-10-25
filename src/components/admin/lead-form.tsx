@@ -1,81 +1,109 @@
 "use client";
 
+/**
+ * The Add Lead form, laid out like the lead page it leads to: Lead Details,
+ * a first follow-up, then the Student Profile tabs, with assignment and the
+ * save button alongside.
+ *
+ * Everything is submitted together. The lead is created first; if a
+ * discussion was written, it is then saved as follow-up #1 through the same
+ * action the lead page uses, so the status and next follow-up date land
+ * exactly as they would had the counsellor added it there.
+ */
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Save } from "lucide-react";
+import {
+  ClipboardList,
+  Info,
+  Loader2,
+  Save,
+  User,
+  UserCog,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CoursePickerField } from "@/components/admin/course-picker-field";
+import { ProfileFieldTabs, initialProfileData } from "@/components/admin/lead-profile-tabs";
 import { EXPERIENCE_LEVEL_OPTIONS } from "@/lib/leads/experience-level";
-import { createLead, updateLead, type LeadUpdateData } from "@/lib/actions/admin-leads";
-import type { Lead } from "@/db/schema";
+import { createLead, type LeadCreateData, type LeadProfileData } from "@/lib/actions/admin-leads";
+import { addLeadFollowUp } from "@/lib/actions/lead-follow-ups";
 import {
+  LEAD_SOURCE_OPTIONS,
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
-  isLeadStatus,
   type LeadStatus,
 } from "@/lib/leads/lifecycle";
+import { leadStatusStyle } from "@/lib/leads/status-style";
+import { sourceLabel } from "@/lib/leads/source-label";
 import { phoneKey } from "@/lib/leads/phone";
-import { DuplicateWarning } from "@/components/admin/duplicate-warning";
 import {
   MODE_PREFERENCE_OPTIONS,
   MODE_PREFERENCE_LABELS,
 } from "@/components/forms/mode-preference-field";
 
-interface LeadFormProps {
-  lead?: Lead;
+const SELECT =
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+
+/** "manual" is what a hand-typed lead has always been stored as. */
+const SOURCE_OPTIONS = ["manual", ...LEAD_SOURCE_OPTIONS];
+
+type Details = Pick<
+  LeadCreateData,
+  "name" | "phone" | "email" | "courseInterest" | "experienceLevel" | "modePreference" | "source" | "message"
+>;
+
+function todayString() {
+  const now = new Date();
+  const month = `${now.getMonth() + 1}`.padStart(2, "0");
+  const day = `${now.getDate()}`.padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function formatDateTimeLocal(value: Date | null) {
-  if (!value) {
-    return "";
-  }
-
-  const date = new Date(value);
-  const year = date.getFullYear();
-  const month = `${date.getMonth() + 1}`.padStart(2, "0");
-  const day = `${date.getDate()}`.padStart(2, "0");
-  const hours = `${date.getHours()}`.padStart(2, "0");
-  const minutes = `${date.getMinutes()}`.padStart(2, "0");
-
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+function SectionTitle({ icon: Icon, children }: { icon: typeof User; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="h-5 w-5 text-primary" />
+      <CardTitle>{children}</CardTitle>
+    </div>
+  );
 }
 
-export function LeadForm({ lead }: LeadFormProps) {
+function FieldError({ errors }: { errors?: string[] }) {
+  return errors?.[0] ? <p className="text-sm text-red-600">{errors[0]}</p> : null;
+}
+
+export function LeadForm() {
   const router = useRouter();
-  const isEditing = Boolean(lead);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [formData, setFormData] = useState<LeadUpdateData>({
-    name: lead?.name || "",
-    email: lead?.email || "",
-    phone: lead?.phone || "",
-    courseInterest: lead?.courseInterest || "",
-    experienceLevel: (lead?.experienceLevel as LeadUpdateData["experienceLevel"]) || "",
-    message: lead?.message || "",
-    source: lead?.source || (isEditing ? "" : "manual"),
-    // Unknown values fall back to NEW rather than being preserved: the
-    // select below can only render known statuses, so keeping an unmatched
-    // one would silently rewrite it to the first option on the next save.
-    status: isLeadStatus(lead?.status ?? "") ? (lead!.status as LeadStatus) : "NEW",
-    notes: lead?.notes || "",
-    assignedTo: lead?.assignedTo || "",
-    followUpDate: formatDateTimeLocal(lead?.followUpDate ?? null),
-    // Counsellor-filled. The website never asks a visitor for any of these —
-    // see counsellorFields in lib/actions/admin-leads.ts.
-    altPhone: lead?.altPhone || "",
-    qualification: lead?.qualification || "",
-    college: lead?.college || "",
-    passingYear: lead?.passingYear ?? "",
-    currentStatus: lead?.currentStatus || "",
-    preferredTiming: lead?.preferredTiming || "",
-    expectedJoining: lead?.expectedJoining || "",
-    modePreference: lead?.modePreference || "",
+
+  const [details, setDetails] = useState<Details>({
+    name: "",
+    phone: "",
+    email: "",
+    courseInterest: "",
+    experienceLevel: "",
+    modePreference: "",
+    source: "manual",
+    message: "",
   });
+  const [status, setStatus] = useState<LeadStatus>("NEW");
+  const [discussion, setDiscussion] = useState("");
+  const [nextFollowUp, setNextFollowUp] = useState("");
+  const [assignedTo, setAssignedTo] = useState("");
+  const [notes, setNotes] = useState("");
+  const [profile, setProfile] = useState<LeadProfileData>(() => initialProfileData());
+
+  const setDetail =
+    (key: keyof Details) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+      setDetails((current) => ({ ...current, [key]: event.target.value }));
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -84,21 +112,40 @@ export function LeadForm({ lead }: LeadFormProps) {
     setFieldErrors({});
 
     try {
-      const result = lead ? await updateLead(lead.id, formData) : await createLead(formData);
+      const result = await createLead({
+        ...details,
+        ...profile,
+        passingYear: profile.passingYear === "" ? "" : Number(profile.passingYear),
+        status,
+        assignedTo,
+        notes,
+        // Local morning of the chosen day, as the follow-up section stores it.
+        followUpDate: nextFollowUp ? `${nextFollowUp}T09:00` : "",
+      });
 
-      if (!result.success) {
+      if (!result.success || !result.id) {
         setError(result.message);
         setFieldErrors(result.errors || {});
         return;
       }
 
-      if (lead) {
-        router.refresh();
-      } else if (result.id) {
-        router.push(`/admin/leads/${result.id}`);
-      } else {
-        router.push("/admin/leads");
+      if (discussion.trim()) {
+        const followUp = await addLeadFollowUp({
+          leadId: result.id,
+          date: todayString(),
+          discussion: discussion.trim(),
+          nextFollowUp,
+          status,
+        });
+        if (!followUp.success) {
+          // The lead exists; only the follow-up failed. Say so and open the
+          // lead, where it can be added again.
+          toast.error(`Lead added, but the follow-up was not saved: ${followUp.message}`);
+        }
       }
+
+      toast.success("Lead added.");
+      router.push(`/admin/leads/${result.id}`);
     } catch {
       setError("Something went wrong while saving the lead.");
     } finally {
@@ -106,95 +153,83 @@ export function LeadForm({ lead }: LeadFormProps) {
     }
   };
 
+  const profileErrors = Object.entries(fieldErrors).filter(
+    ([key]) => key in profile,
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
+          {profileErrors.length > 0 && (
+            <ul className="mt-1 list-disc pl-5">
+              {profileErrors.map(([key, messages]) => (
+                <li key={key}>
+                  Student Profile · {key}: {messages[0]}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {/* Lead Details: the same fields, order and names as the lead page. */}
           <Card>
-            <CardHeader>
-              <CardTitle>Lead Details</CardTitle>
+            <CardHeader className="border-b">
+              <SectionTitle icon={User}>Lead Details</SectionTitle>
+              <p className="text-sm text-muted-foreground">
+                What the enquirer gave: name and number are required.
+              </p>
             </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              {!isEditing && (
-                <div className="md:col-span-2">
-                  <DuplicateWarning phone={formData.phone} />
-                </div>
-              )}
+            <CardContent className="grid gap-4 pt-2 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, name: event.target.value }))
-                  }
-                />
-                {fieldErrors.name && <p className="text-sm text-red-500">{fieldErrors.name[0]}</p>}
+                <Label htmlFor="ld-name">
+                  Name <span className="text-red-600">*</span>
+                </Label>
+                <Input id="ld-name" value={details.name} onChange={setDetail("name")} autoFocus />
+                <FieldError errors={fieldErrors.name} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, email: event.target.value }))
-                  }
-                />
-                {fieldErrors.email && <p className="text-sm text-red-500">{fieldErrors.email[0]}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, phone: event.target.value }))
-                  }
-                />
-                {fieldErrors.phone && <p className="text-sm text-red-500">{fieldErrors.phone[0]}</p>}
-                {formData.phone && (
+                <Label htmlFor="ld-phone">
+                  Contact Number <span className="text-red-600">*</span>
+                </Label>
+                <Input id="ld-phone" inputMode="tel" value={details.phone} onChange={setDetail("phone")} />
+                <FieldError errors={fieldErrors.phone} />
+                {details.phone && (
                   <p className="text-xs text-muted-foreground">
                     Stored for matching as{" "}
                     <span className="font-mono">
-                      {phoneKey(formData.phone) ?? "— not recognised as a number"}
+                      {phoneKey(details.phone) ?? "— not recognised as a number"}
                     </span>
                   </p>
                 )}
               </div>
               <div className="space-y-2">
-                <CoursePickerField
-                  id="courseInterest"
-                  label="Course Interest"
-                  value={formData.courseInterest || ""}
-                  onChange={(courseInterest) =>
-                    setFormData((current) => ({ ...current, courseInterest }))
-                  }
-                  customHint="Anything the caller asked about that isn't in the catalogue."
-                />
+                <Label htmlFor="ld-email">Email</Label>
+                <Input id="ld-email" type="email" value={details.email} onChange={setDetail("email")} />
+                <FieldError errors={fieldErrors.email} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="experienceLevel">Fresher / Experienced</Label>
+                <Label htmlFor="ld-source">Source</Label>
+                <select id="ld-source" className={SELECT} value={details.source} onChange={setDetail("source")}>
+                  {SOURCE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {sourceLabel(option)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ld-experience">Experience</Label>
                 <select
-                  id="experienceLevel"
-                  value={formData.experienceLevel || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({
-                      ...current,
-                      experienceLevel: event.target
-                        .value as LeadUpdateData["experienceLevel"],
-                    }))
-                  }
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  id="ld-experience"
+                  className={SELECT}
+                  value={details.experienceLevel || ""}
+                  onChange={setDetail("experienceLevel")}
                 >
-                  {/* Blank stays available: leads captured before this field
-                      existed, and phone enquiries where nobody asked. */}
                   <option value="">Not recorded</option>
                   {EXPERIENCE_LEVEL_OPTIONS.map((option) => (
                     <option key={option} value={option}>
@@ -202,102 +237,15 @@ export function LeadForm({ lead }: LeadFormProps) {
                     </option>
                   ))}
                 </select>
-                {fieldErrors.experienceLevel && (
-                  <p className="text-sm text-red-500">{fieldErrors.experienceLevel[0]}</p>
-                )}
-              </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="message">Message</Label>
-                <Textarea
-                  id="message"
-                  rows={5}
-                  value={formData.message || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, message: event.target.value }))
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Everything below comes out of the counselling call, never from a
-              website form: a visitor enquiring about a course gives name,
-              mobile, email, mode and fresher/experienced, and nothing else. */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Education &amp; Preferences</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Filled in by the counsellor. Not asked on the website.
-              </p>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="qualification">Qualification</Label>
-                <Input
-                  id="qualification"
-                  value={formData.qualification || ""}
-                  placeholder="B.E. Computer Science"
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, qualification: event.target.value }))
-                  }
-                />
+                <FieldError errors={fieldErrors.experienceLevel} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="college">College</Label>
-                <Input
-                  id="college"
-                  value={formData.college || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, college: event.target.value }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="passingYear">Passing year</Label>
-                <Input
-                  id="passingYear"
-                  type="number"
-                  min={1950}
-                  max={2100}
-                  value={formData.passingYear === "" ? "" : String(formData.passingYear)}
-                  onChange={(event) =>
-                    setFormData((current) => ({
-                      ...current,
-                      passingYear: event.target.value === "" ? "" : Number(event.target.value),
-                    }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="currentStatus">Current status</Label>
-                <Input
-                  id="currentStatus"
-                  value={formData.currentStatus || ""}
-                  placeholder="Final year student / Working / Career break"
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, currentStatus: event.target.value }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="altPhone">Alternate phone</Label>
-                <Input
-                  id="altPhone"
-                  value={formData.altPhone || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, altPhone: event.target.value }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="modePreference">Mode preference</Label>
+                <Label htmlFor="ld-mode">Mode</Label>
                 <select
-                  id="modePreference"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  value={formData.modePreference || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, modePreference: event.target.value }))
-                  }
+                  id="ld-mode"
+                  className={SELECT}
+                  value={details.modePreference || ""}
+                  onChange={setDetail("modePreference")}
                 >
                   <option value="">Not stated</option>
                   {MODE_PREFERENCE_OPTIONS.map((option) => (
@@ -307,122 +255,152 @@ export function LeadForm({ lead }: LeadFormProps) {
                   ))}
                 </select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="preferredTiming">Preferred timing</Label>
-                <Input
-                  id="preferredTiming"
-                  value={formData.preferredTiming || ""}
-                  placeholder="Weekend / Evening after 7pm"
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, preferredTiming: event.target.value }))
-                  }
+              <div className="space-y-2 md:col-span-2">
+                <CoursePickerField
+                  id="ld-course"
+                  label="Course Interested In"
+                  value={details.courseInterest || ""}
+                  onChange={(courseInterest) => setDetails((current) => ({ ...current, courseInterest }))}
+                  customHint="Anything the caller asked about that isn't in the catalogue."
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="expectedJoining">Expected joining</Label>
-                <Input
-                  id="expectedJoining"
-                  value={formData.expectedJoining || ""}
-                  placeholder="Next month / After exams"
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, expectedJoining: event.target.value }))
-                  }
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="ld-message">Message</Label>
+                <Textarea
+                  id="ld-message"
+                  rows={3}
+                  value={details.message || ""}
+                  placeholder="What the enquirer asked, in their words"
+                  onChange={setDetail("message")}
                 />
               </div>
             </CardContent>
           </Card>
-        </div>
 
-        <div className="space-y-6">
+          {/* First follow-up: becomes follow-up #1 on the lead page. */}
           <Card>
-            <CardHeader>
-              <CardTitle>Workflow</CardTitle>
+            <CardHeader className="border-b">
+              <SectionTitle icon={ClipboardList}>First Follow-up</SectionTitle>
+              <p className="text-sm text-muted-foreground">
+                Optional. Write what was discussed and it is saved as follow-up #1.
+              </p>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="status">Status</Label>
-                <select
-                  id="status"
-                  value={formData.status}
-                  onChange={(event) =>
-                    setFormData((current) => ({
-                      ...current,
-                      status: event.target.value as LeadUpdateData["status"],
-                    }))
-                  }
-                  className="h-10 w-full rounded-lg border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  {LEAD_STATUSES.map((value) => (
-                    <option key={value} value={value}>
-                      {LEAD_STATUS_LABELS[value]}
-                    </option>
-
-                  ))}
-
-                </select>
+            <CardContent className="space-y-4 pt-2">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="fu-date">Date</Label>
+                  <Input id="fu-date" type="date" value={todayString()} disabled />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="fu-next">Next Follow-up</Label>
+                  <Input
+                    id="fu-next"
+                    type="date"
+                    min={todayString()}
+                    value={nextFollowUp}
+                    onChange={(event) => setNextFollowUp(event.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="fu-status">Status</Label>
+                  <div className="relative">
+                    <span
+                      aria-hidden
+                      className={`pointer-events-none absolute left-2.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full ring-1 ring-inset ${leadStatusStyle(status)}`}
+                    />
+                    <select
+                      id="fu-status"
+                      className={`${SELECT} pl-7`}
+                      value={status}
+                      onChange={(event) => setStatus(event.target.value as LeadStatus)}
+                    >
+                      {LEAD_STATUSES.map((value) => (
+                        <option key={value} value={value}>
+                          {LEAD_STATUS_LABELS[value]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="source">Source</Label>
-                <Input
-                  id="source"
-                  value={formData.source || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, source: event.target.value }))
-                  }
+                <Label htmlFor="fu-discussion">Discussion</Label>
+                <Textarea
+                  id="fu-discussion"
+                  rows={3}
+                  value={discussion}
+                  placeholder="What was discussed on this call or visit"
+                  onChange={(event) => setDiscussion(event.target.value)}
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Student Profile: the lead page's tabs, saved with the new lead. */}
+          <Card>
+            <CardHeader className="border-b">
+              <SectionTitle icon={User}>Student Profile</SectionTitle>
+              <p className="text-sm text-muted-foreground">
+                Filled in by the counsellor. Not asked on the website.
+              </p>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <ProfileFieldTabs
+                data={profile}
+                onChange={setProfile}
+                experienceLevel={details.experienceLevel}
+                prefix="np"
+              />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+          <Card>
+            <CardHeader className="border-b">
+              <SectionTitle icon={UserCog}>Assignment</SectionTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-2">
               <div className="space-y-2">
                 <Label htmlFor="assignedTo">Assigned To</Label>
                 <Input
                   id="assignedTo"
-                  value={formData.assignedTo || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, assignedTo: event.target.value }))
-                  }
-                  placeholder="Counselor or team member"
+                  value={assignedTo}
+                  placeholder="Counsellor or team member"
+                  onChange={(event) => setAssignedTo(event.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="followUpDate">Follow-up Date</Label>
-                <Input
-                  id="followUpDate"
-                  type="datetime-local"
-                  value={formData.followUpDate || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({
-                      ...current,
-                      followUpDate: event.target.value,
-                    }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">Internal Notes</Label>
                 <Textarea
                   id="notes"
-                  rows={6}
-                  value={formData.notes || ""}
-                  onChange={(event) =>
-                    setFormData((current) => ({ ...current, notes: event.target.value }))
-                  }
-                  placeholder="Internal notes about this lead"
+                  rows={4}
+                  value={notes}
+                  placeholder="Not shown to the student"
+                  onChange={(event) => setNotes(event.target.value)}
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+                    Saving…
                   </>
                 ) : (
                   <>
                     <Save className="mr-2 h-4 w-4" />
-                    {isEditing ? "Save Changes" : "Add Lead"}
+                    Add Lead
                   </>
                 )}
               </Button>
             </CardContent>
           </Card>
+
+          <p className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5 text-sm text-blue-900">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+            Batches and WhatsApp messages are on the lead page once it&apos;s saved; you&apos;re taken there
+            straight after.
+          </p>
         </div>
       </div>
     </form>

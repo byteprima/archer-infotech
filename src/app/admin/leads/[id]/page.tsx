@@ -1,39 +1,41 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
-import { LeadForm } from "@/components/admin/lead-form";
+import { CalendarDays, ChevronLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getLeadById } from "@/lib/actions/admin-leads";
-import { getFollowUpsForLead } from "@/lib/actions/follow-ups";
-import { FollowUpPanel } from "@/components/admin/follow-up-panel";
-import { LeadControls } from "@/components/admin/lead-controls";
-import { LeadBatchDemoPanel } from "@/components/admin/lead-batch-demo-panel";
-import {
-  getOfferableBatches,
-  getUpcomingDemoSessions,
-  getLeadBatchInterests,
-  getLeadDemoRegistrations,
-} from "@/lib/actions/lead-batch-demo";
-import { getAssignableStaff } from "@/lib/actions/lead-assignment";
-import { AdmissionPanel } from "@/components/admin/admission-panel";
-import { getAdmissionForLead } from "@/lib/actions/admissions";
-import { findLeadsByPhone } from "@/lib/actions/lead-duplicates";
+import { LeadDetailsCard } from "@/components/admin/lead-details-card";
+import { LeadFollowUpSection } from "@/components/admin/lead-follow-up-section";
+import { LeadProfileTabs } from "@/components/admin/lead-profile-tabs";
+import { ProfileInviteCard } from "@/components/admin/profile-invite-card";
+import { getProfileInviteStatus } from "@/lib/actions/lead-profile-invites";
+import { CallQrButton } from "@/components/admin/call-qr-button";
+import { getLeadFollowUps } from "@/lib/actions/lead-follow-ups";
 import { MessageComposer } from "@/components/admin/message-composer";
-import { LeadInsightPanel } from "@/components/admin/lead-insight-panel";
-import { scoreOneLead } from "@/lib/actions/lead-scoring";
-import { isAiEnabled } from "@/lib/actions/lead-insights";
 import {
   getAvailableMessages,
   getLeadMessages,
 } from "@/lib/actions/lead-messages";
-import { OtherEnquiriesPanel } from "@/components/admin/other-enquiries-panel";
-import { courses, getCourse } from "@/data/courses";
-import { resolveCourseSlugs } from "@/lib/courses/course-match";
-import { getCurrentRole } from "@/lib/auth";
-import { canAssignLeads } from "@/lib/leads/roles";
+import { effectiveCourseGroup } from "@/lib/leads/course-group";
+import { leadStatusLabel } from "@/lib/leads/lifecycle";
+import { leadStatusStyle } from "@/lib/leads/status-style";
 import { requireAdminPage } from "@/lib/admin";
 
 interface AdminLeadDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+const enquiryDateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "?") + (parts.length > 1 ? parts.at(-1)![0] : "")).toUpperCase();
 }
 
 export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPageProps) {
@@ -47,136 +49,116 @@ export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPag
   }
 
   const lead = await getLeadById(leadId);
-  const followUps = lead ? await getFollowUpsForLead(leadId) : [];
-  const [
-    staff,
-    role,
-    offerableBatches,
-    upcomingDemos,
-    interests,
-    registrations,
-    admission,
-  ] = await Promise.all([
-    getAssignableStaff(),
-    getCurrentRole(),
-    getOfferableBatches(),
-    getUpcomingDemoSessions(),
-    getLeadBatchInterests(leadId),
-    getLeadDemoRegistrations(leadId),
-    getAdmissionForLead(leadId),
-  ]);
-
-  // Live, not a stored flag: it disappears the moment the other lead is closed
-  // as Duplicate or its number corrected.
-  const otherEnquiries = lead ? await findLeadsByPhone(lead.phone, leadId) : [];
-  const [prepared, messageHistory, scored, aiGate] = await Promise.all([
-    getAvailableMessages(leadId),
-    getLeadMessages(leadId),
-    scoreOneLead(leadId),
-    isAiEnabled(),
-  ]);
-
   if (!lead) {
     notFound();
   }
 
-  // Pre-select the course the enquiry was about. `courseInterest` is free text
-  // typed by whoever filled the form, so it is resolved through the same
-  // matcher the public pages use rather than compared directly — see
-  // lib/courses/course-match.ts.
-  const suggestedCourseSlug =
-    resolveCourseSlugs(lead.courseInterest)[0] ??
-    getCourse(lead.courseInterest ?? "")?.slug ??
-    null;
+  // Batches are handled on the Admitted and interested page (CRM), not here.
+  const [followUpRows, prepared, messageHistory, inviteStatus] =
+    await Promise.all([
+      getLeadFollowUps(leadId),
+      getAvailableMessages(leadId),
+      getLeadMessages(leadId),
+      getProfileInviteStatus(leadId),
+    ]);
 
-  const courseOptions = courses.map((course) => ({
-    slug: course.slug,
-    title: course.title,
-  }));
+  const enquiryDate = enquiryDateFormat.format(new Date(lead.createdAt));
 
   return (
-    <div className="min-h-screen">
-      <header className="bg-background border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="mb-2 flex items-center gap-4">
-            <Link
-              href="/admin/leads"
-              className="flex items-center text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ChevronLeft className="mr-1 h-4 w-4" />
-              Back to Leads
-            </Link>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Lead Details</h1>
-            <p className="text-sm text-muted-foreground">
-              {lead.enquiryNumber ? (
-                <span className="font-mono">{lead.enquiryNumber}</span>
-              ) : (
-                <span className="font-mono">#{lead.id}</span>
-              )}{" "}
-              · Manage {lead.name}&apos;s enquiry
-            </p>
+    <div className="min-h-screen bg-muted/30">
+      <header className="border-b bg-background">
+        <div className="container mx-auto px-4 py-5">
+          <Link
+            href="/admin/leads"
+            className="mb-4 inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="mr-1 h-4 w-4" />
+            Back to Leads
+          </Link>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Lead Details
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground shadow-sm">
+                {initials(lead.name)}
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-bold capitalize">{lead.name}</h1>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${leadStatusStyle(lead.status)}`}
+                  >
+                    {leadStatusLabel(lead.status)}
+                  </span>
+                </div>
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  <span className="font-mono">{lead.enquiryNumber ?? `#${lead.id}`}</span>
+                  <span className="flex items-center gap-1">
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    {enquiryDate}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {lead.phone && (
+                <>
+                  <Button variant="outline" size="sm" nativeButton={false} render={<a href={`tel:${lead.phone}`} />}>
+                    <Phone className="mr-1.5 h-4 w-4" />
+                    Call
+                  </Button>
+                  <CallQrButton phone={lead.phone} name={lead.name} />
+                </>
+              )}
+              {prepared.waLink && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  nativeButton={false}
+                  render={<a href={prepared.waLink} target="_blank" rel="noopener noreferrer" />}
+                >
+                  <MessageCircle className="mr-1.5 h-4 w-4 text-green-600" />
+                  WhatsApp
+                </Button>
+              )}
+              {lead.email && (
+                <Button variant="outline" size="sm" nativeButton={false} render={<a href={`mailto:${lead.email}`} />}>
+                  <Mail className="mr-1.5 h-4 w-4" />
+                  Email
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-          <LeadForm lead={lead} />
-          {/* Follow-ups sit beside the record rather than below it: logging a
-              call is the most frequent action here, and burying it under a
-              long form is what makes people stop logging. */}
+      <main className="container mx-auto space-y-6 px-4 py-6">
+        <LeadDetailsCard
+          lead={lead}
+          enquiryDate={enquiryDate}
+          courseGroup={effectiveCourseGroup(lead)}
+        />
+
+        <LeadFollowUpSection leadId={lead.id} leadStatus={lead.status} rows={followUpRows} />
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+          <LeadProfileTabs lead={lead} />
           <div className="space-y-6">
-            {scored && (
-              <LeadInsightPanel
+            <ProfileInviteCard
+              leadId={lead.id}
+              status={inviteStatus}
+              profileSubmittedAt={lead.profileSubmittedAt?.toISOString() ?? null}
+            />
+            <div className="rounded-lg bg-background">
+              <MessageComposer
                 leadId={lead.id}
-                score={scored.score}
-                suggestion={scored.suggestion}
-                priority={lead.priority}
-                aiEnabled={aiGate.enabled}
-                aiReason={aiGate.reason}
+                waLink={prepared.waLink}
+                messages={prepared.messages}
+                history={messageHistory}
               />
-            )}
-            <LeadControls
-              leadId={lead.id}
-              status={lead.status}
-              priority={lead.priority}
-              assignedToUserId={lead.assignedToUserId}
-              closureReason={lead.closureReason}
-              closureNote={lead.closureNote}
-              staff={staff}
-              canAssign={canAssignLeads(role)}
-            />
-            <OtherEnquiriesPanel matches={otherEnquiries} phone={lead.phone} />
-            <AdmissionPanel
-              leadId={lead.id}
-              leadName={lead.name}
-              leadPhone={lead.phone}
-              leadEmail={lead.email}
-              suggestedCourseSlug={suggestedCourseSlug}
-              courses={courseOptions}
-              batches={offerableBatches}
-              admission={admission}
-            />
-            <LeadBatchDemoPanel
-              leadId={lead.id}
-              batches={offerableBatches}
-              demos={upcomingDemos}
-              interests={interests}
-              registrations={registrations}
-            />
-            <MessageComposer
-              leadId={lead.id}
-              waLink={prepared.waLink}
-              messages={prepared.messages}
-              history={messageHistory}
-            />
-            <FollowUpPanel
-              leadId={lead.id}
-              currentStatus={lead.status}
-              followUps={followUps}
-            />
+            </div>
           </div>
         </div>
       </main>

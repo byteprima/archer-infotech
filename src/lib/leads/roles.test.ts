@@ -19,10 +19,9 @@ describe("staff roles", () => {
     assert.ok(!canAccessAdmin("Admin")); // case matters; no accidental grants
   });
 
-  it("restricts a counsellor to leads and follow-ups", () => {
+  it("restricts a counsellor to leads", () => {
     assert.ok(canAccessAdminPath("counselor", "/admin/leads"));
     assert.ok(canAccessAdminPath("counselor", "/admin/leads/12"));
-    assert.ok(canAccessAdminPath("counselor", "/admin/follow-ups"));
     assert.ok(!canAccessAdminPath("counselor", "/admin/blog/new"));
     assert.ok(!canAccessAdminPath("counselor", "/admin/seo"));
     assert.ok(!canAccessAdminPath("counselor", "/admin/placements"));
@@ -56,38 +55,18 @@ describe("staff roles", () => {
 });
 
 describe("CRM route access", () => {
-  it("lets a counsellor reach the hub, their leads and their notifications", () => {
-    for (const path of [
-      "/admin/crm",
-      "/admin/leads",
-      "/admin/leads/12",
-      "/admin/leads/duplicates",
-      "/admin/notifications",
-      "/admin/follow-ups",
-      "/admin/admissions",
-    ]) {
+  it("lets a counsellor reach the hub and their leads", () => {
+    for (const path of ["/admin/crm", "/admin/leads", "/admin/leads/12"]) {
       assert.equal(canAccessAdminPath("counselor", path), true, path);
     }
   });
 
-  it("keeps a counsellor out of scheduling, which books trainers and rooms", () => {
-    // They register a lead FOR a demo from the lead page; creating the session
-    // itself is the same kind of decision as opening a batch.
-    assert.equal(canAccessAdminPath("counselor", "/admin/demos"), false);
+  it("keeps a counsellor out of batches, which open real classes", () => {
     assert.equal(canAccessAdminPath("counselor", "/admin/batches"), false);
-    assert.equal(canAccessAdminPath("manager", "/admin/demos"), true);
+    assert.equal(canAccessAdminPath("manager", "/admin/batches"), true);
   });
 
-  it("keeps a counsellor out of automation settings", () => {
-    // Prefix matching on "/admin/crm" would otherwise let this through, and it
-    // decides who real enquiries are routed to.
-    assert.equal(canAccessAdminPath("counselor", "/admin/crm/settings"), false);
-    assert.equal(canAccessAdminPath("manager", "/admin/crm/settings"), true);
-    assert.equal(canAccessAdminPath("admin", "/admin/crm/settings"), true);
-  });
-
-  it("keeps a counsellor out of reports and user management", () => {
-    assert.equal(canAccessAdminPath("counselor", "/admin/reports"), false);
+  it("keeps a counsellor out of user management", () => {
     assert.equal(canAccessAdminPath("counselor", "/admin/users"), false);
   });
 });

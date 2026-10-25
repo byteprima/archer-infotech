@@ -30,8 +30,8 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   user: "Signed-in website user. Cannot open the admin panel.",
   admin: "Full access, including users, content and settings.",
-  manager: "All leads, assignment and reports. No user management.",
-  counselor: "Their own assigned leads and follow-ups only.",
+  manager: "All leads and assignment. No user management.",
+  counselor: "Their own assigned leads only.",
 };
 
 export function isStaffRole(role: string | null | undefined): role is StaffRole {
@@ -48,20 +48,11 @@ export const canAccessAdmin = isStaffRole;
  * admin routes: a new route added later is then restricted by default, which
  * is the direction a permission mistake should fail in.
  */
-/** Carved out of the allowed prefixes above, which match by prefix. */
-export const COUNSELOR_DENIED_PATHS = ["/admin/crm/settings"] as const;
-
 export const COUNSELOR_ALLOWED_PREFIXES = [
   // The CRM hub. It filters its own tiles with canAccessAdminPath, so a
   // counsellor sees only the destinations they can actually open.
   "/admin/crm",
-  // Their own reminders and assignments.
-  "/admin/notifications",
   "/admin/leads",
-  "/admin/follow-ups",
-  // Converting an enquiry is a counsellor's job, and the record they just
-  // created has to stay visible to them afterwards.
-  "/admin/admissions",
   "/admin/unauthorized",
   "/admin/login",
 ] as const;
@@ -84,10 +75,6 @@ export function canAccessAdminPath(
   }
   if (role !== "counselor") return true;
   if (pathname === "/admin") return true; // the dashboard itself is harmless
-  // Prefix matching would let "/admin/crm" cover its settings page, which
-  // decides who real enquiries are routed to. A counsellor must not be able to
-  // point the queue at themselves.
-  if (COUNSELOR_DENIED_PATHS.some((p) => pathname.startsWith(p))) return false;
   return COUNSELOR_ALLOWED_PREFIXES.some((p) => pathname.startsWith(p));
 }
 
@@ -101,7 +88,7 @@ export function canAssignLeads(role: string | null | undefined): boolean {
   return role === "admin" || role === "manager";
 }
 
-/** Edit a lead's details, status, priority; log follow-ups. */
+/** Edit a lead's details, status and priority. */
 export function canManageLeads(role: string | null | undefined): boolean {
   return isStaffRole(role);
 }

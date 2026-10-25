@@ -115,6 +115,32 @@ function orgDoc(): OkfDoc {
   };
 }
 
+function branchDocs(): OkfDoc[] {
+  return siteConfig.branches.map((b) => {
+    const a = b.address;
+    return {
+      id: `branches/${b.id}`,
+      type: "Place",
+      title: b.name,
+      description: `Archer Infotech's ${b.city} centre: address, hours and the courses taught there.`,
+      tags: ["branch", "nap", b.id],
+      body: [
+        `# ${b.name}`,
+        "",
+        `A second Archer Infotech centre, in addition to the main Pune centre. Serves ${b.areaServed.join(", ")}.`,
+        "",
+        `- **Address:** ${a.line1}, ${a.line2}, ${a.city}, ${a.state} - ${a.pincode}`,
+        `- **Phone:** ${b.phone} (same number as Pune)`,
+        `- **Hours:** ${b.openingHours.map((h) => `${h.days[0]}–${h.days[h.days.length - 1]}: ${h.opens}–${h.closes}`).join("; ")}`,
+        `- **Courses taught here:** ${b.courses.join(", ")}`,
+        `- **Page:** ${siteConfig.url}${b.path}`,
+        "",
+        "Weekday sessions run with the resident faculty member; weekend batches are taught by senior trainers from the Pune centre. Courses not listed here are available at Pune or online.",
+      ].join("\n"),
+    };
+  });
+}
+
 function contactDoc(): OkfDoc {
   return {
     id: "contact/how-to-reach",
@@ -130,6 +156,7 @@ function contactDoc(): OkfDoc {
       `- **Email:** ${siteConfig.contact.email}`,
       `- **Address:** ${fullAddress()}`,
       `- **Hours:** ${hours()}`,
+      ...siteConfig.branches.map((b) => `- **Also:** a second centre in ${b.city} — see its own entry below.`),
       "",
       "Walk-ins are welcome during working hours. For a free counselling call or demo session, share your name and phone number and a counsellor will call back.",
     ].join("\n"),
@@ -211,7 +238,7 @@ function faqDoc(section: { id: string; title: string; items: Faq[] }): OkfDoc {
 
 /** Build the complete OKF bundle (every concept = one doc). */
 export function buildOkfDocs(timestamp?: string): OkfDoc[] {
-  const docs: OkfDoc[] = [orgDoc(), contactDoc(), placementsDoc()];
+  const docs: OkfDoc[] = [orgDoc(), contactDoc(), ...branchDocs(), placementsDoc()];
   for (const c of courses) docs.push(courseDoc(c));
   for (const section of FAQ_SECTIONS) {
     if (section.items?.length) docs.push(faqDoc(section));
@@ -271,6 +298,7 @@ export function getChatContext(): string {
   const blocks: string[] = [
     orgDoc().body,
     contactDoc().body,
+    ...branchDocs().map((d) => d.body),
     placementsDoc().body,
     "# Course catalogue",
   ];

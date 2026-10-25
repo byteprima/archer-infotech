@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { counsellorFields } from "@/lib/leads/profile-fields";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
@@ -11,25 +12,6 @@ import { insertLeadWithEnquiryNumber } from "@/lib/leads/allocate-enquiry-number
 import { phoneKey } from "@/lib/leads/phone";
 import { classifyCourseGroup, isCourseGroup } from "@/lib/leads/course-group";
 
-/**
- * Details the COUNSELLOR fills in, not the visitor.
- *
- * A student enquiring from the website gives name, mobile, email, mode and
- * fresher/experienced — nothing more. These come out of the first phone call
- * and exist only on the admin lead form. Do not add them to any public form.
- */
-const counsellorFields = {
-  altPhone: z.string().trim().max(20).optional(),
-  qualification: z.string().trim().max(120).optional(),
-  college: z.string().trim().max(200).optional(),
-  passingYear: z
-    .union([z.literal(""), z.coerce.number().int().min(1950).max(2100)])
-    .optional(),
-  currentStatus: z.string().trim().max(120).optional(),
-  preferredTiming: z.string().trim().max(120).optional(),
-  expectedJoining: z.string().trim().max(120).optional(),
-  modePreference: z.string().trim().max(40).optional(),
-};
 
 const updateLeadSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -125,6 +107,21 @@ export async function createLead(data: LeadCreateData): Promise<ActionResult> {
     preferredTiming: validation.data.preferredTiming || null,
     expectedJoining: validation.data.expectedJoining || null,
     modePreference: validation.data.modePreference || null,
+    // The Student Profile fields, so a lead typed in with a full profile
+    // keeps it, exactly as the lead page's profile tabs would save it.
+    dateOfBirth: validation.data.dateOfBirth || null,
+    gender: validation.data.gender || null,
+    city: validation.data.city || null,
+    address: validation.data.address || null,
+    permanentAddress: validation.data.permanentAddress || null,
+    specialisation: validation.data.specialisation || null,
+    percentage: validation.data.percentage || null,
+    totalExperience: validation.data.totalExperience || null,
+    currentCompany: validation.data.currentCompany || null,
+    designation: validation.data.designation || null,
+    currentCtc: validation.data.currentCtc || null,
+    noticePeriod: validation.data.noticePeriod || null,
+    skills: validation.data.skills || null,
   });
 
   revalidatePath("/admin/leads");
@@ -224,6 +221,143 @@ export async function updateLead(id: number, data: LeadUpdateData): Promise<Acti
     success: true,
     message: "Lead updated successfully.",
   };
+}
+
+const enquirySchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters."),
+  email: z.string().trim().email("Please enter a valid email address.").or(z.literal("")),
+  phone: z.string().trim().min(8, "Please enter a valid phone number."),
+  courseInterest: z.string().trim().max(500).optional(),
+  experienceLevel: z.enum(EXPERIENCE_LEVEL_OPTIONS).or(z.literal("")).optional(),
+  modePreference: z.string().trim().max(40).optional(),
+  source: z.string().trim().max(120).optional(),
+  message: z.string().max(5000).optional(),
+});
+export type LeadEnquiryData = z.infer<typeof enquirySchema>;
+
+/**
+ * Saves the Lead Details card: what the enquirer gave at the time of the
+ * enquiry, corrected by staff. Status and follow-ups are not touched here.
+ */
+export async function updateLeadEnquiry(
+  id: number,
+  data: LeadEnquiryData,
+): Promise<ActionResult> {
+  await requireAdminAction();
+
+  const validation = enquirySchema.safeParse(data);
+  if (!validation.success) {
+    return {
+      success: false,
+      message: "Please correct the highlighted fields.",
+      errors: validation.error.flatten().fieldErrors,
+    };
+  }
+  const v = validation.data;
+
+  const existing = await db.select({ id: leads.id }).from(leads).where(eq(leads.id, id)).limit(1);
+  if (!existing[0]) return { success: false, message: "Lead not found." };
+
+  await db
+    .update(leads)
+    .set({
+      name: v.name,
+      email: v.email,
+      phone: v.phone,
+      // Correcting a phone has to move its matching key too.
+      phoneNormalised: phoneKey(v.phone),
+      courseInterest: v.courseInterest || null,
+      experienceLevel: v.experienceLevel || null,
+      modePreference: v.modePreference || null,
+      source: v.source || null,
+      message: v.message || null,
+      updatedAt: new Date(),
+    })
+    .where(eq(leads.id, id));
+
+  revalidatePath("/admin/leads");
+  revalidatePath(`/admin/leads/${id}`);
+
+  await logAdminAction({
+    action: "lead.update",
+    entityType: "lead",
+    entityId: id,
+    summary: `Updated lead details for "${v.name}"`,
+  });
+
+  return { success: true, message: "Lead details saved." };
+}
+
+// Mode is edited in the Lead Details card, so it is not part of this save.
+const profileSchema = z.object(counsellorFields).omit({ modePreference: true });
+export type LeadProfileData = z.infer<typeof profileSchema>;
+
+/**
+ * Saves only the counsellor-filled profile tabs (personal, academic,
+ * professional) on the lead page. The enquiry details above it are shown read-only, so this never
+ * touches name, phone or anything else the visitor gave.
+ */
+export async function updateLeadProfile(
+  id: number,
+  data: LeadProfileData,
+): Promise<ActionResult> {
+  await requireAdminAction();
+
+  const validation = profileSchema.safeParse(data);
+  if (!validation.success) {
+    return {
+      success: false,
+      message: "Validation failed.",
+      errors: validation.error.flatten().fieldErrors,
+    };
+  }
+  const v = validation.data;
+
+  const existing = await db
+    .select({ id: leads.id, name: leads.name })
+    .from(leads)
+    .where(eq(leads.id, id))
+    .limit(1);
+  if (!existing[0]) return { success: false, message: "Lead not found." };
+
+  await db
+    .update(leads)
+    .set({
+      altPhone: v.altPhone || null,
+      qualification: v.qualification || null,
+      college: v.college || null,
+      passingYear: v.passingYear === "" || v.passingYear === undefined ? null : Number(v.passingYear),
+      currentStatus: v.currentStatus || null,
+      preferredTiming: v.preferredTiming || null,
+      expectedJoining: v.expectedJoining || null,
+      dateOfBirth: v.dateOfBirth || null,
+      gender: v.gender || null,
+      city: v.city || null,
+      address: v.address || null,
+      permanentAddress: v.permanentAddress || null,
+      specialisation: v.specialisation || null,
+      percentage: v.percentage || null,
+      totalExperience: v.totalExperience || null,
+      currentCompany: v.currentCompany || null,
+      designation: v.designation || null,
+      currentCtc: v.currentCtc || null,
+      noticePeriod: v.noticePeriod || null,
+      skills: v.skills || null,
+      updatedAt: new Date(),
+    })
+    .where(eq(leads.id, id));
+
+  revalidatePath("/admin/leads");
+  revalidatePath(`/admin/leads/${id}`);
+
+  await logAdminAction({
+    action: "lead.update",
+    entityType: "lead",
+    entityId: id,
+    summary: `Updated profile for "${existing[0].name}"`,
+  });
+
+  return { success: true, message: "Profile saved." };
 }
 
 // Permanently delete a lead — used from the admin leads table to remove

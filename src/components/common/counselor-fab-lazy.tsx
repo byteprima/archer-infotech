@@ -10,6 +10,7 @@
  */
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const CounselorFab = dynamic(
   () => import("./counselor-fab").then((m) => m.CounselorFab),
@@ -18,6 +19,9 @@ const CounselorFab = dynamic(
 
 export function CounselorFabLazy() {
   const [shouldMount, setShouldMount] = useState(false);
+  // Not on a student's profile link (/p/…): they are already a lead, and an
+  // enquiry from there would only make a duplicate.
+  const onProfileLink = usePathname()?.startsWith("/p/") ?? false;
 
   useEffect(() => {
     const ric = (
@@ -45,6 +49,6 @@ export function CounselorFabLazy() {
     return () => window.clearTimeout(id);
   }, []);
 
-  if (!shouldMount) return null;
+  if (!shouldMount || onProfileLink) return null;
   return <CounselorFab />;
 }

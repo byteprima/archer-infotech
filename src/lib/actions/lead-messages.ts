@@ -1,13 +1,11 @@
 "use server";
 
 import { z } from "zod";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
   batches,
-  demoRegistrations,
-  demoSessions,
   leads,
   messages,
   MESSAGE_CHANNELS,
@@ -62,7 +60,7 @@ async function buildContext(leadId: number): Promise<TemplateContext | null> {
   const slug = resolveCourseSlugs(lead.courseInterest)[0];
   const course = slug ? getCourse(slug) : undefined;
 
-  // The next batch for that course, and the lead's next demo, if any.
+  // The next batch for that course, if any.
   const [batch] = course
     ? await db
         .select({
@@ -76,25 +74,6 @@ async function buildContext(leadId: number): Promise<TemplateContext | null> {
         .limit(1)
     : [];
 
-  const [demo] = await db
-    .select({
-      scheduledAt: demoSessions.scheduledAt,
-      mode: demoSessions.mode,
-      location: demoSessions.location,
-      meetingLink: demoSessions.meetingLink,
-    })
-    .from(demoRegistrations)
-    .innerJoin(demoSessions, eq(demoRegistrations.demoSessionId, demoSessions.id))
-    .where(
-      and(
-        eq(demoRegistrations.leadId, leadId),
-        eq(demoSessions.status, "scheduled"),
-        gte(demoSessions.scheduledAt, new Date()),
-      ),
-    )
-    .orderBy(demoSessions.scheduledAt)
-    .limit(1);
-
   const current = await getCurrentUser();
 
   return {
@@ -107,10 +86,6 @@ async function buildContext(leadId: number): Promise<TemplateContext | null> {
     batchName: batch?.batchName ?? null,
     batchStart: batch?.startDate ?? null,
     batchTiming: batch?.timing ?? null,
-    demoAt: demo?.scheduledAt ?? null,
-    demoMode: demo?.mode ?? null,
-    demoLocation: demo?.location ?? null,
-    demoLink: demo?.meetingLink ?? null,
     counsellorName: (current as { name?: string } | null)?.name ?? lead.assignedTo ?? null,
     institute: INSTITUTE,
   };

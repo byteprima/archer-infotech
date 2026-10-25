@@ -228,7 +228,7 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Chat with Archer Infotech"
-        className="fixed bottom-24 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:scale-110 hover:bg-primary/90"
+        className="fixed bottom-24 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30 transition-all hover:scale-110 hover:from-violet-500 hover:to-indigo-500"
       >
         <MessageCircle className="h-7 w-7" />
       </button>
@@ -244,7 +244,7 @@ export function ChatWidget() {
       className="fixed bottom-24 right-4 z-50 flex h-[min(34rem,calc(100vh-8rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl sm:right-6"
     >
       {/* Header */}
-      <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
+      <div className="flex items-center justify-between bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-white">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-foreground/15">
             <MessageCircle className="h-4 w-4" />

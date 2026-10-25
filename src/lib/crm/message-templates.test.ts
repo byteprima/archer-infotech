@@ -23,9 +23,6 @@ const base: TemplateContext = {
   batchName: "Java FS — Oct Weekend",
   batchStart: new Date(2026, 9, 5, 10),
   batchTiming: "9:00 AM - 12:00 PM",
-  demoAt: new Date(2026, 8, 20, 18, 30),
-  demoLocation: "Kothrud, Lab 2",
-  demoLink: null,
   counsellorName: "Sneha",
   institute,
 };
@@ -84,10 +81,6 @@ describe("templates refuse to compose a misleading message", () => {
     assert.equal(composeMessage("SYLLABUS", { ...base, courseUrl: null }), null);
   });
 
-  it("will not send a demo reminder with no date", () => {
-    assert.equal(composeMessage("DEMO_REMINDER", { ...base, demoAt: null }), null);
-  });
-
   it("will not send batch info with neither a name nor a date", () => {
     assert.equal(
       composeMessage("BATCH_INFO", { ...base, batchName: null, batchStart: null }),
@@ -108,11 +101,6 @@ describe("templates refuse to compose a misleading message", () => {
 });
 
 describe("optional fields leave no gaps", () => {
-  it("omits the location line when there is none", () => {
-    const body = composeMessage("DEMO_REMINDER", { ...base, demoLocation: null })!.body;
-    assert.equal(body.includes("Where:"), false, body);
-  });
-
   it("omits the counsellor line when unknown", () => {
     const body = composeMessage("COURSE_DETAILS", { ...base, counsellorName: null })!.body;
     assert.equal(body.includes("— "), false, body);
@@ -120,7 +108,7 @@ describe("optional fields leave no gaps", () => {
 
   it("never produces three blank lines in a row", () => {
     for (const t of MESSAGE_TEMPLATES) {
-      const body = composeMessage(t, { ...base, counsellorName: null, demoLocation: null })!.body;
+      const body = composeMessage(t, { ...base, counsellorName: null })!.body;
       assert.equal(/\n\n\n/.test(body), false, `${t}: ${JSON.stringify(body)}`);
     }
   });

@@ -20,7 +20,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { requireAdminPage } from "@/lib/admin";
-import { conversionRate } from "@/lib/reports/metrics";
 import { getCurrentRole } from "@/lib/auth";
 import { canAccessAdminPath } from "@/lib/leads/roles";
 
@@ -36,20 +35,8 @@ async function getStats() {
       user,
       auditLogs,
       alumni,
-      admissions,
-      demoSessions,
     } = await import("@/db/schema");
-    const { count, eq, and, isNotNull, lt, gte, ne, notInArray } = await import(
-      "drizzle-orm",
-    );
-    const { CLOSED_LEAD_STATUSES } = await import("@/lib/leads/lifecycle");
-
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const startOfTomorrow = new Date(startOfToday);
-    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-    const startOfMonth = new Date(startOfToday);
-    startOfMonth.setDate(1);
+    const { count, eq } = await import("drizzle-orm");
 
     const [
       totalLeads,
@@ -65,12 +52,6 @@ async function getStats() {
       totalAuditLogs,
       totalAlumni,
       newAlumni,
-      overdueFollowUps,
-      todayFollowUps,
-      totalAdmissions,
-      monthAdmissions,
-      monthEnquiries,
-      upcomingDemos,
     ] = await Promise.all([
       db.select({ count: count() }).from(leads),
       // "NEW", not "new" — the lifecycle migration uppercased these. Left
@@ -87,61 +68,11 @@ async function getStats() {
       db.select({ count: count() }).from(auditLogs),
       db.select({ count: count() }).from(alumni),
       db.select({ count: count() }).from(alumni).where(eq(alumni.status, "new")),
-      // Closed leads are excluded here for the same reason the queue page
-      // excludes them: a reminder against an enrolled student is noise.
-      db
-        .select({ count: count() })
-        .from(leads)
-        .where(
-          and(
-            isNotNull(leads.followUpDate),
-            lt(leads.followUpDate, startOfToday),
-            notInArray(leads.status, [...CLOSED_LEAD_STATUSES]),
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(leads)
-        .where(
-          and(
-            isNotNull(leads.followUpDate),
-            gte(leads.followUpDate, startOfToday),
-            lt(leads.followUpDate, startOfTomorrow),
-            notInArray(leads.status, [...CLOSED_LEAD_STATUSES]),
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(admissions)
-        .where(ne(admissions.status, "CANCELLED")),
-      db
-        .select({ count: count() })
-        .from(admissions)
-        .where(
-          and(
-            ne(admissions.status, "CANCELLED"),
-            gte(admissions.admissionDate, startOfMonth),
-          ),
-        ),
-      db.select({ count: count() }).from(leads).where(gte(leads.createdAt, startOfMonth)),
-      db
-        .select({ count: count() })
-        .from(demoSessions)
-        .where(
-          and(
-            eq(demoSessions.status, "scheduled"),
-            gte(demoSessions.scheduledAt, new Date()),
-          ),
-        ),
     ]);
 
     return {
       connected: true,
       leads: { total: totalLeads[0].count, new: newLeads[0].count },
-      followUps: {
-        overdue: overdueFollowUps[0].count,
-        today: todayFollowUps[0].count,
-      },
       batches: { total: totalBatches[0].count, upcoming: upcomingBatches[0].count },
       placements: { total: totalPlacements[0].count },
       testimonials: { total: totalTestimonials[0].count },
@@ -149,25 +80,12 @@ async function getStats() {
       users: { total: totalUsers[0].count, admins: totalAdmins[0].count },
       auditLogs: { total: totalAuditLogs[0].count },
       alumni: { total: totalAlumni[0].count, new: newAlumni[0].count },
-      admissions: {
-        total: totalAdmissions[0].count,
-        thisMonth: monthAdmissions[0].count,
-      },
-      // Admissions this month over enquiries this month. Guarded against a
-      // zero denominator — a fresh month has no enquiries yet, and Infinity
-      // on the dashboard is worse than 0.
-      conversion: {
-        rate: conversionRate(monthAdmissions[0].count, monthEnquiries[0].count),
-        enquiries: monthEnquiries[0].count,
-      },
-      demos: { upcoming: upcomingDemos[0].count },
     };
   } catch (error) {
     console.error("Database error:", error);
     return {
       connected: false,
       leads: { total: 0, new: 0 },
-      followUps: { overdue: 0, today: 0 },
       batches: { total: 0, upcoming: 0 },
       placements: { total: 0 },
       testimonials: { total: 0 },
@@ -175,9 +93,6 @@ async function getStats() {
       users: { total: 0, admins: 0 },
       auditLogs: { total: 0 },
       alumni: { total: 0, new: 0 },
-      admissions: { total: 0, thisMonth: 0 },
-      conversion: { rate: 0, enquiries: 0 },
-      demos: { upcoming: 0 },
     };
   }
 }
@@ -189,17 +104,11 @@ export default async function AdminDashboard() {
 
   const menuItems = [
     {
-      // One tile for everything the CRM phases built. It was six separate
-      // cards — Leads, Follow-ups, Reports, Admissions, Demos, Batches —
-      // scattered among the content and SEO tiles, which made the pipeline
-      // read as six unrelated tools instead of one. The stat carries the two
-      // numbers worth acting on before opening anything.
       title: "Lead & Enquiry CRM",
-      description:
-        "Enquiries, follow-ups, demos, batches, admissions and reports",
+      description: "Every enquiry, with status, priority and owner",
       href: "/admin/crm",
       icon: Users,
-      stats: `${stats.leads.total} leads · ${stats.followUps.overdue} overdue · ${stats.admissions.thisMonth} admissions this month`,
+      stats: `${stats.leads.total} leads · ${stats.leads.new} new`,
     },
     {
       title: "Placements",

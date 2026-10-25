@@ -1,5 +1,5 @@
 /**
- * Message templates for a lead: course details, syllabus, fees, batch, demo
+ * Message templates for a lead: course details, syllabus, fees, batch,
  * and follow-up reminders.
  *
  * NOTHING HERE SENDS ANYTHING. The specification is explicit that WhatsApp
@@ -23,7 +23,6 @@ export const MESSAGE_TEMPLATES = [
   "SYLLABUS",
   "FEES",
   "BATCH_INFO",
-  "DEMO_REMINDER",
   "FOLLOW_UP_REMINDER",
 ] as const;
 
@@ -34,7 +33,6 @@ export const MESSAGE_TEMPLATE_LABELS: Record<MessageTemplate, string> = {
   SYLLABUS: "Syllabus link",
   FEES: "Fees",
   BATCH_INFO: "Batch information",
-  DEMO_REMINDER: "Demo reminder",
   FOLLOW_UP_REMINDER: "Follow-up reminder",
 };
 
@@ -47,10 +45,6 @@ export interface TemplateContext {
   batchName?: string | null;
   batchStart?: Date | null;
   batchTiming?: string | null;
-  demoAt?: Date | null;
-  demoMode?: string | null;
-  demoLocation?: string | null;
-  demoLink?: string | null;
   counsellorName?: string | null;
   institute: { name: string; phone: string; site: string };
 }
@@ -162,23 +156,6 @@ export function composeMessage(
           ctx.batchName && ctx.batchStart ? `Batch: ${ctx.batchName}` : null,
           "",
           "Seats are limited — let me know if you would like one held for you.",
-          signOff(ctx),
-        ),
-      };
-    }
-
-    case "DEMO_REMINDER": {
-      if (!ctx.demoAt) return null;
-      return {
-        subject: "Your free demo class",
-        body: lines(
-          hi,
-          "",
-          `A reminder about your free ${course ?? ""} demo on ${day(ctx.demoAt)} at ${time(ctx.demoAt)}.`.replace("  ", " "),
-          ctx.demoLocation ? `Where: ${ctx.demoLocation}` : null,
-          ctx.demoLink ? `Join here: ${ctx.demoLink}` : null,
-          "",
-          "Do let me know if you need to change the time.",
           signOff(ctx),
         ),
       };

@@ -22,6 +22,7 @@ import {
   type PreparedMessage,
 } from "@/lib/actions/lead-messages";
 import { MESSAGE_TEMPLATE_LABELS } from "@/lib/crm/message-templates";
+import { groupMessageLabel } from "@/lib/crm/group-message";
 import { toast } from "sonner";
 
 const SELECT =
@@ -167,7 +168,7 @@ export function MessageComposer({
                 <li key={row.id} className="text-xs text-muted-foreground">
                   {MESSAGE_TEMPLATE_LABELS[
                     row.template as keyof typeof MESSAGE_TEMPLATE_LABELS
-                  ] ?? row.template}
+                  ] ?? groupMessageLabel(row.template) ?? row.template}
                   {row.createdAt
                     ? ` · ${new Date(row.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",

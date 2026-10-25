@@ -218,16 +218,36 @@ export const leads = sqliteTable(
   preferredTiming: text("preferred_timing"),
   /** Immediately / Within 1 month / 1-3 months / Just exploring. */
   expectedJoining: text("expected_joining"),
+  /*
+   * Personal / academic / professional profile, filled in by the counsellor
+   * on the lead page's tabbed section. Never asked on the website.
+   */
+  dateOfBirth: text("date_of_birth"), // YYYY-MM-DD
+  gender: text("gender"),
+  city: text("city"),
+  /** Current address. */
+  address: text("address"),
+  permanentAddress: text("permanent_address"),
+  specialisation: text("specialisation"),
+  /** Percentage or CGPA, as the student states it ("72%", "8.1 CGPA"). */
+  percentage: text("percentage"),
+  /** Professional tab — only meaningful for experienced leads. */
+  totalExperience: text("total_experience"),
+  currentCompany: text("current_company"),
+  designation: text("designation"),
+  currentCtc: text("current_ctc"),
+  noticePeriod: text("notice_period"),
+  skills: text("skills"),
+  /** Last time the student filled the profile in themselves, through a profile link. */
+  profileSubmittedAt: integer("profile_submitted_at", { mode: "timestamp" }),
   utmContent: text("utm_content"),
   utmTerm: text("utm_term"),
   campaign: text("campaign"),
   landingPage: text("landing_page"),
   followUpDate: integer("follow_up_date", { mode: "timestamp" }),
   /**
-   * Why this lead was closed — one of LOSS_REASONS. Required by
-   * setLeadStatus for the five closing statuses, and the column the Lost
-   * Lead report groups by. Controlled values, because a column of hand-typed
-   * variations on "fees too high" cannot be counted.
+   * Why this lead was closed. No longer written: the closure-reason prompt
+   * went with the Pipeline panel. Kept so existing values are not lost.
    */
   closureReason: text("closure_reason"),
   /** The detail behind the reason, in the counsellor's own words. */
@@ -286,6 +306,11 @@ export const followUps = sqliteTable("follow_ups", {
   followUpAt: integer("follow_up_at", { mode: "timestamp" }).notNull(),
   /** When the next one is due, if one was scheduled. */
   nextFollowUpAt: integer("next_follow_up_at", { mode: "timestamp" }),
+  /**
+   * The lead status chosen with this follow-up (one of LEAD_STATUSES). The
+   * lead's own `status` is set to it at the same time; this keeps the history.
+   */
+  status: text("status"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -296,6 +321,39 @@ export const followUps = sqliteTable("follow_ups", {
 
 export type FollowUp = typeof followUps.$inferSelect;
 export type NewFollowUp = typeof followUps.$inferInsert;
+
+/**
+ * A personal link a counsellor sends a lead (WhatsApp, QR at the desk) so the
+ * student can fill in their own profile.
+ *
+ * Only a SHA-256 of the token is stored: the link is shown once, when it is
+ * made, and a leaked database cannot be turned back into working links. One
+ * live link per lead — making a new one revokes the previous. The student can
+ * resubmit until it expires, so a typo can be fixed without a new link.
+ */
+export const leadProfileInvites = sqliteTable(
+  "lead_profile_invites",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    leadId: integer("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdByUserId: text("created_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    /** Last submission. The link keeps working until it expires. */
+    submittedAt: integer("submitted_at", { mode: "timestamp" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+  },
+  (table) => [index("lead_profile_invites_lead_idx").on(table.leadId)],
+);
+
+export type LeadProfileInvite = typeof leadProfileInvites.$inferSelect;
 
 /**
  * A lead saying "that batch, please".
@@ -327,6 +385,39 @@ export const batchInterests = sqliteTable(
     uniqueIndex("batch_interests_lead_batch_idx").on(table.leadId, table.batchId),
   ],
 );
+
+/**
+ * A student placed in a batch.
+ *
+ * Separate from batch_interests ("that batch, please"): this is the office
+ * saying "you are in". One row per lead per batch. Adding a student takes a
+ * seat (batches.seatsAvailable) and removing them gives it back, in the same
+ * transaction.
+ */
+export const batchStudents = sqliteTable(
+  "batch_students",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    batchId: integer("batch_id")
+      .notNull()
+      .references(() => batches.id, { onDelete: "cascade" }),
+    leadId: integer("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    addedByUserId: text("added_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("batch_students_batch_lead_idx").on(table.batchId, table.leadId),
+    index("batch_students_lead_idx").on(table.leadId),
+  ],
+);
+
+export type BatchStudent = typeof batchStudents.$inferSelect;
 
 export const DEMO_SESSION_STATUS = ["scheduled", "completed", "cancelled"] as const;
 export type DemoSessionStatus = (typeof DEMO_SESSION_STATUS)[number];

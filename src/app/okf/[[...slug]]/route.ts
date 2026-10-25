@@ -17,7 +17,7 @@ import { buildOkfDocs, renderOkfDoc, renderIndex } from "@/lib/okf/bundle";
 export const dynamic = "force-static";
 
 // Stable build-time stamp keeps the served bundle deterministic (cache-friendly).
-const BUNDLE_TS = process.env.OKF_TIMESTAMP || "2026-06-16T00:00:00.000Z";
+const BUNDLE_TS = process.env.OKF_TIMESTAMP || "2026-10-26T00:00:00.000Z";
 
 function markdown(body: string, status = 200): Response {
   return new Response(body, {
