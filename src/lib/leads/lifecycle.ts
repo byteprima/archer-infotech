@@ -45,6 +45,60 @@ export const CLOSED_LEAD_STATUSES: readonly LeadStatus[] = [
   "CLOSED",
 ];
 
+/**
+ * Statuses that mean the lead was lost. Moving a lead to one of these asks
+ * why, so the funnel report can show where students are being lost.
+ */
+export const LOST_LEAD_STATUSES: readonly LeadStatus[] = ["NOT_INTERESTED", "NO_RESPONSE", "CLOSED"];
+
+export function isLostStatus(status: string | null | undefined): boolean {
+  return LOST_LEAD_STATUSES.includes(status as LeadStatus);
+}
+
+export const LOST_REASONS = [
+  "FEES_HIGH",
+  "JOINED_ELSEWHERE",
+  "TIMING",
+  "LOCATION",
+  "MODE",
+  "COURSE_NOT_OFFERED",
+  "GOT_JOB",
+  "STUDIES",
+  "POSTPONED",
+  "NOT_REACHABLE",
+  "JUST_ENQUIRING",
+  "WRONG_NUMBER",
+  "OTHER",
+] as const;
+
+export type LostReason = (typeof LOST_REASONS)[number];
+
+export const LOST_REASON_LABELS: Record<LostReason, string> = {
+  FEES_HIGH: "Fees too high",
+  JOINED_ELSEWHERE: "Joined another institute",
+  TIMING: "Batch timing doesn't suit",
+  LOCATION: "Location / travel distance",
+  MODE: "Wanted online / offline",
+  COURSE_NOT_OFFERED: "Course not offered",
+  GOT_JOB: "Got a job / no time",
+  STUDIES: "Busy with studies / exams",
+  POSTPONED: "Will join later",
+  NOT_REACHABLE: "Not reachable / no reply",
+  JUST_ENQUIRING: "Just enquiring / not serious",
+  WRONG_NUMBER: "Wrong number / duplicate",
+  OTHER: "Other",
+};
+
+/** The reason a lost-status picker starts on, where one is obvious. */
+export function defaultLostReason(status: string): LostReason | "" {
+  return status === "NO_RESPONSE" ? "NOT_REACHABLE" : "";
+}
+
+export function lostReasonLabel(reason: string | null | undefined): string {
+  if (!reason) return "";
+  return LOST_REASON_LABELS[reason as LostReason] ?? reason;
+}
+
 export const LEAD_PRIORITIES = ["HOT", "WARM", "COLD"] as const;
 export type LeadPriority = (typeof LEAD_PRIORITIES)[number];
 

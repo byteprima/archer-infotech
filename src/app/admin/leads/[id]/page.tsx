@@ -16,7 +16,7 @@ import {
   getLeadMessages,
 } from "@/lib/actions/lead-messages";
 import { effectiveCourseGroup } from "@/lib/leads/course-group";
-import { leadStatusLabel } from "@/lib/leads/lifecycle";
+import { isLostStatus, leadStatusLabel, lostReasonLabel } from "@/lib/leads/lifecycle";
 import { leadStatusStyle } from "@/lib/leads/status-style";
 import { requireAdminPage } from "@/lib/admin";
 import { getCurrentRole } from "@/lib/auth";
@@ -103,6 +103,15 @@ export default async function AdminLeadDetailPage({ params }: AdminLeadDetailPag
                   >
                     {leadStatusLabel(lead.status)}
                   </span>
+                  {isLostStatus(lead.status) && lead.closureReason && (
+                    <span
+                      className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-800 ring-1 ring-inset ring-red-600/20"
+                      title={lead.closureNote ?? undefined}
+                    >
+                      Lost: {lostReasonLabel(lead.closureReason)}
+                      {lead.closureNote ? ` · ${lead.closureNote}` : ""}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   <span className="font-mono">{lead.enquiryNumber ?? `#${lead.id}`}</span>

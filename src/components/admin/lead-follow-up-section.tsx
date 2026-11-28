@@ -20,10 +20,14 @@ import {
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
   LEGACY_STATUS_MAP,
+  defaultLostReason,
   isLeadStatus,
+  isLostStatus,
   leadStatusLabel,
   type LeadStatus,
+  type LostReason,
 } from "@/lib/leads/lifecycle";
+import { LostReasonFields } from "@/components/admin/lost-reason-fields";
 import { leadStatusStyle } from "@/lib/leads/status-style";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -57,17 +61,29 @@ export function LeadFollowUpSection({
   const [discussion, setDiscussion] = useState("");
   const [nextFollowUp, setNextFollowUp] = useState("");
   const [status, setStatus] = useState<LeadStatus>(() => currentStatus(leadStatus));
+  const [lostReason, setLostReason] = useState<LostReason | "">(() => defaultLostReason(currentStatus(leadStatus)));
+  const [lostNote, setLostNote] = useState("");
+  const lost = isLostStatus(status);
   const lastNext = rows.at(-1)?.nextFollowUpAt;
   const nextDue = lastNext ? dateFormat.format(new Date(lastNext)) : null;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await addLeadFollowUp({ leadId, date, discussion, nextFollowUp, status });
+      const result = await addLeadFollowUp({
+        leadId,
+        date,
+        discussion,
+        nextFollowUp,
+        status,
+        lostReason: lost ? lostReason : "",
+        lostNote: lost ? lostNote : "",
+      });
       if (result.success) {
         toast.success(result.message);
         setDiscussion("");
         setNextFollowUp("");
+        setLostNote("");
         setDate(today());
         router.refresh();
       } else {
@@ -170,7 +186,11 @@ export function LeadFollowUpSection({
               id="fu-status"
               className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm"
               value={status}
-              onChange={(event) => setStatus(event.target.value as LeadStatus)}
+              onChange={(event) => {
+                const next = event.target.value as LeadStatus;
+                setStatus(next);
+                setLostReason(defaultLostReason(next));
+              }}
             >
               {LEAD_STATUSES.map((value) => (
                 <option key={value} value={value}>
@@ -179,6 +199,16 @@ export function LeadFollowUpSection({
               ))}
             </select>
           </div>
+          {lost && (
+            <LostReasonFields
+              idPrefix="fu"
+              className="md:col-span-3"
+              reason={lostReason}
+              note={lostNote}
+              onReason={setLostReason}
+              onNote={setLostNote}
+            />
+          )}
           <div className="space-y-2 md:col-span-3">
             <Label htmlFor="fu-discussion">Discussion</Label>
             <Textarea
@@ -191,7 +221,7 @@ export function LeadFollowUpSection({
             />
           </div>
           <div className="md:col-span-3">
-            <Button type="submit" disabled={pending || !discussion.trim()}>
+            <Button type="submit" disabled={pending || !discussion.trim() || (lost && !lostReason)}>
               {pending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

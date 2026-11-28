@@ -36,8 +36,12 @@ import {
   LEAD_SOURCE_OPTIONS,
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
+  defaultLostReason,
+  isLostStatus,
   type LeadStatus,
+  type LostReason,
 } from "@/lib/leads/lifecycle";
+import { LostReasonFields } from "@/components/admin/lost-reason-fields";
 import { leadStatusStyle } from "@/lib/leads/status-style";
 import { sourceLabel } from "@/lib/leads/source-label";
 import { phoneKey } from "@/lib/leads/phone";
@@ -95,6 +99,9 @@ export function LeadForm() {
   });
   const [status, setStatus] = useState<LeadStatus>("NEW");
   const [discussion, setDiscussion] = useState("");
+  const [lostReason, setLostReason] = useState<LostReason | "">("");
+  const [lostNote, setLostNote] = useState("");
+  const lost = isLostStatus(status);
   const [nextFollowUp, setNextFollowUp] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
   const [notes, setNotes] = useState("");
@@ -107,6 +114,10 @@ export function LeadForm() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (lost && !lostReason) {
+      setError("Pick why this lead was lost.");
+      return;
+    }
     setIsSubmitting(true);
     setError(null);
     setFieldErrors({});
@@ -129,13 +140,16 @@ export function LeadForm() {
         return;
       }
 
-      if (discussion.trim()) {
+      // A lost lead always gets a follow-up row, which is where its reason is saved.
+      if (discussion.trim() || lost) {
         const followUp = await addLeadFollowUp({
           leadId: result.id,
           date: todayString(),
-          discussion: discussion.trim(),
+          discussion: discussion.trim() || "Marked as lost when added.",
           nextFollowUp,
           status,
+          lostReason: lost ? lostReason : "",
+          lostNote: lost ? lostNote : "",
         });
         if (!followUp.success) {
           // The lead exists; only the follow-up failed. Say so and open the
@@ -312,7 +326,11 @@ export function LeadForm() {
                       id="fu-status"
                       className={`${SELECT} pl-7`}
                       value={status}
-                      onChange={(event) => setStatus(event.target.value as LeadStatus)}
+                      onChange={(event) => {
+                        const next = event.target.value as LeadStatus;
+                        setStatus(next);
+                        setLostReason(defaultLostReason(next));
+                      }}
                     >
                       {LEAD_STATUSES.map((value) => (
                         <option key={value} value={value}>
@@ -323,6 +341,15 @@ export function LeadForm() {
                   </div>
                 </div>
               </div>
+              {lost && (
+                <LostReasonFields
+                  idPrefix="new"
+                  reason={lostReason}
+                  note={lostNote}
+                  onReason={setLostReason}
+                  onNote={setLostNote}
+                />
+              )}
               <div className="space-y-2">
                 <Label htmlFor="fu-discussion">Discussion</Label>
                 <Textarea

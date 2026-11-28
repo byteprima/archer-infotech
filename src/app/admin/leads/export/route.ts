@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/auth";
 import { buildSourceCondition } from "@/lib/leads/source-filter";
 import { effectiveCourseGroup } from "@/lib/leads/course-group";
 import { csvDateTime, csvResponse, toCsv } from "@/lib/reports/csv";
+import { isLostStatus, lostReasonLabel } from "@/lib/leads/lifecycle";
 
 export async function GET(request: NextRequest) {
   const admin = await isAdmin();
@@ -55,6 +56,7 @@ export async function GET(request: NextRequest) {
       "Experience",
       "Source",
       "Status",
+      "Lost Reason",
       "Assigned To",
       "Follow Up Date",
       "Created At",
@@ -71,6 +73,7 @@ export async function GET(request: NextRequest) {
       lead.experienceLevel,
       lead.source,
       lead.status,
+      isLostStatus(lead.status) ? [lostReasonLabel(lead.closureReason), lead.closureNote].filter(Boolean).join(" · ") : "",
       lead.assignedTo,
       csvDateTime(lead.followUpDate),
       csvDateTime(lead.createdAt),

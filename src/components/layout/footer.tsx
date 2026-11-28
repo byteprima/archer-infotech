@@ -409,10 +409,8 @@ export function Footer() {
       </div>
 
       {/* P5-17 — Newsletter strip between main footer and bottom bar.
-          One email per month with Pune IT hiring + salary updates. Captures
-          to leads table with source="newsletter_signup:footer"; admin tooling
-          exports newsletter_signup-tagged leads to email platform when
-          integration ships. */}
+          One email per month with Pune IT hiring + salary updates. Saved to
+          the newsletter list (admin → Newsletter), not to leads. */}
       <div className="border-t border-primary-foreground/10 bg-primary-foreground/5">
         <div className="container mx-auto px-4 py-8">
           <div className="grid md:grid-cols-2 gap-6 items-center max-w-4xl mx-auto">

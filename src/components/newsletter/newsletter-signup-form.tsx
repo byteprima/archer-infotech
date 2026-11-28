@@ -3,32 +3,15 @@
 /**
  * P5-17 — Newsletter signup form.
  *
- * Captures email + optional interest segment via the existing `submitLead`
- * server action. Source tag varies by placement so admin analytics can
- * segment newsletter signups (footer vs blog-inline vs etc) from generic
- * contact leads.
- *
- * Platform-agnostic: today this is purely DB-side capture (leads table
- * row with source="newsletter_signup:<placement>"). When the email
- * platform integration ships (P5-17 stretch), the admin tooling will
- * export newsletter_signup-tagged leads to the platform's contact list.
- *
- * Form fields are MINIMAL on purpose — only email + (optional) interest
- * track. Phone is intentionally omitted: a 30+ char form is the #1 way
- * to kill newsletter conversion. Phone-collection happens later on the
- * dedicated contact form.
- *
- * Compliance with `submitLead` server action: phone field is required
- * by `leadSchema` (10 digits). To work around this without breaking the
- * leads schema, we send a stub "0000000000" phone marked in the
- * message field — admin tooling will recognise newsletter_signup source
- * tag and treat the phone field as not-applicable. (A cleaner fix is
- * a separate `submitNewsletterSignup` server action; deferred.)
+ * Email plus an optional WhatsApp number, saved to the newsletter list
+ * (`subscribeNewsletter`), not to leads: wanting the monthly email is not a
+ * course enquiry, so it must not inflate lead counts or reach a counsellor.
+ * The placement key says where on the site they signed up.
  */
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { submitLead } from "@/lib/actions/leads";
+import { subscribeNewsletter } from "@/lib/actions/newsletter";
 import { trackMetaPixelEvent, newMetaEventId } from "@/lib/meta-pixel/client";
 
 interface NewsletterSignupFormProps {
@@ -62,17 +45,13 @@ export function NewsletterSignupForm({
       }
       // Shared dedup id for the browser pixel + server Conversions API event.
       const metaEventId = newMetaEventId();
-      const result = await submitLead({
-        name: email.split("@")[0],
+      const whatsapp = String(formData.get("whatsapp") ?? "").trim();
+      const result = await subscribeNewsletter({
         email,
-        // submitLead's leadSchema requires 10-digit phone. Newsletter
-        // signups intentionally omit phone; pass a stub the admin
-        // tooling recognises as "not-applicable for source=newsletter".
-        // (The CAPI sender skips this all-zeros stub when hashing.)
-        phone: "0000000000",
-        message: `Newsletter signup from ${placement}`,
-        course: "",
-        source: `newsletter_signup:${placement}`,
+        whatsapp,
+        placement,
+        honeypot: String(formData.get("company") ?? ""),
+        currentPath: window.location.pathname,
         meta: {
           eventId: metaEventId,
           eventName: "Subscribe",
@@ -134,6 +113,24 @@ export function NewsletterSignupForm({
             className="flex-grow"
             aria-label="Email address for newsletter subscription"
           />
+          <Input
+            type="tel"
+            name="whatsapp"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="WhatsApp no. (optional)"
+            disabled={isPending}
+            className="sm:w-52"
+            aria-label="WhatsApp number (optional)"
+          />
+          <input
+            type="text"
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           <Button type="submit" disabled={isPending} className="sm:w-auto">
             {isPending ? "Subscribing…" : "Subscribe (free)"}
           </Button>
@@ -166,6 +163,24 @@ export function NewsletterSignupForm({
         disabled={isPending}
         aria-label="Email address for newsletter subscription"
         className="bg-white/10 border-white/20 text-white placeholder:text-white/50"
+      />
+      <Input
+        type="tel"
+        name="whatsapp"
+        inputMode="tel"
+        autoComplete="tel"
+        placeholder="WhatsApp no. (optional)"
+        disabled={isPending}
+        aria-label="WhatsApp number (optional)"
+        className="bg-white/10 border-white/20 text-white placeholder:text-white/50"
+      />
+      <input
+        type="text"
+        name="company"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
       />
       <Button
         type="submit"

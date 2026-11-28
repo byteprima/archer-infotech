@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, GraduationCap, Plus, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronLeft, Filter, GraduationCap, Mail, Plus, Users, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { requireAdminPage } from "@/lib/admin";
@@ -11,6 +11,7 @@ import {
   getAdmittedInterestedLeads,
 } from "@/components/admin/admitted-interested-list";
 import { getCrmBatches } from "@/lib/actions/crm-batches";
+import { countNewsletterSubscribers } from "@/lib/actions/newsletter";
 
 /**
  * Lead & Enquiry CRM — trimmed to the Leads tile only.
@@ -91,11 +92,12 @@ function Group({
 export default async function AdminCrmPage() {
   await requireAdminPage("/admin/crm");
 
-  const [stats, role, admitted, batches] = await Promise.all([
+  const [stats, role, admitted, batches, newsletterCount] = await Promise.all([
     getCrmOverview(),
     getCurrentRole(),
     getAdmittedInterestedLeads(),
     getCrmBatches(),
+    countNewsletterSubscribers(),
   ]);
   const placed = batches.reduce((sum, b) => sum + b.students.length, 0);
   const allowed = (f: Facility) => canAccessAdminPath(role, f.href);
@@ -125,6 +127,20 @@ export default async function AdminCrmPage() {
       icon: CalendarDays,
       stat: `${batches.length} open ${batches.length === 1 ? "batch" : "batches"} · ${placed} ${placed === 1 ? "student" : "students"} placed`,
       action: { label: "Add batch", href: "/admin/crm/batches?add=1" },
+    },
+    {
+      title: "Lead funnel",
+      description: "Enquiries → contacted → interested → admitted, by source and course, and why leads were lost.",
+      href: "/admin/crm/funnel",
+      icon: Filter,
+      stat: `${stats.leads.total} leads to date`,
+    },
+    {
+      title: "Newsletter",
+      description: "People who signed up for the monthly email. Kept apart from leads; export to an email tool.",
+      href: "/admin/crm/newsletter",
+      icon: Mail,
+      stat: `${newsletterCount} subscribed`,
     },
   ];
 

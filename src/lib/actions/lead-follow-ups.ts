@@ -6,7 +6,14 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { followUps, leads, user } from "@/db/schema";
 import { logAdminAction, requireAdminAction } from "@/lib/admin";
-import { CLOSED_LEAD_STATUSES, LEAD_STATUSES, leadStatusLabel } from "@/lib/leads/lifecycle";
+import {
+  CLOSED_LEAD_STATUSES,
+  LEAD_STATUSES,
+  LOST_REASONS,
+  isLostStatus,
+  leadStatusLabel,
+  lostReasonLabel,
+} from "@/lib/leads/lifecycle";
 
 /**
  * The "Follow-up Lead Detail" table on a lead's page.
@@ -19,6 +26,29 @@ import { CLOSED_LEAD_STATUSES, LEAD_STATUSES, leadStatusLabel } from "@/lib/lead
  */
 
 export type ActionResult = { success: boolean; message: string };
+
+const lostFields = {
+  lostReason: z.enum(LOST_REASONS).or(z.literal("")).optional(),
+  lostNote: z.string().trim().max(500).optional(),
+};
+
+/**
+ * A lost status needs a reason. Returns the lead columns to write and the line
+ * added to the follow-up history, or an error message.
+ */
+function lostDetails(
+  status: string,
+  lostReason: string | undefined,
+  lostNote: string | undefined,
+): { error: string } | { set: { closureReason: string | null; closureNote: string | null }; line: string } {
+  if (!isLostStatus(status)) return { set: { closureReason: null, closureNote: null }, line: "" };
+  if (!lostReason) return { error: "Pick why this lead was lost." };
+  const note = lostNote?.trim() || null;
+  return {
+    set: { closureReason: lostReason, closureNote: note },
+    line: `Lost reason: ${lostReasonLabel(lostReason)}${note ? ` (${note})` : ""}`,
+  };
+}
 
 export async function getLeadFollowUps(leadId: number) {
   await requireAdminAction();
@@ -48,6 +78,7 @@ const addSchema = z.object({
   discussion: z.string().trim().min(1, "Write what was discussed.").max(4000),
   nextFollowUp: dateString.or(z.literal("")),
   status: z.enum(LEAD_STATUSES),
+  ...lostFields,
 });
 
 /** "2026-10-25" as local midnight, matching what the date picker showed. */
@@ -68,6 +99,8 @@ export async function addLeadFollowUp(
     };
   }
   const { leadId, date, discussion, nextFollowUp, status } = parsed.data;
+  const lost = lostDetails(status, parsed.data.lostReason, parsed.data.lostNote);
+  if ("error" in lost) return { success: false, message: lost.error };
 
   const [lead] = await db
     .select({ id: leads.id, name: leads.name, status: leads.status })
@@ -90,7 +123,7 @@ export async function addLeadFollowUp(
         // are no longer asked for.
         followUpType: "OTHER",
         outcome: "OTHER",
-        notes: discussion,
+        notes: lost.line ? `${discussion}\n${lost.line}` : discussion,
         followUpAt,
         nextFollowUpAt,
         status,
@@ -101,6 +134,7 @@ export async function addLeadFollowUp(
         status,
         followUpDate: nextFollowUpAt,
         closedAt: closed ? now : null,
+        ...lost.set,
         updatedAt: now,
       })
       .where(eq(leads.id, leadId))
@@ -115,7 +149,12 @@ export async function addLeadFollowUp(
     entityType: "lead",
     entityId: leadId,
     summary: `Follow-up on "${lead.name}"`,
-    metadata: { from: lead.status, to: status, nextFollowUp: nextFollowUp || null },
+    metadata: {
+      from: lead.status,
+      to: status,
+      nextFollowUp: nextFollowUp || null,
+      lostReason: lost.set.closureReason,
+    },
   });
 
   return { success: true, message: "Follow-up saved." };
@@ -124,6 +163,7 @@ export async function addLeadFollowUp(
 const statusOnlySchema = z.object({
   leadId: z.number().int().positive(),
   status: z.enum(LEAD_STATUSES),
+  ...lostFields,
 });
 
 /**
@@ -141,6 +181,8 @@ export async function changeLeadStatus(
   const parsed = statusOnlySchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Invalid status." };
   const { leadId, status } = parsed.data;
+  const lost = lostDetails(status, parsed.data.lostReason, parsed.data.lostNote);
+  if ("error" in lost) return { success: false, message: lost.error };
 
   const [lead] = await db
     .select({ id: leads.id, name: leads.name, status: leads.status })
@@ -161,7 +203,7 @@ export async function changeLeadStatus(
         createdByUserId: actor.actorId,
         followUpType: "OTHER",
         outcome: "OTHER",
-        notes: `Status changed from ${from} to ${to}.`,
+        notes: `Status changed from ${from} to ${to}.${lost.line ? `\n${lost.line}` : ""}`,
         followUpAt: now,
         status,
       })
@@ -170,6 +212,7 @@ export async function changeLeadStatus(
       .set({
         status,
         closedAt: CLOSED_LEAD_STATUSES.includes(status) ? now : null,
+        ...lost.set,
         updatedAt: now,
       })
       .where(eq(leads.id, leadId))
@@ -181,7 +224,7 @@ export async function changeLeadStatus(
     entityType: "lead",
     entityId: leadId,
     summary: `"${lead.name}" moved from ${from} to ${to}`,
-    metadata: { from: lead.status, to: status },
+    metadata: { from: lead.status, to: status, lostReason: lost.set.closureReason },
   });
 
   revalidatePath("/admin/leads");

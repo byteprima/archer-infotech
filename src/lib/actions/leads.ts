@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { after } from "next/server";
 import { captureServerEvent } from "@/lib/posthog/server";
 import { sendMetaConversionEvent } from "@/lib/meta-pixel/server";
 
@@ -97,7 +98,7 @@ export async function submitLead(data: LeadFormData): Promise<ActionResult> {
     // Insert the lead, with its ENQ-YYYY-NNNN reference allocated in the same
     // transaction. Nothing asks the visitor for anything extra — see the
     // schema above, which is still name, phone, email, mode and experience.
-    insertLeadWithEnquiryNumber({
+    const created = insertLeadWithEnquiryNumber({
       name: validationResult.data.name,
       email: validationResult.data.email,
       phone: validationResult.data.phone,
@@ -116,6 +117,18 @@ export async function submitLead(data: LeadFormData): Promise<ActionResult> {
       utmTerm: validationResult.data.utmTerm,
       landingPage: validationResult.data.currentPath || null,
       status: "NEW",
+    });
+
+    // Push "New lead" to the Archer Admin app, after the visitor has their reply.
+    after(async () => {
+      const { notifyNewLead } = await import("@/lib/push/notify-new-lead");
+      await notifyNewLead({
+        id: created.id,
+        enquiryNumber: created.enquiryNumber,
+        name: validationResult.data.name,
+        courseInterest: validationResult.data.course,
+        source: validationResult.data.source || "contact_form",
+      });
     });
 
     await captureServerEvent({

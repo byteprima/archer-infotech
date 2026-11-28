@@ -1567,3 +1567,48 @@ export const seminars = sqliteTable("seminars", {
 
 export type Seminar = typeof seminars.$inferSelect;
 export type NewSeminar = typeof seminars.$inferInsert;
+
+/**
+ * Newsletter subscribers — kept apart from `leads` on purpose. Someone who
+ * wants the monthly email has not made a course enquiry, so they must not
+ * inflate lead counts or land in a counsellor's list. Email is the identity;
+ * the WhatsApp number is optional and only stored if they give it.
+ */
+export const newsletterSubscribers = sqliteTable("newsletter_subscribers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  email: text("email").notNull().unique(),
+  /** Optional, as typed. */
+  whatsapp: text("whatsapp"),
+  /** Where they signed up, e.g. "footer", "placements". */
+  placement: text("placement"),
+  landingPage: text("landing_page"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  /** Set when they unsubscribe; the row stays so they are not re-added by mistake. */
+  unsubscribedAt: integer("unsubscribed_at", { mode: "timestamp" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+});
+
+export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+
+/**
+ * Phones running the Archer Admin app that want a push notification when a
+ * new lead arrives. One row per Firebase Cloud Messaging token; a token that
+ * Firebase reports as gone is disabled, not deleted, so the history stays.
+ */
+export const mobileDevices = sqliteTable("mobile_devices", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  fcmToken: text("fcm_token").notNull().unique(),
+  /** "android" | "ios". */
+  platform: text("platform"),
+  /** Who signed in on it (the mobile token's subject: username or email). */
+  signedInAs: text("signed_in_as"),
+  notifyNewLeads: integer("notify_new_leads", { mode: "boolean" }).notNull().default(true),
+  disabledAt: integer("disabled_at", { mode: "timestamp" }),
+  lastSeenAt: integer("last_seen_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+});
+
+export type MobileDevice = typeof mobileDevices.$inferSelect;
