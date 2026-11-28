@@ -22,6 +22,7 @@ import {
 import { effectiveCourseGroup, isCourseGroup } from "@/lib/leads/course-group";
 import { LeadsSheet, type SheetLead } from "@/components/admin/leads-sheet";
 import { WhatsAppQuickAdd } from "@/components/admin/whatsapp-quick-add";
+import { isSmartSortConfigured } from "@/lib/leads/ai-parse-enquiry";
 
 /** "Every type" in the lead-type filter — no source condition at all. */
 const ALL_SOURCES = "all";
@@ -190,7 +191,7 @@ export default async function AdminLeadsPage({ searchParams }: AdminLeadsPagePro
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <WhatsAppQuickAdd />
+              <WhatsAppQuickAdd smartSortAvailable={isSmartSortConfigured()} />
               <a href={exportHref}>
                 <Button variant="outline">
                   <Download className="h-4 w-4" />

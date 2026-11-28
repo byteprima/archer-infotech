@@ -15,43 +15,30 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { followUps, leadProfileInvites, leads } from "@/db/schema";
-import { siteConfig } from "@/data/site-config";
 import { logAdminAction, requireAdminAction } from "@/lib/admin";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { insertLeadWithEnquiryNumber } from "@/lib/leads/allocate-enquiry-number";
-import { phoneKey } from "@/lib/leads/phone";
+import {
+  issueInvite,
+  quickAddLead,
+  type CreatedInvite,
+  type QuickAddInput,
+  type QuickAddOutcome,
+} from "@/lib/leads/quick-add";
+import { smartSortEnquiryText, type SmartSortResult } from "@/lib/leads/ai-parse-enquiry";
 import { EXPERIENCE_LEVEL_OPTIONS } from "@/lib/leads/experience-level";
 import { profileSchema } from "@/lib/leads/profile-fields";
 import {
   hashInviteToken,
-  inviteExpiry,
-  inviteMessage,
   inviteState,
-  inviteUrl,
   looksLikeInviteToken,
-  newInviteToken,
   profileUpdates,
-  whatsappLink,
 } from "@/lib/leads/profile-invite";
-
-function baseUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
-}
 
 export interface InviteStatus {
   createdAt: string;
   expiresAt: string;
   submittedAt: string | null;
   state: "active" | "expired" | "revoked";
-}
-
-export interface CreatedInvite {
-  success: true;
-  url: string;
-  message: string;
-  /** Null when the lead's number cannot be used with WhatsApp. */
-  waLink: string | null;
-  expiresAt: string;
 }
 
 type Failure = { success: false; message: string };
@@ -71,43 +58,6 @@ export async function getProfileInviteStatus(leadId: number): Promise<InviteStat
     expiresAt: invite.expiresAt.toISOString(),
     submittedAt: invite.submittedAt?.toISOString() ?? null,
     state: inviteState(invite, new Date()),
-  };
-}
-
-/** Make a new link (cancelling any live one) and the WhatsApp text that carries it. */
-async function issueInvite(
-  lead: { id: number; name: string; phone: string; courseInterest: string | null },
-  actorId: string | null,
-): Promise<CreatedInvite> {
-  const token = newInviteToken();
-  const now = new Date();
-  const expiresAt = inviteExpiry(now);
-
-  db.transaction((tx) => {
-    // One live link per lead: an old one forwarded to the wrong person stops working.
-    tx.update(leadProfileInvites)
-      .set({ revokedAt: now })
-      .where(and(eq(leadProfileInvites.leadId, lead.id), isNull(leadProfileInvites.revokedAt)))
-      .run();
-    tx.insert(leadProfileInvites)
-      .values({
-        leadId: lead.id,
-        tokenHash: hashInviteToken(token),
-        createdByUserId: actorId,
-        createdAt: now,
-        expiresAt,
-      })
-      .run();
-  });
-
-  const url = inviteUrl(token, baseUrl());
-  const message = inviteMessage({ name: lead.name, course: lead.courseInterest, url });
-  return {
-    success: true,
-    url,
-    message,
-    waLink: whatsappLink(lead.phone, message),
-    expiresAt: expiresAt.toISOString(),
   };
 }
 
@@ -147,72 +97,40 @@ export async function revokeProfileInvite(leadId: number): Promise<{ success: bo
   return { success: true, message: "Link cancelled. It no longer opens." };
 }
 
-const quickAddSchema = z.object({
-  name: z.string().trim().min(2, "Enter their name (at least 2 letters)."),
-  phone: z.string().trim().min(8, "Enter their WhatsApp number."),
-  courseInterest: z.string().trim().max(500).optional(),
-});
-
-export type QuickAddResult =
-  | (CreatedInvite & { leadId: number; existed: boolean; leadName: string })
-  | (Failure & { errors?: Record<string, string[]> });
+export type QuickAddResult = QuickAddOutcome;
 
 /**
  * "Quick add from WhatsApp": someone messaged the business number. Find them
  * by phone, or add them as a WhatsApp lead, then make their profile link.
  */
-export async function quickAddWhatsAppLead(input: z.infer<typeof quickAddSchema>): Promise<QuickAddResult> {
+export async function quickAddWhatsAppLead(input: QuickAddInput): Promise<QuickAddResult> {
   const actor = await requireAdminAction();
-  const parsed = quickAddSchema.safeParse(input);
-  if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message ?? "Check the details.",
-      errors: parsed.error.flatten().fieldErrors,
-    };
-  }
-  const { name, phone, courseInterest } = parsed.data;
-  const key = phoneKey(phone);
-  if (!key) return { success: false, message: "That doesn't look like a phone number." };
+  const result = await quickAddLead(input, actor.actorId);
+  if (!result.success) return result;
 
-  // Same person already on file: use that lead, never a duplicate.
-  const [existing] = await db
-    .select({ id: leads.id, name: leads.name, phone: leads.phone, courseInterest: leads.courseInterest })
-    .from(leads)
-    .where(eq(leads.phoneNormalised, key))
-    .orderBy(desc(leads.createdAt))
-    .limit(1);
-
-  let lead = existing;
-  if (!lead) {
-    const { id } = insertLeadWithEnquiryNumber({
-      name,
-      email: "",
-      phone,
-      courseInterest: courseInterest || null,
-      source: "whatsapp",
-      status: "NEW",
-      message: "Messaged on WhatsApp; added with Quick add.",
-    });
-    lead = { id, name, phone, courseInterest: courseInterest || null };
+  if (!result.existed) {
     await logAdminAction({
       action: "lead.create",
       entityType: "lead",
-      entityId: id,
-      summary: `Added lead "${name}" from WhatsApp (Quick add)`,
+      entityId: result.leadId,
+      summary: `Added lead "${result.leadName}" from WhatsApp (Quick add)`,
       metadata: { source: "whatsapp", status: "NEW" },
     });
   }
-
-  const created = await issueInvite(lead, actor.actorId);
   await logAdminAction({
     action: "lead.profile_link.create",
     entityType: "lead",
-    entityId: lead.id,
-    summary: `Made a profile link for "${lead.name}"`,
+    entityId: result.leadId,
+    summary: `Made a profile link for "${result.leadName}"`,
   });
   revalidatePath("/admin/leads");
-  return { ...created, leadId: lead.id, existed: Boolean(existing), leadName: lead.name };
+  return result;
+}
+
+/** "Smart sort (AI)" on the Quick add dialog. Nothing is saved. */
+export async function smartSortWhatsAppText(text: string): Promise<SmartSortResult> {
+  await requireAdminAction();
+  return smartSortEnquiryText(String(text ?? ""));
 }
 
 const submissionSchema = profileSchema.extend({

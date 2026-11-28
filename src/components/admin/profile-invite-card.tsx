@@ -15,9 +15,9 @@ import { ProfileLinkShare } from "@/components/admin/profile-link-share";
 import {
   createProfileInvite,
   revokeProfileInvite,
-  type CreatedInvite,
   type InviteStatus,
 } from "@/lib/actions/lead-profile-invites";
+import type { CreatedInvite } from "@/lib/leads/quick-add";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
