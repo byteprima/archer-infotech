@@ -81,19 +81,22 @@ const homeSources: SourceCitation[] = [
   },
 ];
 
-// Match <title>, og:title and visible <h1> exactly — Pillar 1 #11.
-// Home-specific description (overrides siteConfig.description fallback) —
-// leads with brand to disambiguate from Archer Aviation / Archer Daniels
-// Midland on the "archer" SERP (76 impr / 0 clicks at pos 11.4 per GSC
-// 2026-06-04). Front-loads the 90% placement rate + concrete hiring
-// partners to drive SERP CTR. Companies are framed as partners (not
-// "placement at X") so the 90% reads as the overall rate, not a
-// per-company claim. ~155 chars, fits Google's desktop snippet window
-// and clears the 150-char floor some SEO auditors flag.
+// Pillar 1 #11 matched <title> to the visible <h1>; since 2026-12-04 the
+// title is intentionally shorter than the h1 ("Pune's Most Trusted IT
+// Training Institute Since 2009") so the brand suffix fits.
+// Home title + description, rewritten 2026-12-04 after a homepage SEO check.
+// Title: 40 chars, so buildPageMetadata appends " | Archer Infotech" (58
+// total, under its 60-char budget). The old 52-char title was too long for
+// the suffix, so the brand never appeared, and "Most Trusted" was an
+// unprovable claim. "IT training institute in Pune" is the top
+// non-brand query for this page (GSC 2026-11-04..12-01).
+// Description: leads with the brand to disambiguate from Archer Aviation /
+// Archer Daniels Midland. Kept to 150 chars because the old 174-char text
+// was clipped by the 160-char budget to "...partners like…" in the SERP.
 export const metadata: Metadata = buildPageMetadata({
-  title: `Pune's Most Trusted IT Training Institute Since ${siteConfig.foundingYear}`,
+  title: `IT Training Institute in Pune Since ${siteConfig.foundingYear}`,
   description:
-    "Archer Infotech — Pune's IT training institute since 2009. Java, Python, Full Stack, Cloud & AI courses, 90% placement across flagship batches, partners like TCS & Infosys.",
+    "Archer Infotech: IT training institute in Kothrud, Pune since 2009. Java, Python, Full Stack, Data Science, Cloud & AI courses with placement support.",
   path: "/",
 });
 
