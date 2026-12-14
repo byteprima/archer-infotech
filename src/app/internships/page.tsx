@@ -422,7 +422,11 @@ export default function InternshipsPage() {
         Final-Semester Internship / Project runs 3 to 4 months as an
         end-to-end SDLC project with report and viva support. The 6-Month
         Job-Ready Internship adds deep specialisation and interview
-        preparation. Technology tracks include Java, Python, MERN and .NET
+        preparation. Final-year students can take it as the{" "}
+        <Link href="/final-year-internship" className="underline underline-offset-2">
+          Final Year Internship &amp; AI-Assisted Full Stack Program
+        </Link>{" "}
+        in Java or Python, at ₹20,000 online or ₹45,000 in the classroom. Technology tracks include Java, Python, MERN and .NET
         Full Stack, Data Analytics, Data Science and Machine Learning,
         Generative AI, Software Testing and QA Automation, and Cloud and
         DevOps. All paths run in classroom, live-online or hybrid format from
@@ -745,6 +749,12 @@ export default function InternshipsPage() {
                 >
                   Apply for 6-Month Internship
                 </InternshipInterestDialog>
+                <Link
+                  href="/final-year-internship"
+                  className="mt-3 block text-center text-sm font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  Final-year student? See the full 6-month Java &amp; Python program, syllabus and fees
+                </Link>
               </CardContent>
             </Card>
           </div>

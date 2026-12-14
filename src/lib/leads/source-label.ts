@@ -9,6 +9,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   website: "Website",
   referral: "Referral",
   internship_interest: "Internship form",
+  final_year_internship: "Final-year internship page",
 };
 
 export function sourceLabel(source: string | null): string {

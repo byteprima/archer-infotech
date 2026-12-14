@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { courses, categories } from "@/data/courses";
 import { bootcamps } from "@/data/bootcamps";
+import { FYI_LAST_REVIEWED, FYI_PATH } from "@/data/final-year-internship";
 import { teamMembers } from "@/data/team";
 import { neighbourhoods } from "@/data/locations";
 import { studentCities } from "@/data/student-cities";
@@ -74,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/testimonials`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/corporate-training`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/internships`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}${FYI_PATH}`, lastModified: isoToDate(FYI_LAST_REVIEWED), changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/batch-schedule`, lastModified: EVERGREEN, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/blog`, lastModified: EVERGREEN, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.6 },

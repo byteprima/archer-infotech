@@ -37,8 +37,11 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     BaseDocTemplate,
+    CondPageBreak,
     Frame,
     KeepTogether,
     ListFlowable,
@@ -46,6 +49,8 @@ from reportlab.platypus import (
     PageTemplate,
     Paragraph,
     Spacer,
+    Table,
+    TableStyle,
 )
 
 # Brand colours sampled from the site's design tokens (globals.css).
@@ -312,6 +317,235 @@ def build(md_path, out_path, course_title, style="nested"):
     return out_path
 
 
+# ---------------------------------------------------------------------------
+# "programme" style: the final-year internship track syllabi
+# ---------------------------------------------------------------------------
+#
+# These documents are written for this layout rather than converted from the
+# vault, so the Markdown is deliberately simple and regular:
+#
+#   # Title                      first H1, rendered as the cover heading
+#   > **Lead.** sentence         a callout box (the cover summary)
+#   # Part A — ...               a part divider; each new part starts a page
+#   ## 1. Section                navy section heading
+#   ### Sub-section              gold sub-heading
+#   - bullet                     bullet list
+#   | a | b |                    a real table, first row is the header
+#   **Practical work:** ...      a highlighted practical-work box
+#
+# Helvetica has no rupee sign, so "₹" is drawn from a system font that does.
+
+SOFT = colors.HexColor("#F3F6FA")
+GOLD_SOFT = colors.HexColor("#FBF4E6")
+
+_RUPEE_FONT = None
+for _path in (
+    "/System/Library/Fonts/Supplemental/Georgia.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+):
+    try:
+        pdfmetrics.registerFont(TTFont("Rupee", _path))
+        _RUPEE_FONT = "Rupee"
+        break
+    except Exception:
+        continue
+
+
+def esc_rich(text):
+    out = esc(text)
+    if _RUPEE_FONT:
+        out = out.replace("₹", f"<font name='{_RUPEE_FONT}'>₹</font>")
+    else:
+        out = out.replace("₹", "Rs. ")
+    return out
+
+
+def build_programme(md_path, out_path, course_title):
+    raw = open(md_path, encoding="utf-8").read()
+    st = styles()
+    st["cell"] = ParagraphStyle("cell", parent=st["li"], fontSize=8.3, leading=11)
+    st["cellh"] = ParagraphStyle(
+        "cellh", parent=st["cell"], fontName="Helvetica-Bold", textColor=colors.white,
+    )
+    st["callout"] = ParagraphStyle("callout", parent=st["p"], fontSize=9.4, leading=13.2)
+    st["practical"] = ParagraphStyle("practical", parent=st["p"], fontSize=8.8, leading=12, spaceAfter=0)
+    st["part"] = ParagraphStyle(
+        "partbig", parent=st["part"], fontSize=17, leading=21, spaceBefore=0, spaceAfter=10,
+    )
+    st["band_eyebrow"] = ParagraphStyle(
+        "band_eyebrow", parent=st["p"], fontName="Helvetica-Bold", fontSize=8,
+        leading=10, textColor=GOLD, spaceAfter=0,
+    )
+    st["band_title"] = ParagraphStyle(
+        "band_title", parent=st["p"], fontName="Helvetica-Bold", fontSize=22,
+        leading=27, textColor=colors.white, spaceBefore=4, spaceAfter=4,
+    )
+    st["band_sub"] = ParagraphStyle(
+        "band_sub", parent=st["p"], fontSize=8.8, leading=12,
+        textColor=colors.HexColor("#C9D3E0"), spaceAfter=0,
+    )
+    for k in ("h2", "h3", "part"):
+        st[k].keepWithNext = 1
+
+    doc = BaseDocTemplate(
+        out_path, pagesize=A4,
+        leftMargin=MARGIN, rightMargin=MARGIN,
+        topMargin=MARGIN + HEADER_H, bottomMargin=MARGIN + FOOTER_H,
+        title=f"{course_title} — {ORG}, Pune",
+        author=ORG, subject=f"{course_title} syllabus",
+        keywords=f"{course_title}, final year internship, Archer Infotech, Pune",
+    )
+    frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="body")
+    doc.addPageTemplates([
+        PageTemplate(id="all", frames=[frame],
+                     onPage=lambda c, d: draw_furniture(c, d, course_title)),
+    ])
+
+    def boxed(flowable_or_para, bg, bar):
+        t = Table([[flowable_or_para]], colWidths=[doc.width])
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), bg),
+            ("LINEBEFORE", (0, 0), (0, -1), 3, bar),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        return t
+
+    story = []
+    bullets, rows = [], []
+    seen_title = False
+    parts_seen = 0
+
+    def flush_bullets():
+        nonlocal bullets
+        if bullets:
+            story.append(ListFlowable(
+                [ListItem(Paragraph(esc_rich(b), st["li"]), leftIndent=10) for b in bullets],
+                bulletType="bullet", bulletFontSize=7, bulletColor=GOLD,
+                bulletFontName="Helvetica", leftIndent=12, spaceAfter=4,
+            ))
+            bullets = []
+
+    def flush_table():
+        nonlocal rows
+        if not rows:
+            return
+        ncol = max(len(r) for r in rows)
+        rows = [r + [""] * (ncol - len(r)) for r in rows]
+        data = [[Paragraph(esc_rich(c), st["cellh"] if i == 0 else st["cell"]) for c in r]
+                for i, r in enumerate(rows)]
+        # Column widths: share by the longest text in each column, with a floor
+        # so a short first column ("Month") never collapses.
+        longest = [max(len(r[c]) for r in rows) for c in range(ncol)]
+        total = sum(longest) or 1
+        widths = [max(doc.width * l / total, doc.width * 0.12) for l in longest]
+        scale = doc.width / sum(widths)
+        widths = [w * scale for w in widths]
+        t = Table(data, colWidths=widths, repeatRows=1)
+        style = [
+            ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE),
+            ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]
+        for i in range(1, len(data)):
+            if i % 2 == 0:
+                style.append(("BACKGROUND", (0, i), (-1, i), SOFT))
+        t.setStyle(TableStyle(style))
+        story.append(t)
+        story.append(Spacer(1, 7))
+        rows = []
+
+    def flush():
+        flush_bullets()
+        flush_table()
+
+    for line in raw.split("\n"):
+        s = line.strip()
+        if not s:
+            flush()
+            continue
+        if s.startswith("|"):
+            flush_bullets()
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+                continue
+            rows.append(cells)
+            continue
+        flush_table()
+        if s.startswith("# "):
+            text = s[2:].strip()
+            flush()
+            if not seen_title:
+                seen_title = True
+                # Cover band: navy block with the track title in white.
+                band = Table([
+                    [Paragraph("SYLLABUS &nbsp;·&nbsp; FINAL YEAR INTERNSHIP PROGRAMME", st["band_eyebrow"])],
+                    [Paragraph(esc_rich(text), st["band_title"])],
+                    [Paragraph(
+                        f"{ORG}, Kothrud, Pune &nbsp;·&nbsp; Live online &amp; classroom "
+                        f"&nbsp;·&nbsp; Updated {date.today():%B %Y}",
+                        st["band_sub"],
+                    )],
+                ], colWidths=[doc.width])
+                band.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+                    ("LINEBELOW", (0, -1), (-1, -1), 3, GOLD),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 16),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 16),
+                    ("TOPPADDING", (0, 0), (-1, 0), 16),
+                    ("BOTTOMPADDING", (0, -1), (-1, -1), 16),
+                ]))
+                story.append(band)
+                story.append(Spacer(1, 12))
+                continue
+            parts_seen += 1
+            if parts_seen > 1:
+                story.append(CondPageBreak(110 * mm))
+                story.append(Spacer(1, 8))
+            story.append(Paragraph(esc_rich(text), st["part"]))
+            continue
+        if s.startswith("## "):
+            flush()
+            story.append(CondPageBreak(60 * mm))
+            story.append(Paragraph(esc_rich(s[3:]), st["h2"]))
+            continue
+        if s.startswith("### "):
+            flush()
+            story.append(CondPageBreak(30 * mm))
+            story.append(Paragraph(esc_rich(s[4:]), st["h3"]))
+            continue
+        if s.startswith(("- ", "* ")):
+            bullets.append(s[2:])
+            continue
+        flush()
+        if s.startswith(">"):
+            story.append(boxed(Paragraph(esc_rich(s.lstrip("> ").strip()), st["callout"]), SOFT, NAVY))
+            story.append(Spacer(1, 8))
+        elif s.startswith("**Practical work:**"):
+            story.append(boxed(Paragraph(esc_rich(s), st["practical"]), GOLD_SOFT, GOLD))
+            story.append(Spacer(1, 6))
+        else:
+            story.append(Paragraph(esc_rich(s), st["p"]))
+    flush()
+
+    story.append(Spacer(1, 10))
+    story.append(boxed(Paragraph(
+        f"<b>Apply or book a free counselling call.</b> {ORG}, {ADDRESS}. "
+        f"Phone / WhatsApp {PHONE}. Email {EMAIL}. Web {SITE}/final-year-internship",
+        st["callout"],
+    ), GOLD_SOFT, GOLD))
+
+    doc.build(story)
+    return out_path
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -319,10 +553,15 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", required=True)
     ap.add_argument(
-        "--style", choices=("nested", "numbered"), default="nested",
+        "--style", choices=("nested", "numbered", "programme"), default="nested",
         help="nested: '##' modules under one '#' title (the AI syllabi). "
              "numbered: '# Part N' dividers with numbered sections (the "
-             "full-stack syllabi).",
+             "full-stack syllabi). programme: '# Part' dividers, '##' "
+             "sections, '###' sub-sections, real tables and '>' callouts "
+             "(the final-year internship track syllabi).",
     )
     a = ap.parse_args()
-    print("written:", build(a.md, a.out, a.title, a.style))
+    if a.style == "programme":
+        print("written:", build_programme(a.md, a.out, a.title))
+    else:
+        print("written:", build(a.md, a.out, a.title, a.style))

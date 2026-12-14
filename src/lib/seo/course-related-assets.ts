@@ -25,6 +25,12 @@ const TOOLS = {
   },
 } as const satisfies Record<string, RelatedAsset>;
 
+const FINAL_YEAR_INTERNSHIP: RelatedAsset = {
+  title: "Final-year internship: 6-month Java & Python Full Stack program",
+  href: "/final-year-internship",
+  type: "guide",
+};
+
 const COMPARES = {
   javaPython: {
     title: "Java vs Python for beginners",
@@ -285,7 +291,13 @@ export function getRelatedAssetsForCourse(
   const isCloud = cat === "cloud-devops" || cat === "cloud-certifications";
   const isMobile = cat === "mobile-app-development";
 
-  const picks: RelatedAsset[] = [TOOLS.salaryCalc, TOOLS.careerRoadmap];
+  const picks: RelatedAsset[] = [];
+  // The final-year internship teaches exactly these two stacks, so their
+  // course pages point final-year readers at it first.
+  if (slug === "java-full-stack-training-in-pune" || slug === "python-full-stack-training-in-pune") {
+    picks.push(FINAL_YEAR_INTERNSHIP);
+  }
+  picks.push(TOOLS.salaryCalc, TOOLS.careerRoadmap);
 
   // Comparisons — topic-matched first
   if (isJava || isPython) picks.push(COMPARES.javaPython);
