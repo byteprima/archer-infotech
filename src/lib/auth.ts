@@ -8,6 +8,7 @@ import {
   signSessionToken,
   verifySessionToken,
 } from "./legacy-admin-auth";
+import { isDevAutoLogin } from "./dev-auto-login";
 
 /**
  * Next's prerender bailout, thrown from headers()/cookies() during static
@@ -147,6 +148,8 @@ export async function getLegacySession(): Promise<string | null> {
 }
 
 export async function isLegacyAuthenticated(): Promise<boolean> {
+  // Local `npm run dev` only, behind DEV_AUTO_LOGIN=1 — see dev-auto-login.ts.
+  if (await isDevAutoLogin()) return true;
   if (!isLegacyLoginEnabled()) return false;
   const session = await getLegacySession();
   if (!session) return false;
