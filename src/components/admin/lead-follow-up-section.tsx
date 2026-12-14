@@ -93,7 +93,7 @@ export function LeadFollowUpSection({
   };
 
   return (
-    <Card>
+    <Card id="follow-up" className="scroll-mt-4">
       <CardHeader className="flex flex-row items-center justify-between gap-4 border-b">
         <div className="flex items-center gap-2">
           <ClipboardList className="h-5 w-5 text-primary" />

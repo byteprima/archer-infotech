@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, Filter, GraduationCap, Mail, Plus, Users, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronLeft, Filter, GraduationCap, Mail, Plus, Users, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { requireAdminPage } from "@/lib/admin";
@@ -12,6 +12,7 @@ import {
 } from "@/components/admin/admitted-interested-list";
 import { getCrmBatches } from "@/lib/actions/crm-batches";
 import { countNewsletterSubscribers } from "@/lib/actions/newsletter";
+import { getFollowUpCounts } from "@/lib/leads/follow-up-queue";
 
 /**
  * Lead & Enquiry CRM — trimmed to the Leads tile only.
@@ -92,12 +93,13 @@ function Group({
 export default async function AdminCrmPage() {
   await requireAdminPage("/admin/crm");
 
-  const [stats, role, admitted, batches, newsletterCount] = await Promise.all([
+  const [stats, role, admitted, batches, newsletterCount, followUps] = await Promise.all([
     getCrmOverview(),
     getCurrentRole(),
     getAdmittedInterestedLeads(),
     getCrmBatches(),
     countNewsletterSubscribers(),
+    getFollowUpCounts(),
   ]);
   const placed = batches.reduce((sum, b) => sum + b.students.length, 0);
   const allowed = (f: Facility) => canAccessAdminPath(role, f.href);
@@ -111,6 +113,14 @@ export default async function AdminCrmPage() {
       icon: Users,
       stat: `${stats.leads.total} total · ${stats.leads.new} new · ${stats.leads.hot} hot`,
       action: { label: "Add lead", href: "/admin/leads/new" },
+    },
+    {
+      title: "Today's follow-ups",
+      description: "Who to call today: overdue, due today, new enquiries nobody has picked up, and the next 7 days.",
+      href: "/admin/crm/follow-ups",
+      icon: CalendarClock,
+      stat: `${followUps.overdue} overdue · ${followUps.today} today · ${followUps.uncontacted} new not contacted`,
+      attention: followUps.overdue + followUps.today,
     },
     {
       title: "Admitted and interested",

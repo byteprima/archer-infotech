@@ -115,10 +115,27 @@ async function getCourseFeeStat(): Promise<string> {
   }
 }
 
+/** Overdue plus due-today follow-ups, for the CRM card. Zero if it can't be read. */
+async function getFollowUpsDue(): Promise<number> {
+  try {
+    const { getFollowUpCounts } = await import("@/lib/leads/follow-up-queue");
+    const counts = await getFollowUpCounts();
+    return counts.overdue + counts.today;
+  } catch (error) {
+    console.error("Follow-up count failed:", error);
+    return 0;
+  }
+}
+
 export default async function AdminDashboard() {
   await requireAdminPage("/admin");
 
-  const [stats, role, courseFeeStat] = await Promise.all([getStats(), getCurrentRole(), getCourseFeeStat()]);
+  const [stats, role, courseFeeStat, followUpsDue] = await Promise.all([
+    getStats(),
+    getCurrentRole(),
+    getCourseFeeStat(),
+    getFollowUpsDue(),
+  ]);
 
   const menuItems = [
     {
@@ -126,7 +143,9 @@ export default async function AdminDashboard() {
       description: "Every enquiry, with status, priority and owner",
       href: "/admin/crm",
       icon: Users,
-      stats: `${stats.leads.total} leads · ${stats.leads.new} new`,
+      stats: `${stats.leads.total} leads · ${stats.leads.new} new${
+        followUpsDue ? ` · ${followUpsDue} follow-up${followUpsDue === 1 ? "" : "s"} to call today` : ""
+      }`,
     },
     {
       title: "Course fees",
