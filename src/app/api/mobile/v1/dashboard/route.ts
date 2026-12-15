@@ -1,5 +1,8 @@
 import { NextRequest } from "next/server";
 import { count, desc, eq, gte } from "drizzle-orm";
+import { getFollowUpCounts } from "@/lib/leads/follow-up-queue";
+import { getFunnelReport } from "@/lib/reports/funnel";
+import { LEGACY_STATUS_MAP } from "@/lib/leads/lifecycle";
 
 import {
   alumni,
@@ -64,6 +67,21 @@ export async function GET(req: NextRequest) {
       db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(8),
     ]);
 
+    // Today's work and this month's funnel, for the app's Today screen.
+    const nowIst = new Date(Date.now() + 330 * 60 * 1000);
+    const monthStart = new Date(Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), 1) - 330 * 60 * 1000);
+    const [followUpCounts, funnel] = await Promise.all([
+      getFollowUpCounts(),
+      getFunnelReport({ from: monthStart, to: null }),
+    ]);
+    // Status counts on the current vocabulary, old values folded in.
+    const byStage: Record<string, number> = {};
+    for (const row of leadsStatus) {
+      const raw = row.k ?? "NEW";
+      const key = LEGACY_STATUS_MAP[raw] ?? LEGACY_STATUS_MAP[raw.toUpperCase()] ?? raw.toUpperCase();
+      byStage[key] = (byStage[key] ?? 0) + row.c;
+    }
+
     const blogTotalNum = blogTotal[0]?.c ?? 0;
     const blogPubNum = blogPub[0]?.c ?? 0;
 
@@ -72,7 +90,10 @@ export async function GET(req: NextRequest) {
         total: leadsTotal[0]?.c ?? 0,
         new7d: leadsNew7d[0]?.c ?? 0,
         byStatus: toMap(leadsStatus),
+        byStage,
       },
+      followUps: followUpCounts,
+      funnelThisMonth: funnel.total,
       batches: { total: batchesTotal[0]?.c ?? 0, byStatus: toMap(batchesStatus) },
       placements: {
         total: placementsTotal[0]?.c ?? 0,

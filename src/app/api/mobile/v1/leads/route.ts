@@ -1,9 +1,12 @@
 import { NextRequest } from "next/server";
-import { and, desc, eq, like, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, like, or, type SQL } from "drizzle-orm";
 
 import { db, leads } from "@/db";
 import { ApiError, handle, json, readJson, requireMobile } from "@/lib/mobile-api/guard";
 import { normalizeExperienceLevel } from "@/lib/leads/experience-level";
+import { LEGACY_STATUS_MAP } from "@/lib/leads/lifecycle";
+import { insertLeadWithEnquiryNumber } from "@/lib/leads/allocate-enquiry-number";
+import { phoneKey } from "@/lib/leads/phone";
 
 export const runtime = "nodejs";
 
@@ -32,7 +35,12 @@ export async function GET(req: NextRequest) {
       );
       if (search) conds.push(search);
     }
-    if (status) conds.push(eq(leads.status, status));
+    if (status) {
+      // Some older leads still carry pre-2026 status values ("contacted",
+      // "converted"…); a filter on the current status should include them.
+      const values = [status, ...Object.entries(LEGACY_STATUS_MAP).filter(([, to]) => to === status).map(([from]) => from)];
+      conds.push(inArray(leads.status, values));
+    }
     const sc = sourceCondition(source);
     if (sc) conds.push(sc);
 
@@ -54,24 +62,24 @@ export async function POST(req: NextRequest) {
     if (name.length < 2) throw new ApiError(422, "Name is required");
     if (phone.length < 8) throw new ApiError(422, "A valid phone is required");
 
-    const inserted = await db
-      .insert(leads)
-      .values({
-        name,
-        email: String(body.email || ""),
-        phone,
-        courseInterest: (body.courseInterest as string) || null,
-        // Anything that isn't "Fresher" or "Experienced" is stored as null
-        // rather than verbatim — the admin panel groups on this column.
-        experienceLevel: normalizeExperienceLevel(body.experienceLevel) || null,
-        message: (body.message as string) || null,
-        source: (body.source as string) || "manual",
-        status: (body.status as string) || "new",
-        notes: (body.notes as string) || null,
-        assignedTo: (body.assignedTo as string) || null,
-        followUpDate: body.followUpDate ? new Date(String(body.followUpDate)) : null,
-      })
-      .returning();
+    const status = String(body.status || "NEW");
+    const created = insertLeadWithEnquiryNumber({
+      name,
+      email: String(body.email || ""),
+      phone,
+      phoneNormalised: phoneKey(phone),
+      courseInterest: (body.courseInterest as string) || null,
+      // Anything that isn't "Fresher" or "Experienced" is stored as null
+      // rather than verbatim — the admin panel groups on this column.
+      experienceLevel: normalizeExperienceLevel(body.experienceLevel) || null,
+      message: (body.message as string) || null,
+      source: (body.source as string) || "manual",
+      status: LEGACY_STATUS_MAP[status] ?? status,
+      notes: (body.notes as string) || null,
+      assignedTo: (body.assignedTo as string) || null,
+      followUpDate: body.followUpDate ? new Date(String(body.followUpDate)) : null,
+    });
+    const inserted = await db.select().from(leads).where(eq(leads.id, created.id)).limit(1);
     return json(inserted[0], 201);
   });
 }
