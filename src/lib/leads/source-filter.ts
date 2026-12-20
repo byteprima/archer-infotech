@@ -23,7 +23,8 @@ export const LEAD_SOURCE_TABS = [
   { key: "internship", label: "Internship" },
 ] as const;
 
-export const DEFAULT_LEAD_SOURCE_TAB = "course";
+/** The leads page opens on every lead type; "all" matches no tab, so no source filter applies. */
+export const DEFAULT_LEAD_SOURCE_TAB = "all";
 
 export const MANUAL_LEAD_SOURCE = "manual";
 

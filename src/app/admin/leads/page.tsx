@@ -42,8 +42,8 @@ export default async function AdminLeadsPage({ searchParams }: AdminLeadsPagePro
   const params = await searchParams;
   const query = params.q?.trim() || "";
   const status = params.status?.trim() || "";
-  // Course enquiries by default, as before: syllabus downloads and newsletter
-  // signups are leads, but not the ones the counselling sheet is about.
+  // Every lead type by default, so the total matches the mobile app; the
+  // Lead type menu narrows it to course, syllabus, content or internship.
   const source = params.source?.trim() || DEFAULT_LEAD_SOURCE_TAB;
 
   const conditions = [];
@@ -268,12 +268,12 @@ export default async function AdminLeadsPage({ searchParams }: AdminLeadsPagePro
             />
           </div>
           <select name="source" defaultValue={source} className={fieldClass} aria-label="Lead type">
+            <option value={ALL_SOURCES}>Every lead type</option>
             {LEAD_SOURCE_TABS.map((tab) => (
               <option key={tab.key} value={tab.key}>
                 {tab.label}
               </option>
             ))}
-            <option value={ALL_SOURCES}>Every lead type</option>
           </select>
           <select name="status" defaultValue={status} className={fieldClass} aria-label="Status">
             <option value="">All statuses</option>

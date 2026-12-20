@@ -3,3 +3,6 @@
    globals.css — see the note there. Only /admin routes import it. */
 @import "tailwindcss";
 @import "../site-base.css";
+/* Local audit dumps hold saved HTML whose inline scripts parse as bogus
+   class candidates and break the CSS build. */
+@source not "../../../audit";
