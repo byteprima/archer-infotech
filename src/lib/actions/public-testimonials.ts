@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { matchesCourse } from "@/lib/courses/course-match";
 import { testimonials as testimonialsTable } from "@/db/schema";
+import { isSampleTestimonial } from "@/lib/testimonials/sample-testimonials";
 
 /**
  * Cached, read-only testimonial fetchers for public pages. Home and
@@ -39,8 +40,9 @@ export const getHomeTestimonials = unstable_cache(
         // Was 6 — exactly what the home carousel displays, so every visitor
         // saw the same six. The section now shuffles client-side for variety,
         // which needs a pool bigger than the view. 12 keeps the cached payload
-        // and the Review JSON-LD on the same page a sensible size.
-        .limit(12);
+        // a sensible size. Sample rows are dropped before the cap, so they
+        // can't take up slots (audit SPAM-002).
+        .then((rows) => rows.filter((t) => !isSampleTestimonial(t)).slice(0, 12));
     } catch (error) {
       // The production image is built without a populated SQLite file
       // (bind-mounted only at runtime), so the build-time prerender of `/`
@@ -59,10 +61,11 @@ export const getHomeTestimonials = unstable_cache(
 export const getAllPublishedTestimonials = unstable_cache(
   async () => {
     try {
-      return await db
+      const rows = await db
         .select()
         .from(testimonialsTable)
         .where(eq(testimonialsTable.isPublished, true));
+      return rows.filter((t) => !isSampleTestimonial(t));
     } catch (error) {
       console.error("getAllPublishedTestimonials failed (build-time prerender?)", error);
       return [];
@@ -104,10 +107,12 @@ export const getCourseTestimonials = unstable_cache(
         .from(testimonialsTable)
         .where(eq(testimonialsTable.isPublished, true));
 
-      return all.filter((t) =>
-        t.courseSlug
-          ? t.courseSlug === courseSlug
-          : matchesCourse(t.courseTaken, courseTitle),
+      return all.filter(
+        (t) =>
+          !isSampleTestimonial(t) &&
+          (t.courseSlug
+            ? t.courseSlug === courseSlug
+            : matchesCourse(t.courseTaken, courseTitle)),
       );
     } catch (error) {
       console.error("getCourseTestimonials failed (build-time prerender?)", error);

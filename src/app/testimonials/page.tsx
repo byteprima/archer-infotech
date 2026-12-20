@@ -26,9 +26,7 @@ import { FaqSection } from "@/components/seo/faq-section";
 import { LastUpdated } from "@/components/seo/last-updated";
 import {
   BreadcrumbJsonLd,
-  ReviewListJsonLd,
   ReviewSourceRatingsJsonLd,
-  type ReviewSchemaInput,
 } from "@/components/seo/json-ld";
 import { getAllPublishedTestimonials } from "@/lib/actions/public-testimonials";
 import { siteConfig } from "@/data/site-config";
@@ -140,25 +138,6 @@ export default async function TestimonialsPage() {
       .filter((c): c is string => Boolean(c)),
   ).size;
 
-  // Review schema payload — only the testimonials that have content
-  // qualify, and we cap at the top 50 to keep the JSON-LD blob
-  // reasonable for AI-crawler ingestion.
-  const reviewSchemas: ReviewSchemaInput[] = dbTestimonials
-    .slice(0, 50)
-    .map((t) => ({
-      id: t.id,
-      authorName: t.name,
-      authorCompany: t.company,
-      authorRole: t.role,
-      body: t.content,
-      rating: t.rating ?? 5,
-      course: t.courseTaken,
-      // P8-04 — datePublished from the DB createdAt; truthful, not invented.
-      datePublished: t.createdAt
-        ? new Date(t.createdAt).toISOString().slice(0, 10)
-        : null,
-    }));
-
   return (
     <>
       <BreadcrumbJsonLd
@@ -167,16 +146,10 @@ export default async function TestimonialsPage() {
           { name: "Testimonials", url: "/testimonials" },
         ]}
       />
-      {/* P8-04 — AggregateRatingJsonLd intentionally NOT emitted here:
-          the canonical OrganizationJsonLd block (in the root layout) now
-          carries the same verified GBP rating site-wide via the @id-linked
-          EducationalOrganization. A second top-level Org block here
-          would orphan the rating to a partial Org missing url/address/
-          telephone — caught by the P8-04 validator. The full Review[]
-          on the page (next) gives the same rating-context AI engines
-          and Google use for SERP star eligibility, attached to the
-          page's Reviews not a redundant Org. */}
-      <ReviewListJsonLd reviews={reviewSchemas} />
+      {/* No Review schema for the on-site testimonials: reviews a business
+          hosts about itself are self-serving under Google's review-snippet
+          policy, and the seeded rows carried invented dates (audit
+          2026-12-20, SPAM-002). */}
 
       {/* One AggregateRating node per rated platform, each attributed to
           the platform that published it and carrying the listing URL so

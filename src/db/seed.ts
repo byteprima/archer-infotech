@@ -8,6 +8,15 @@ sqlite.pragma("journal_mode = WAL");
 const db = drizzle(sqlite, { schema });
 
 async function seed() {
+  // Everything below is sample data: invented students, placements and
+  // batches. It reached the production database once (2026-04-09) and was
+  // published as real reviews (audit 2026-12-20, SPAM-002). Never again.
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_SAMPLE_SEED !== "true") {
+    console.log("Refusing to seed sample data in production.");
+    sqlite.close();
+    return;
+  }
+
   console.log("Seeding database...");
 
   // Check if already seeded (skip if batches table has data)

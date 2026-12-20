@@ -29,7 +29,7 @@ import { getHomeTestimonials } from "@/lib/actions/public-testimonials";
 import { siteConfig } from "@/data/site-config";
 import { getDisplayRating } from "@/lib/reviews/rating";
 import { buildPageMetadata } from "@/lib/seo";
-import { ReviewListJsonLd, WebSiteJsonLd } from "@/components/seo/json-ld";
+import { WebSiteJsonLd } from "@/components/seo/json-ld";
 import { IconSprite } from "@/components/ui/icon-sprite";
 import { DefinitiveAnswer } from "@/components/seo/definitive-answer";
 import { FaqSection } from "@/components/seo/faq-section";
@@ -115,26 +115,11 @@ export default async function HomePage() {
           anchor for the Knowledge Panel. Homepage only. Audit 2026-06-21. */}
       <WebSiteJsonLd />
 
-      {/* Per-testimonial Review schema — each visible testimonial gets a
-          structured Review block referencing the EducationalOrganization
-          (Pillar 3 P3-13 / Pillar 7 cross-feed). Emit BEFORE the visible
-          section so the schema is in initial HTML even if the section is
-          rendered as a client component. */}
-      <ReviewListJsonLd
-        reviews={testimonials.map((t) => ({
-          id: t.id,
-          authorName: t.name,
-          authorRole: t.role,
-          authorCompany: t.company,
-          body: t.content,
-          rating: t.rating,
-          course: t.courseTaken,
-          // P8-04 — datePublished from DB createdAt; truthful.
-          datePublished: t.createdAt
-            ? new Date(t.createdAt).toISOString().slice(0, 10)
-            : null,
-        }))}
-      />
+      {/* No Review schema for on-site testimonials. Google's review-snippet
+          policy treats reviews a business hosts about itself as
+          self-serving, and the seeded rows carried invented dates
+          (audit 2026-12-20, SPAM-002). The rating lives in the
+          Organization schema, sourced from the Google Business Profile. */}
 
       <HeroSection />
 
