@@ -232,11 +232,21 @@ export function CounselorDialog({
         {triggerIcon ?? <MessageCircleQuestion className="h-5 w-5" />}
         {triggerLabel}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+      {/* The close (X) is the dialog's last direct child; it sits on the
+          dark header band, so it is made white there. */}
+      <DialogContent className="sm:max-w-md max-h-[92vh] overflow-y-auto [&>[data-slot=dialog-close]]:text-white [&>[data-slot=dialog-close]]:hover:bg-white/15">
+        <DialogHeader className="-mx-4 -mt-4 rounded-t-xl gradient-hero px-5 pt-5 pb-4 text-white">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground shadow-md">
+              <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 pr-6 text-left">
+              <DialogTitle className="text-lg font-bold text-white">{title}</DialogTitle>
+              <DialogDescription className="text-white/75">{description}</DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
+        <span aria-hidden="true" className="-mx-4 -mt-4 block h-1 bg-gradient-to-r from-secondary via-secondary-bright to-accent" />
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -318,7 +328,7 @@ export function CounselorDialog({
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
+              className="bg-secondary font-semibold text-secondary-foreground shadow-md hover:bg-secondary/90"
             >
               {isPending ? (
                 <>

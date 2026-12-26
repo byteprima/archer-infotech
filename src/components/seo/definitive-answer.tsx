@@ -35,6 +35,14 @@ interface DefinitiveAnswerProps {
    * sentence it belongs in the paragraph, not here.
    */
   keyTakeaway?: string;
+  /**
+   * "feature" renders the same heading + paragraph as a raised card with a
+   * colour band (homepage). Markup and text are identical; only styling
+   * changes, so extraction behaviour is unaffected.
+   */
+  variant?: "default" | "feature";
+  /** Optional small line under the paragraph (e.g. a Last reviewed stamp). */
+  footer?: ReactNode;
 }
 
 /**
@@ -60,7 +68,38 @@ export function DefinitiveAnswer({
   eyebrow,
   children,
   keyTakeaway,
+  variant = "default",
+  footer,
 }: DefinitiveAnswerProps) {
+  if (variant === "feature") {
+    return (
+      <section aria-label={eyebrow ?? "Definitive answer"} className="py-10 md:py-14">
+        <div className="container mx-auto px-4">
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border bg-background shadow-xl shadow-primary/5">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-secondary via-primary to-accent"
+            />
+            <div className="p-6 pl-8 md:p-10 md:pl-12">
+              {eyebrow && (
+                <h2 className="mb-4 inline-flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1 text-xs md:text-sm font-semibold uppercase tracking-wider text-secondary">
+                  {eyebrow}
+                </h2>
+              )}
+              {keyTakeaway && (
+                <p className="text-base md:text-lg font-semibold text-foreground mb-3 leading-snug">
+                  <span className="text-secondary">In short —</span> {keyTakeaway}
+                </p>
+              )}
+              <p className="text-base md:text-lg leading-relaxed text-foreground/90">{children}</p>
+              {footer && <div className="mt-6 border-t pt-4">{footer}</div>}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label={eyebrow ?? "Definitive answer"}

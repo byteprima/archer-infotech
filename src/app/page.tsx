@@ -150,7 +150,11 @@ export default async function HomePage() {
       {/* Definitive Answer Paragraph — first body content the crawler reads.
           ~95 words, factual, every sentence stands alone, AI-citation
           ready. P8-07. */}
-      <DefinitiveAnswer eyebrow="What is Archer Infotech?">
+      <DefinitiveAnswer
+        eyebrow="What is Archer Infotech?"
+        variant="feature"
+        footer={<LastUpdated iso={HOME_LAST_REVIEWED} label="Last reviewed" />}
+      >
         Archer Infotech is an AI-first IT training institute in Kothrud, Pune,
         founded in 2009. It teaches modern full stack development — Java,
         Python, MERN and .NET — alongside Generative AI, Agentic AI, Data
@@ -171,17 +175,8 @@ export default async function HomePage() {
         access, certification and placement assistance.
       </DefinitiveAnswer>
 
-      {/* Visible freshness stamp. The homepage previously carried no
-          human-readable date at all — the only date in the HTML was
-          `datePublished` buried inside the Review payload. Freshness is a
-          real retrieval signal for AI engines on a topic ("IT training in
-          Pune") where currency matters. Sits directly under the definitive
-          answer so the claim and its as-of date are read together. */}
-      <div className="container mx-auto px-4 pt-4">
-        <div className="max-w-4xl mx-auto">
-          <LastUpdated iso={HOME_LAST_REVIEWED} label="Last reviewed" />
-        </div>
-      </div>
+      {/* Visible freshness stamp — now rendered inside the answer card's
+          footer, directly under the claim it dates. */}
 
       <USPSection />
       <BootcampsSection />
@@ -199,6 +194,7 @@ export default async function HomePage() {
         heading="Archer Infotech — Frequently Asked Questions"
         intro={`The most common questions about Pune’s ${siteConfig.foundingYear}-founded IT training institute, its courses, fees, trainers and placement support.`}
         items={homeFaqs}
+        variant="tiles"
       />
 
       {/* Internal-link surface for high-value hub pages that are otherwise
@@ -208,43 +204,60 @@ export default async function HomePage() {
           interview guide as "unknown to Google" despite existing footer/
           hub links. Placed after the FAQ block since it is topically the
           same "questions & guides" surface. */}
-      <section aria-labelledby="resources-heading" className="pb-12 md:pb-16">
+      <section aria-labelledby="resources-heading" className="py-12 md:py-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 id="resources-heading" className="text-xl font-semibold mb-3">
+          <div className="max-w-3xl mx-auto text-center mb-8">
+            <h2 id="resources-heading" className="text-2xl md:text-3xl font-bold tracking-tight">
               More free resources for Pune IT learners
             </h2>
-            <p className="text-muted-foreground">
-              Browse our{" "}
-              <Link
-                href="/questions"
-                className="text-primary underline underline-offset-4 hover:no-underline"
-              >
-                IT career questions &amp; answers
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="/guides"
-                className="text-primary underline underline-offset-4 hover:no-underline"
-              >
-                free career guides
-              </Link>
-              , including{" "}
-              <Link
-                href="/guides/python-interview-questions-pune-freshers-2026"
-                className="text-primary underline underline-offset-4 hover:no-underline"
-              >
-                Python interview questions for Pune freshers
-              </Link>
-              .
-            </p>
           </div>
+          <ul className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto list-none p-0">
+            {[
+              {
+                href: "/questions",
+                title: "IT career questions & answers",
+                body: "Straight answers on courses, careers, salaries and placements in Pune.",
+                tone: "from-primary to-[oklch(0.42_0.1_262)]",
+              },
+              {
+                href: "/guides",
+                title: "Free career guides",
+                body: "Step-by-step guides for freshers and career-switchers.",
+                tone: "from-secondary to-[oklch(0.5_0.17_45)]",
+              },
+              {
+                href: "/guides/python-interview-questions-pune-freshers-2026",
+                title: "Python interview questions for Pune freshers",
+                body: "The questions Pune companies actually ask, with answers.",
+                tone: "from-accent to-[oklch(0.48_0.1_200)]",
+              },
+            ].map((r) => (
+              <li key={r.href}>
+                <Link
+                  href={r.href}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-background shadow-sm transition-all duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1"
+                >
+                  <span aria-hidden="true" className={`h-2 bg-gradient-to-r ${r.tone}`} />
+                  <span className="flex flex-1 flex-col p-6">
+                    <span className="text-lg font-bold leading-snug group-hover:text-primary transition-colors">
+                      {r.title}
+                    </span>
+                    <span className="mt-2 text-sm text-muted-foreground">{r.body}</span>
+                    <span className="mt-auto pt-5 text-sm font-semibold text-primary">
+                      Read now <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <SourceCitations
         intro="Third-party references for the ratings and certification paths cited above."
         items={homeSources}
+        variant="cards"
       />
 
       <CTASection />

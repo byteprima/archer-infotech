@@ -22,7 +22,19 @@ interface FaqSectionProps {
    * (e.g., course detail pages) to avoid duplicate `@type: FAQPage` blocks.
    */
   withSchema?: boolean;
+  /**
+   * "tiles": two-column colour-coded cards with numbered badges (homepage).
+   * Same h3 → answer <p> → <details> structure, so the FAQ markup and the
+   * FAQPage payload are unchanged.
+   */
+  variant?: "default" | "tiles";
 }
+
+const FAQ_TONES = [
+  { badge: "bg-primary text-primary-foreground", bar: "bg-primary", open: "text-primary" },
+  { badge: "bg-secondary text-secondary-foreground", bar: "bg-secondary", open: "text-secondary" },
+  { badge: "bg-accent text-white", bar: "bg-accent", open: "text-accent" },
+];
 
 /**
  * Split an answer into a lead paragraph (the direct answer) and the rest.
@@ -75,8 +87,80 @@ export function FaqSection({
   items,
   anchorId = "faqs",
   withSchema = true,
+  variant = "default",
 }: FaqSectionProps) {
   if (items.length === 0) return null;
+
+  if (variant === "tiles") {
+    return (
+      <section
+        id={anchorId}
+        aria-labelledby={`${anchorId}-heading`}
+        className="py-16 md:py-24 bg-muted/40 border-y"
+      >
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
+              Questions, answered
+            </p>
+            <h2
+              id={`${anchorId}-heading`}
+              className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance"
+            >
+              {heading}
+            </h2>
+            {intro && <p className="text-muted-foreground text-lg">{intro}</p>}
+          </div>
+          <ul className="grid gap-5 md:grid-cols-2 list-none p-0 max-w-6xl mx-auto items-start">
+            {items.map((faq, idx) => {
+              const [lead, rest] = splitLeadAnswer(faq.answer);
+              const t = FAQ_TONES[idx % FAQ_TONES.length]!;
+              return (
+                <li
+                  key={faq.question}
+                  className="group/faq relative overflow-hidden rounded-2xl border bg-background shadow-sm transition-shadow hover:shadow-lg"
+                >
+                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${t.bar}`} />
+                  <div className="flex gap-4 px-5 pt-6">
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${t.badge}`}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base md:text-lg font-semibold leading-snug">{faq.question}</h3>
+                      <p className={`pt-2 text-sm md:text-[15px] text-muted-foreground leading-relaxed ${rest ? "pb-3" : "pb-5"}`}>
+                        {lead}
+                      </p>
+                    </div>
+                  </div>
+                  {rest && (
+                    <details className="group border-t" open={idx === 0}>
+                      <summary className={`flex cursor-pointer items-center gap-2 px-5 py-3 list-none text-sm font-semibold ${t.open} transition-colors hover:bg-muted/50 [&::-webkit-details-marker]:hidden`}>
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-transform group-open:rotate-45"
+                        >
+                          +
+                        </span>
+                        <span className="group-open:hidden">Read more</span>
+                        <span className="hidden group-open:inline">Show less</span>
+                      </summary>
+                      <p className="px-5 pb-5 pt-0 text-sm md:text-[15px] text-muted-foreground leading-relaxed">
+                        {rest}
+                      </p>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {withSchema && <FAQJsonLd faqs={items} />}
+      </section>
+    );
+  }
 
   return (
     <section

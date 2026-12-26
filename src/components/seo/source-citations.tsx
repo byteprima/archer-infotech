@@ -15,6 +15,8 @@ interface SourceCitationsProps {
   items: SourceCitation[];
   /** Optional anchor id (default `sources`). */
   anchorId?: string;
+  /** "cards": grid of linked cards (homepage). Same links and text. */
+  variant?: "default" | "cards";
 }
 
 /**
@@ -41,8 +43,43 @@ export function SourceCitations({
   intro,
   items,
   anchorId = "sources",
+  variant = "default",
 }: SourceCitationsProps) {
   if (items.length === 0) return null;
+
+  if (variant === "cards") {
+    return (
+      <section id={anchorId} aria-labelledby={`${anchorId}-heading`} className="py-12 md:py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center mb-8">
+            <h2 id={`${anchorId}-heading`} className="text-2xl font-bold tracking-tight mb-2">
+              {heading}
+            </h2>
+            {intro && <p className="text-sm text-muted-foreground">{intro}</p>}
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto list-none p-0">
+            {items.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-full flex-col rounded-xl border bg-background p-4 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+                >
+                  <span className="text-sm font-semibold text-primary group-hover:underline underline-offset-4">
+                    {item.label} ↗
+                  </span>
+                  <span className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {item.supports}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

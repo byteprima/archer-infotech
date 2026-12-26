@@ -22,7 +22,7 @@ export function CTASection() {
       </div>
 
       <div className="container mx-auto px-4 relative">
-        <div className="max-w-3xl mx-auto text-center">
+        <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
             Ready to Start Your{" "}
             <span className="text-secondary">IT Career Journey?</span>
@@ -54,20 +54,22 @@ export function CTASection() {
               triggerClassName="inline-flex items-center gap-2 rounded-lg border-2 border-secondary bg-transparent px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-secondary hover:text-secondary-foreground"
             />
           </div>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-secondary rounded-full" />
-              <span>Free Career Counseling</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-secondary rounded-full" />
-              <span>Demo Classes Available</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-secondary rounded-full" />
-              <span>Flexible Payment Options</span>
-            </div>
-          </div>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-3 text-left">
+            {[
+              { title: "Free Career Counseling", body: "Talk to a counsellor about the right track.", bar: "bg-secondary-bright" },
+              { title: "Demo Classes Available", body: "Sit in a live class before you decide.", bar: "bg-accent" },
+              { title: "Flexible Payment Options", body: "Ask about payment options when you enquire.", bar: "bg-white" },
+            ].map((b) => (
+              <li
+                key={b.title}
+                className="relative overflow-hidden rounded-xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-sm transition-colors hover:bg-white/15"
+              >
+                <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${b.bar}`} />
+                <span className="block text-sm font-semibold">{b.title}</span>
+                <span className="mt-1 block text-xs text-white/70">{b.body}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
