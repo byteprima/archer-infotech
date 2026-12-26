@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +19,6 @@ import {
   Quote,
   ArrowRight,
   Phone,
-  MapPin,
 } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import { getDisplayRating } from "@/lib/reviews/rating";
@@ -35,7 +33,9 @@ import { FaqSection } from "@/components/seo/faq-section";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { aboutFaqs } from "@/data/faqs";
 import { PersonJsonLd, BreadcrumbJsonLd } from "@/components/seo/json-ld";
-import { LastUpdated } from "@/components/seo/last-updated";
+import { PageHero, heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { SectionHeading } from "@/components/page/section-heading";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { ABOUT_LAST_REVIEWED } from "@/lib/seo/content-dates";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -63,35 +63,6 @@ function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
-}
-
-/** Shared section heading: eyebrow + h2 + optional intro. */
-function SectionHeading({
-  id,
-  eyebrow,
-  title,
-  intro,
-  center = false,
-}: {
-  id?: string;
-  eyebrow: string;
-  title: ReactNode;
-  intro?: ReactNode;
-  center?: boolean;
-}) {
-  return (
-    <div className={center ? "text-center max-w-3xl mx-auto mb-12" : "max-w-3xl mb-10"}>
-      <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
-        {eyebrow}
-      </p>
-      <h2 id={id} className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance">
-        {title}
-      </h2>
-      {intro ? (
-        <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{intro}</p>
-      ) : null}
-    </div>
-  );
 }
 
 export default async function AboutPage() {
@@ -182,86 +153,52 @@ export default async function AboutPage() {
       )}
 
       {/* ───────────────────────── Hero ───────────────────────── */}
-      <section className="relative overflow-hidden gradient-hero text-white">
-        {/* Decorative glow + dot grid. Pure CSS, no image request. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 85% 15%, oklch(0.72 0.16 70 / 0.22), transparent 40%), radial-gradient(circle at 10% 90%, oklch(0.58 0.12 180 / 0.18), transparent 45%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(white 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="relative container mx-auto px-4 pt-14 pb-24 md:pt-20 md:pb-32">
-          <div className="grid lg:grid-cols-[1.35fr_1fr] gap-12 items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs md:text-sm font-medium text-white/90 mb-6">
-                <MapPin className="h-3.5 w-3.5 text-secondary-bright" aria-hidden="true" />
-                Kothrud, Pune · Training since {siteConfig.foundingYear}
-              </p>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-6 text-balance">
-                About Archer Infotech{" "}
-                <span className="block mt-3 text-2xl md:text-3xl lg:text-[2.1rem] font-semibold leading-snug text-white/75">
-                  — Pune&apos;s Trusted IT Training Institute Since 2009
-                </span>
-              </h1>
-              <p className="text-lg text-white/80 max-w-2xl leading-relaxed">
-                Archer Infotech is a leading IT and Language training centre providing
-                full-suite of training and placement services for freshers seeking a
-                new career and professionals looking for career advancement.
-              </p>
-
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <TrackedLink
-                  href="/courses"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-secondary px-6 py-3 font-semibold text-secondary-foreground shadow-lg shadow-black/20 hover:bg-secondary/90 transition-colors"
-                  event="cta_clicked"
-                  properties={{ cta: "explore_courses", location: "about_hero" }}
-                >
-                  Explore courses
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </TrackedLink>
-                <TrackedLink
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/5 px-6 py-3 font-semibold text-white hover:bg-white hover:text-primary transition-colors"
-                  event="cta_clicked"
-                  properties={{ cta: "contact_us", location: "about_hero" }}
-                >
-                  Talk to a counsellor
-                </TrackedLink>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/80">
-                <Link
-                  href="/testimonials"
-                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
-                >
-                  <span className="flex" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <Star key={i} className="h-4 w-4 fill-secondary-bright text-secondary-bright" />
-                    ))}
-                  </span>
-                  <span>
-                    <strong className="text-white">{rating.ratingValue.toFixed(1)}</strong> on Google
-                    · {rating.ratingCount} reviews
-                  </span>
-                </Link>
-                <span className="hidden sm:inline h-4 w-px bg-white/25" aria-hidden="true" />
-                <LastUpdated iso={ABOUT_LAST_REVIEWED} className="text-xs md:text-sm text-white/60 [&_time]:text-white/90" />
-              </div>
-            </div>
-
-            {/* Founder card */}
-            {founder && (
+      <PageHero
+        overlapBelow
+        badge={<>Kothrud, Pune · Training since {siteConfig.foundingYear}</>}
+        title="About Archer Infotech"
+        subtitle={<>— Pune&apos;s Trusted IT Training Institute Since 2009</>}
+        intro="Archer Infotech is a leading IT and Language training centre providing full-suite of training and placement services for freshers seeking a new career and professionals looking for career advancement."
+        lastUpdated={ABOUT_LAST_REVIEWED}
+        actions={
+          <>
+            <TrackedLink
+              href="/courses"
+              className={heroPrimaryButton}
+              event="cta_clicked"
+              properties={{ cta: "explore_courses", location: "about_hero" }}
+            >
+              Explore courses
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </TrackedLink>
+            <TrackedLink
+              href="/contact"
+              className={heroSecondaryButton}
+              event="cta_clicked"
+              properties={{ cta: "contact_us", location: "about_hero" }}
+            >
+              Talk to a counsellor
+            </TrackedLink>
+          </>
+        }
+        meta={
+          <Link
+            href="/testimonials"
+            className="inline-flex items-center gap-2 hover:text-white transition-colors"
+          >
+            <span className="flex" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} className="h-4 w-4 fill-secondary-bright text-secondary-bright" />
+              ))}
+            </span>
+            <span>
+              <strong className="text-white">{rating.ratingValue.toFixed(1)}</strong> on Google
+              · {rating.ratingCount} reviews
+            </span>
+          </Link>
+        }
+        aside={
+          founder ? (
               <div className="relative hidden lg:block">
                 <div
                   aria-hidden="true"
@@ -308,10 +245,9 @@ export default async function AboutPage() {
                   </figcaption>
                 </figure>
               </div>
-            )}
-          </div>
-        </div>
-      </section>
+          ) : undefined
+        }
+      />
 
       {/* ─────────────── Headline numbers, overlapping the hero ─────────────── */}
       <section aria-label="Archer Infotech in numbers" className="relative z-10 -mt-14 md:-mt-16">
@@ -982,14 +918,7 @@ export default async function AboutPage() {
 
       {/* ─────────────── Closing CTA ─────────────── */}
       <section className="relative overflow-hidden py-16 md:py-20 gradient-hero text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(white 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
+        <HeroBackdrop glow={false} />
         <div className="relative container mx-auto px-4">
           <div className="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center max-w-5xl mx-auto">
             <div className="text-center lg:text-left">
