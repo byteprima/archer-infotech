@@ -243,19 +243,19 @@ export function RichCourseContentBelowFold({
               key={i}
               className={
                 module.highlight
-                  ? "relative overflow-hidden rounded-2xl border-0 bg-gradient-to-br from-[#0f3d3a] via-[#123a5c] to-[#1e2a5a] text-white shadow-xl ring-1 ring-emerald-400/30"
+                  ? "relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-sky-50 shadow-md ring-1 ring-emerald-100"
                   : "rounded-2xl border-l-4 border-l-[var(--cat,var(--primary))] shadow-sm"
               }
             >
               {module.highlight && (
                 <>
-                  <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/25 blur-3xl" />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-300/30 blur-3xl" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#0f766e 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
                 </>
               )}
               <CardHeader className="relative">
                 {module.highlight && (
-                  <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/30">
+                  <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     AI module
                   </span>
@@ -264,18 +264,18 @@ export function RichCourseContentBelowFold({
                   <span
                     className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold shrink-0 ${
                       module.highlight
-                        ? "bg-gradient-to-br from-emerald-400 to-teal-500 text-[#0b2b29] shadow-lg shadow-emerald-500/30"
+                        ? "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/30"
                         : "bg-[var(--cat,var(--primary))] text-white shadow-md"
                     }`}
                   >
                     {i + 1}
                   </span>
                   <div className="flex-grow">
-                    <CardTitle as="h3" className={module.highlight ? "text-xl font-bold text-white" : "text-lg"}>
+                    <CardTitle as="h3" className={module.highlight ? "text-xl font-bold text-foreground" : "text-lg"}>
                       {module.title}
                     </CardTitle>
                     {module.weekRange && (
-                      <p className={`text-xs mt-1 ${module.highlight ? "text-emerald-200/80" : "text-muted-foreground"}`}>
+                      <p className={`text-xs mt-1 ${module.highlight ? "text-emerald-700" : "text-muted-foreground"}`}>
                         {module.weekRange}
                       </p>
                     )}
@@ -291,7 +291,7 @@ export function RichCourseContentBelowFold({
                 {module.description.split(/\n{2,}/).map((para, pi) => (
                   <p
                     key={pi}
-                    className={`text-sm leading-relaxed ${module.highlight ? "text-white/80" : "text-muted-foreground"}`}
+                    className={`text-sm leading-relaxed ${module.highlight ? "text-foreground/75" : "text-muted-foreground"}`}
                   >
                     {para.trim()}
                   </p>
@@ -306,9 +306,9 @@ export function RichCourseContentBelowFold({
                         variant="outline"
                         className={
                           highlightTopic
-                            ? "text-xs border-transparent bg-gradient-to-r from-emerald-400 to-teal-400 font-semibold text-[#0b2b29] shadow-md"
+                            ? "text-xs border-transparent bg-gradient-to-r from-emerald-500 to-teal-500 font-semibold text-white shadow-sm"
                             : module.highlight
-                              ? "text-xs border-white/15 bg-white/10 text-white"
+                              ? "text-xs border-emerald-200 bg-white/80 text-emerald-900"
                               : "text-xs border-[var(--cat,var(--primary))]/25 bg-[var(--cat,var(--primary))]/[0.06]"
                         }
                       >
