@@ -2,10 +2,29 @@ import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronLeft } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  Award,
+  MapPin,
+  GraduationCap,
+  Crown,
+  Quote,
+  BadgeCheck,
+  BookOpen,
+  CheckCircle,
+  Phone,
+  Hourglass,
+  Layers,
+  Monitor,
+} from "lucide-react";
 import { LinkedinIcon } from "@/components/common/social-icons";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { TrackedAnchor } from "@/components/analytics/tracked-anchor";
+import { TrackedLink } from "@/components/analytics/tracked-link";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { StatBand, type Stat } from "@/components/page/stat-band";
+import { siteConfig } from "@/data/site-config";
 import { BreadcrumbJsonLd, PersonJsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import {
@@ -94,6 +113,16 @@ export default async function TrainerProfilePage({ params }: TrainerPageProps) {
     .map((s) => getCourse(s))
     .filter((c): c is NonNullable<ReturnType<typeof getCourse>> => Boolean(c));
 
+  const isFounder = trainer.id === "yogesh-patil";
+  const phoneHref = `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
+  const otherTrainers = teamMembers.filter((t) => t.id !== trainer.id);
+  const glance: Stat[] = [
+    { value: trainer.experience.replace(/\s*years?/i, ""), label: "Years in industry", icon: Hourglass, tone: "bg-primary/10 text-primary", bar: "bg-primary" },
+    { value: String(trainer.expertise.length), label: "Areas of expertise", icon: Layers, tone: "bg-secondary/10 text-secondary", bar: "bg-secondary" },
+    { value: String(courses.length), label: courses.length === 1 ? "Course taught" : "Courses taught", icon: BookOpen, tone: "bg-accent/15 text-accent", bar: "bg-accent" },
+    { value: "2", label: "Modes: online & classroom", icon: Monitor, tone: "bg-primary/10 text-primary", bar: "bg-primary/70" },
+  ];
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -122,147 +151,296 @@ export default async function TrainerProfilePage({ params }: TrainerPageProps) {
         Layout already wraps {children} in <main>. Pillar 3 P3-09.
       */}
       <article aria-labelledby="trainer-name">
-      <header className="gradient-hero text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <Breadcrumbs
-            variant="light"
-            items={[
-              { name: "Trainers", href: "/trainers" },
-              { name: trainer.name },
-            ]}
-          />
-          <Link
-            href="/trainers"
-            className="inline-flex items-center text-white/80 hover:text-white mb-4 transition-colors"
-          >
-            <ChevronLeft className="h-4 w-4 mr-1" />
-            Back to Trainers
-          </Link>
+        <header className="relative overflow-hidden gradient-hero text-white">
+          <HeroBackdrop />
+          <div className="relative container mx-auto px-4 pt-10 pb-24 md:pt-12 md:pb-28">
+            <Breadcrumbs
+              variant="light"
+              items={[
+                { name: "Trainers", href: "/trainers" },
+                { name: trainer.name },
+              ]}
+            />
+            <Link
+              href="/trainers"
+              className="inline-flex items-center text-sm text-white/75 hover:text-white mb-8 transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" aria-hidden="true" />
+              Back to Trainers
+            </Link>
 
-          <div className="grid lg:grid-cols-3 gap-8 items-start">
-            <div className="lg:col-span-2">
-              <div className="flex flex-col sm:flex-row items-start gap-6">
-                {trainer.image && (
-                  <div className="w-32 h-32 rounded-full overflow-hidden relative shrink-0 ring-4 ring-secondary/30">
+            <div className="grid lg:grid-cols-[auto_1fr] gap-8 lg:gap-12 items-center">
+              <div className="relative mx-auto lg:mx-0">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-3 rounded-[2.25rem] bg-gradient-to-br from-secondary/50 via-transparent to-accent/40 blur-2xl"
+                />
+                <div className="relative h-48 w-48 md:h-60 md:w-60 overflow-hidden rounded-[2rem] border-4 border-white/15 bg-white/10 shadow-2xl">
+                  {trainer.image ? (
                     <Image
                       src={trainer.image}
                       alt={`${trainer.name}, ${trainer.role} at Archer Infotech, Pune`}
                       fill
-                      className="object-cover"
-                      sizes="128px"
+                      className="object-cover object-top"
+                      sizes="(min-width: 768px) 240px, 192px"
                       priority
                     />
-                  </div>
+                  ) : (
+                    <span className="flex h-full items-center justify-center text-5xl font-bold">
+                      {trainer.name.split(" ").map((n) => n[0]).join("")}
+                    </span>
+                  )}
+                </div>
+                {isFounder && (
+                  <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground shadow-lg">
+                    <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                    Founder
+                  </span>
                 )}
-                <div>
-                  <h1
-                    id="trainer-name"
-                    className="text-3xl md:text-4xl font-bold mb-2"
-                  >
-                    {trainer.name}
-                  </h1>
-                  <p className="text-lg text-white/80 mb-2">{trainer.role}</p>
-                  <LastUpdated iso={EVERGREEN_LAST_REVIEWED} className="mb-2 text-xs text-white/70" />
-                  <p className="text-sm text-secondary font-medium mb-4">
+              </div>
+
+              <div className="text-center lg:text-left">
+                <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary-bright mb-3">
+                  Archer Infotech trainer
+                </p>
+                <h1
+                  id="trainer-name"
+                  className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-3"
+                >
+                  {trainer.name}
+                </h1>
+                <p className="text-lg md:text-xl text-white/85 mb-5">{trainer.role}</p>
+
+                <ul className="flex flex-wrap justify-center lg:justify-start gap-2 mb-6 text-sm">
+                  <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5">
+                    <Award className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
                     {trainer.experience} experience
-                  </p>
+                  </li>
+                  <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5">
+                    <MapPin className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
+                    Kothrud, Pune · online &amp; classroom
+                  </li>
+                  {trainer.alumniOf?.[0] && (
+                    <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5">
+                      <GraduationCap className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
+                      {trainer.alumniOf[0]}
+                    </li>
+                  )}
+                </ul>
+
+                <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
+                  <TrackedLink
+                    href="/contact"
+                    className={heroPrimaryButton}
+                    event="cta_clicked"
+                    properties={{ cta: "book_demo", location: "trainer_hero", trainer_id: trainer.id }}
+                  >
+                    Book a demo with {firstName}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </TrackedLink>
                   {trainer.linkedin && (
-                    <a
+                    <TrackedAnchor
                       href={trainer.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm transition-colors"
+                      className={heroSecondaryButton}
+                      event="team_linkedin_clicked"
+                      properties={{ member_name: trainer.name, location: "trainer_hero" }}
                     >
                       <LinkedinIcon className="h-4 w-4" />
                       LinkedIn Profile
-                    </a>
+                    </TrackedAnchor>
                   )}
                 </div>
+                <LastUpdated
+                  iso={EVERGREEN_LAST_REVIEWED}
+                  className="mt-5 text-xs md:text-sm text-white/60"
+                />
               </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <section aria-label="Profile details" className="py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-8">
-              <div>
-                <h2 className="text-2xl font-bold mb-4">About {trainer.name.split(" ")[0]}</h2>
-                <p className="text-muted-foreground leading-relaxed">{trainer.bio}</p>
-              </div>
+        <StatBand label={`${trainer.name} at a glance`} stats={glance} />
 
-              <div>
-                <h2 className="text-2xl font-bold mb-4">Areas of Expertise</h2>
-                <div className="flex flex-wrap gap-2">
-                  {trainer.expertise.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-sm py-1.5 px-3">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              {courses.length > 0 && (
+        <section aria-label="Profile details" className="py-14 md:py-16">
+          <div className="container mx-auto px-4">
+            <div className="grid lg:grid-cols-3 gap-8 lg:gap-10 items-start">
+              <div className="lg:col-span-2 space-y-10">
                 <div>
-                  <h2 className="text-2xl font-bold mb-4">
-                    Courses Taught by {trainer.name.split(" ")[0]} ({courses.length})
-                  </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {courses.map((course) => {
-                      const href =
-                        course.categorySlug === "bootcamps"
-                          ? `/bootcamps/${course.slug.replace("-bootcamp", "")}`
-                          : `/courses/${course.categorySlug}/${course.slug}`;
-                      return (
-                        <Link
-                          key={course.id}
-                          href={href}
-                          className="group rounded-lg border p-4 hover:border-primary hover:shadow-md transition-all"
-                        >
-                          <Badge variant="outline" className="text-xs mb-2">
-                            {course.category}
-                          </Badge>
-                          <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
-                            {course.title}
-                          </h3>
-                          <p className="text-xs text-muted-foreground line-clamp-2">
-                            {course.shortDescription}
-                          </p>
-                          <div className="mt-2 text-xs text-primary font-medium inline-flex items-center">
-                            View course <ArrowRight className="ml-1 h-3 w-3" />
-                          </div>
-                        </Link>
-                      );
-                    })}
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">About {firstName}</h2>
+                  <div className="relative rounded-2xl border bg-background p-6 md:p-8">
+                    <Quote className="absolute right-6 top-6 hidden h-10 w-10 text-primary/10 md:block" aria-hidden="true" />
+                    <p className="relative text-base md:text-lg text-muted-foreground leading-relaxed md:pr-10">
+                      {trainer.bio}
+                    </p>
                   </div>
                 </div>
-              )}
-            </div>
 
-            <aside className="space-y-4">
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="font-semibold mb-3">Why learn from {trainer.name.split(" ")[0]}?</h3>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li>• {trainer.experience} of hands-on industry experience</li>
-                    <li>• Real-world projects and code reviews in every batch</li>
-                    <li>• Career and interview preparation included</li>
-                    <li>• Available for online and classroom batches in Pune</li>
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
+                    Areas of Expertise
+                    <span className="ml-2 align-middle rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">
+                      {trainer.expertise.length}
+                    </span>
+                  </h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {trainer.expertise.map((skill, i) => (
+                      <li
+                        key={skill}
+                        className={`rounded-xl border px-3.5 py-2 text-sm font-medium ${i < 4 ? "border-primary/25 bg-primary/5 text-primary" : "bg-background"}`}
+                      >
+                        {skill}
+                      </li>
+                    ))}
                   </ul>
-                  <Link
-                    href="/contact"
-                    className="mt-4 w-full inline-flex items-center justify-center bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors"
-                  >
-                    Enquire about a course
-                  </Link>
-                </CardContent>
-              </Card>
-            </aside>
+                </div>
+
+                {trainer.credentials && trainer.credentials.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">Certifications</h2>
+                    <ul className="grid sm:grid-cols-2 gap-3">
+                      {trainer.credentials.map((c) => (
+                        <li key={c.name} className="flex gap-3 rounded-xl border bg-background p-4">
+                          <BadgeCheck className="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                          <div>
+                            <div className="font-semibold text-sm">
+                              {c.url ? (
+                                <a href={c.url} target="_blank" rel="noopener noreferrer" className="hover:text-primary hover:underline">
+                                  {c.name}
+                                </a>
+                              ) : (
+                                c.name
+                              )}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {c.issuer}
+                              {c.dateEarned ? ` · ${c.dateEarned}` : ""}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {courses.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
+                      Courses Taught by {firstName} ({courses.length})
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {courses.map((course) => {
+                        const href =
+                          course.categorySlug === "bootcamps"
+                            ? `/bootcamps/${course.slug.replace("-bootcamp", "")}`
+                            : `/courses/${course.categorySlug}/${course.slug}`;
+                        return (
+                          <Link
+                            key={course.id}
+                            href={href}
+                            className="group flex flex-col rounded-2xl border bg-background p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
+                          >
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                              <span className="rounded-full bg-secondary/10 px-2.5 py-1 text-xs font-semibold text-secondary">
+                                {course.category}
+                              </span>
+                              <BookOpen className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                            </div>
+                            <h3 className="font-semibold leading-snug group-hover:text-primary transition-colors">
+                              {course.title}
+                            </h3>
+                            <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2">
+                              {course.shortDescription}
+                            </p>
+                            <span className="mt-auto pt-4 inline-flex items-center text-sm font-semibold text-primary">
+                              View course
+                              <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <aside className="space-y-6 lg:sticky lg:top-24">
+                <div className="overflow-hidden rounded-2xl border bg-background shadow-lg shadow-primary/5">
+                  <div className="relative overflow-hidden gradient-hero px-6 py-5 text-white">
+                    <HeroBackdrop glow={false} />
+                    <h2 className="relative font-bold text-lg">Why learn from {firstName}?</h2>
+                  </div>
+                  <div className="p-6">
+                    <ul className="space-y-3 text-sm text-muted-foreground">
+                      {[
+                        `${trainer.experience} of hands-on industry experience`,
+                        "Real-world projects and code reviews in every batch",
+                        "Career and interview preparation included",
+                        "Available for online and classroom batches in Pune",
+                      ].map((point) => (
+                        <li key={point} className="flex items-start gap-2.5">
+                          <CheckCircle className="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 grid gap-2">
+                      <TrackedLink
+                        href="/contact"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-secondary px-4 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90 transition-colors"
+                        event="cta_clicked"
+                        properties={{ cta: "enquire", location: "trainer_sidebar", trainer_id: trainer.id }}
+                      >
+                        Enquire about a course
+                      </TrackedLink>
+                      <TrackedAnchor
+                        href={phoneHref}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold text-primary hover:bg-muted transition-colors"
+                        event="contact_method_clicked"
+                        properties={{ method: "phone", location: "trainer_sidebar" }}
+                      >
+                        <Phone className="h-4 w-4" aria-hidden="true" />
+                        {siteConfig.contact.phone}
+                      </TrackedAnchor>
+                    </div>
+                  </div>
+                </div>
+
+                {otherTrainers.length > 0 && (
+                  <div className="rounded-2xl border bg-background p-6">
+                    <h2 className="font-bold mb-4">Other trainers</h2>
+                    <ul className="space-y-3">
+                      {otherTrainers.map((t) => (
+                        <li key={t.id}>
+                          <Link href={`/trainers/${t.id}`} className="group flex items-center gap-3">
+                            <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-muted">
+                              {t.image && (
+                                <Image src={t.image} alt="" fill sizes="44px" className="object-cover object-top" />
+                              )}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-sm font-semibold group-hover:text-primary transition-colors">
+                                {t.name}
+                              </span>
+                              <span className="block truncate text-xs text-muted-foreground">{t.role}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href="/trainers"
+                      className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-secondary"
+                    >
+                      All trainers <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+              </aside>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       </article>
 
       {/* Definitive answer + FAQ, both assembled purely from fields the
