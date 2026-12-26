@@ -214,7 +214,7 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
             <Image
               src="/images/logo.svg"
               alt="Archer Infotech — IT training institute in Kothrud, Pune since 2009"
@@ -223,14 +223,14 @@ export function Header() {
               className="h-11 w-auto"
               loading="eager"
             />
-            <div className="flex items-center">
+            <div className="flex items-center whitespace-nowrap">
               <span className="text-xl font-bold text-primary">Archer</span>
               <span className="text-xl font-bold text-secondary">Infotech</span>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex min-w-0 items-center">
             <NavigationMenu value={coursesMenu} onValueChange={setCoursesMenu}>
               <NavigationMenuList>
                 {mainNavItems.map((item) =>
@@ -238,7 +238,7 @@ export function Header() {
                     <NavigationMenuItem key={item.name}>
                       <NavigationMenuTrigger
                         className={cn(
-                          "bg-transparent",
+                          "bg-transparent px-2.5 2xl:px-4",
                           pathname.startsWith("/courses") && "bg-primary/10 text-primary font-semibold"
                         )}
                       >
@@ -314,7 +314,7 @@ export function Header() {
                       <Link
                         href={item.href}
                         className={cn(
-                          "group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none",
+                          "group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-2.5 2xl:px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none",
                           item.children.some((c) => pathname === c.href) &&
                             "bg-primary/10 text-primary font-semibold"
                         )}
@@ -347,7 +347,7 @@ export function Header() {
                       <Link
                         href={item.href}
                         className={cn(
-                          "group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+                          "group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-2.5 2xl:px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50",
                           pathname === item.href && "bg-primary/10 text-primary font-semibold"
                         )}
                       >
@@ -361,7 +361,7 @@ export function Header() {
           </nav>
 
           {/* CTA Button - Desktop */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden xl:flex shrink-0 items-center gap-4">
             <Link
               href="/contact"
               /* prefetch=false on this site-wide header CTA keeps the
@@ -369,7 +369,7 @@ export function Header() {
                * initial chunk graph. Contact-page navigation pays a
                * one-time fetch at click time — the right tradeoff. */
               prefetch={false}
-              className="inline-flex items-center justify-center rounded-lg bg-secondary hover:bg-secondary/90 text-secondary-foreground px-6 py-2.5 text-sm font-semibold transition-all"
+              className="inline-flex items-center justify-center rounded-lg bg-secondary hover:bg-secondary/90 text-secondary-foreground px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all"
             >
               Enquire Now
             </Link>
@@ -377,7 +377,7 @@ export function Header() {
 
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger className="lg:hidden inline-flex items-center justify-center rounded-md p-2 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+            <SheetTrigger className="xl:hidden inline-flex items-center justify-center rounded-md p-2 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring">
               <Menu className="h-6 w-6" />
               <span className="sr-only">Toggle menu</span>
             </SheetTrigger>
