@@ -18,6 +18,11 @@ import { sourcesForTopics } from "@/data/authoritative-sources";
 import { LastUpdated } from "@/components/seo/last-updated";
 import { COURSE_LAST_REVIEWED } from "@/lib/seo/content-dates";
 import { DefinitiveAnswer } from "@/components/seo/definitive-answer";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { CATEGORY_ICONS } from "@/lib/category-icons";
+import { categoryTheme, catVar } from "@/lib/category-theme";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -54,37 +59,40 @@ function CourseCard({ course }: { course: Course }) {
       ? `/bootcamps/${course.slug.replace("-bootcamp", "")}`
       : `/courses/${course.categorySlug}/${course.slug}`;
   return (
-    <Link href={href} className="block h-full">
-      <Card className="group overflow-hidden hover:shadow-lg transition-all hover:border-primary/20 h-full flex flex-col cursor-pointer">
+    <Link href={href} className="group block h-full" style={catVar(course.categorySlug)}>
+      <Card className="relative h-full flex flex-col gap-0 py-0 overflow-hidden rounded-2xl cursor-pointer transition-all duration-300 hover:border-[var(--cat)]/40 hover:shadow-xl motion-safe:group-hover:-translate-y-1">
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 z-20 h-1.5 bg-[var(--cat)]" />
         <CardHeader className="p-0 flex-shrink-0">
-          <div className="relative h-40 bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden">
-            <CourseImagePlaceholder course={course} />
+          <div className="relative h-40 overflow-hidden bg-muted/40">
+            <div className="h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
+              <CourseImagePlaceholder course={course} />
+            </div>
             {course.isPopular && (
-              <Badge className="absolute top-3 right-3 bg-secondary text-secondary-foreground z-10">
+              <Badge className="absolute top-3.5 right-3 bg-secondary text-secondary-foreground z-10 shadow-sm">
                 Popular
               </Badge>
             )}
           </div>
         </CardHeader>
         <CardContent className="p-5 flex-grow flex flex-col">
-          <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">
+          <h3 className="font-bold text-lg leading-snug mb-2 transition-colors group-hover:text-[var(--cat)]">
             {course.title}
           </h3>
-          <p className="text-muted-foreground text-sm line-clamp-2 mb-3">
+          <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
             {course.shortDescription}
           </p>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground mt-auto">
-            <div className="flex items-center gap-1">
-              <Clock className="h-4 w-4" /> {course.duration}
-            </div>
-            <div className="flex items-center gap-1">
-              <BarChart className="h-4 w-4" /> {course.level}
-            </div>
+          <div className="mt-auto flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-2.5 py-1 text-[var(--cat)]">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {course.duration}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-2.5 py-1 text-[var(--cat)]">
+              <BarChart className="h-3.5 w-3.5" aria-hidden="true" /> {course.level}
+            </span>
           </div>
         </CardContent>
-        <CardFooter className="px-5 pb-5 pt-4 border-t-0 bg-transparent flex-shrink-0 mt-auto">
-          <span className="w-full inline-flex items-center justify-center h-10 px-4 py-2 rounded-md border border-input bg-background text-sm font-medium group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent transition-colors">
-            View Details <ArrowRight className="ml-2 h-4 w-4" />
+        <CardFooter className="px-5 pb-5 pt-0 border-t-0 bg-transparent flex-shrink-0 mt-auto">
+          <span className="w-full inline-flex items-center justify-center h-10 px-4 rounded-lg border-2 border-input bg-background text-sm font-semibold transition-colors duration-300 group-hover:bg-[var(--cat)] group-hover:border-[var(--cat)] group-hover:text-white">
+            View Details <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </CardFooter>
       </Card>
@@ -98,6 +106,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   if (!category) notFound();
 
   const categoryCourses = courses.filter((c) => c.categorySlug === categorySlug);
+  const CategoryIcon = CATEGORY_ICONS[category.icon];
 
   // Built from the catalogue, not written per category — see the comment at
   // the render site below.
@@ -187,23 +196,84 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         }))}
       />
 
-      <section className="gradient-hero text-white py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            <h1 className="text-3xl md:text-5xl font-bold mb-4">
-              {rich?.h1 ?? `${category.name} Training in Pune`}
-            </h1>
-            <LastUpdated iso={COURSE_LAST_REVIEWED} className="mt-3 text-xs md:text-sm text-white/70" />
-            {/* Variant-rich subhead — naturally weaves the four
-                head-keyword variants (training in H1; courses, classes,
-                institute here) so every category page picks up keyword
-                surface area without keyword stuffing. P4-06. */}
-            <p className="text-base md:text-lg text-white/85 mb-3 leading-snug">
-              {rich?.subhead ??
-                `Explore ${category.name.toLowerCase()} courses, classes and specialisation tracks at the Archer Infotech institute in Kothrud, Pune.`}
-            </p>
-            {category.description && (
-              <p className="text-lg text-white/80">{category.description}</p>
+      {/* ───────── Hero, tinted with the category colour ───────── */}
+      <section className="relative overflow-hidden gradient-hero text-white" style={catVar(categorySlug)}>
+        <HeroBackdrop glow={false} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-[var(--cat)] opacity-40 blur-3xl"
+        />
+        <div className="relative container mx-auto px-4 pt-10 pb-16 md:pt-12 md:pb-20">
+          <Breadcrumbs
+            variant="light"
+            items={[{ name: "Courses", href: "/courses" }, { name: category.name }]}
+          />
+          <div className="mt-6 grid lg:grid-cols-[1.4fr_1fr] gap-12 items-center">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs md:text-sm font-medium text-white/90 mb-6">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--cat)]">
+                  <CategoryIcon className="h-3 w-3 text-white" aria-hidden="true" />
+                </span>
+                {categoryTheme(categorySlug).family} · {categoryCourses.length} course{categoryCourses.length === 1 ? "" : "s"}
+              </p>
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] mb-5 text-balance">
+                {rich?.h1 ?? `${category.name} Training in Pune`}
+              </h1>
+              {/* Variant-rich subhead — naturally weaves the four
+                  head-keyword variants (training in H1; courses, classes,
+                  institute here) so every category page picks up keyword
+                  surface area without keyword stuffing. P4-06. */}
+              <p className="text-base md:text-lg text-white/85 mb-3 leading-snug">
+                {rich?.subhead ??
+                  `Explore ${category.name.toLowerCase()} courses, classes and specialisation tracks at the Archer Infotech institute in Kothrud, Pune.`}
+              </p>
+              {category.description && (
+                <p className="text-lg text-white/75">{category.description}</p>
+              )}
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                <a href="#category-courses" className={heroPrimaryButton}>
+                  See the {categoryCourses.length} course{categoryCourses.length === 1 ? "" : "s"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <Link href="/contact" prefetch={false} className={heroSecondaryButton}>
+                  Book a free demo
+                </Link>
+              </div>
+              <LastUpdated iso={COURSE_LAST_REVIEWED} className="mt-6 text-xs md:text-sm text-white/60 [&_time]:text-white/90" />
+            </div>
+
+            {/* Quick list of the courses in this category. */}
+            {categoryCourses.length > 0 && (
+              <div className="hidden lg:block">
+                <div className="rounded-3xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm shadow-2xl">
+                  <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-white/80">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--cat)] ring-2 ring-white/60" />
+                    In this category
+                  </p>
+                  <ul className="space-y-2">
+                    {categoryCourses.slice(0, 7).map((c) => (
+                      <li key={c.id}>
+                        <Link
+                          href={
+                            c.categorySlug === "bootcamps"
+                              ? `/bootcamps/${c.slug.replace("-bootcamp", "")}`
+                              : `/courses/${c.categorySlug}/${c.slug}`
+                          }
+                          className="group flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] px-4 py-2.5 text-sm transition-colors hover:bg-white/[0.12]"
+                        >
+                          <span className="truncate">{c.shortTitle || c.title}</span>
+                          <span className="shrink-0 text-xs text-white/60">{c.duration}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {categoryCourses.length > 7 && (
+                    <a href="#category-courses" className="mt-3 inline-block text-sm font-semibold text-secondary-bright">
+                      +{categoryCourses.length - 7} more →
+                    </a>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -213,7 +283,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           into the definitive-answer block so the page leads with a
           self-contained answer. P-05. Audit 2026-08-07. */}
       {(rich?.paragraphs?.[0] || categoryCourses.length > 0) && (
-        <DefinitiveAnswer eyebrow={`${category.name} at Archer Infotech, in short`}>
+        <DefinitiveAnswer eyebrow={`${category.name} at Archer Infotech, in short`} variant="feature">
           {rich?.paragraphs?.[0] ??
             `Archer Infotech runs ${categoryCourses.length} ${category.name} ${
               categoryCourses.length === 1 ? "course" : "courses"
@@ -223,25 +293,86 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </DefinitiveAnswer>
       )}
 
+      {/* Courses — moved up to sit right after the summary: it is what a
+          visitor on a category page came for. */}
+      <section
+        id="category-courses"
+        className="py-14 md:py-20 bg-muted/40 border-y scroll-mt-24"
+        style={catVar(categorySlug)}
+      >
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-10">
+            <div>
+              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-3">
+                The courses
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                {category.name} Courses ({categoryCourses.length})
+              </h2>
+            </div>
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              View all categories <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {/* Grouped when the category declares courseGroups, otherwise one
+              flat grid. Both paths render the same <CourseCard>, so the two
+              layouts cannot drift apart. */}
+          {courseGroups ? (
+            <div className="space-y-14">
+              {courseGroups.map((group) => (
+                <div key={group.heading}>
+                  <h3 className="flex items-center gap-3 text-xl md:text-2xl font-bold mb-1">
+                    <span aria-hidden="true" className="h-7 w-1.5 rounded-full bg-[var(--cat)]" />
+                    {group.heading}
+                  </h3>
+                  {group.blurb && (
+                    <p className="text-muted-foreground mb-6 max-w-3xl pl-[1.125rem]">{group.blurb}</p>
+                  )}
+                  <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {group.courses.map((course) => (
+                      <CourseCard key={course.id} course={course} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {categoryCourses.map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Long-form category overview — only renders when rich content
           is configured for this slug. Pushes category page word count
           past the 800-word spec floor. P4-11. */}
       {rich && rich.paragraphs.length > 0 && (
         <section
           aria-labelledby="category-overview-heading"
-          className="py-16 border-b"
+          className="py-16 md:py-20"
+          style={catVar(categorySlug)}
         >
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary mb-3">
-                Overview
-              </p>
-              <h2
-                id="category-overview-heading"
-                className="text-3xl md:text-4xl font-bold mb-6"
-              >
-                {category.name} at Archer Infotech, Pune
-              </h2>
+            <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16">
+              <div className="lg:sticky lg:top-28 self-start">
+                <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-3">
+                  Overview
+                </p>
+                <h2
+                  id="category-overview-heading"
+                  className="text-3xl md:text-4xl font-bold tracking-tight"
+                >
+                  {category.name} at Archer Infotech, Pune
+                </h2>
+                <span aria-hidden="true" className="mt-5 block h-1.5 w-16 rounded-full bg-[var(--cat)]" />
+              </div>
               <div className="space-y-5 text-muted-foreground leading-relaxed text-base md:text-lg">
                 {rich.paragraphs.slice(1).map((p, i) => (
                   <p key={i}>{p}</p>
@@ -257,12 +388,17 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           above because answer engines lift a heading plus its first sentence,
           which a flat prose run cannot express. */}
       {rich?.sections?.length ? (
-        <section className="py-16 border-b">
+        <section className="py-16 md:py-20 bg-muted/40 border-y" style={catVar(categorySlug)}>
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto space-y-14">
+            <div className="max-w-4xl mx-auto space-y-6">
               {rich.sections.map((sec) => (
-                <div key={sec.id} id={sec.id} className="scroll-mt-24">
-                  <h2 className="text-2xl md:text-3xl font-bold mb-4">
+                <div
+                  key={sec.id}
+                  id={sec.id}
+                  className="relative scroll-mt-24 overflow-hidden rounded-2xl border bg-background p-6 md:p-8 shadow-sm"
+                >
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[var(--cat)]" />
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
                     {sec.heading}
                   </h2>
                   {sec.lead && (
@@ -285,7 +421,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                           key={i}
                           className="flex items-start gap-2 text-base text-muted-foreground"
                         >
-                          <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                          <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[var(--cat)]" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -322,62 +458,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </section>
       ) : null}
 
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold">
-              {category.name} Courses ({categoryCourses.length})
-            </h2>
-            <Link
-              href="/courses"
-              className="text-sm text-primary hover:underline inline-flex items-center"
-            >
-              View all categories <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </div>
-
-          {/* Grouped when the category declares courseGroups, otherwise one
-              flat grid. Both paths render the same <CourseCard>, so the two
-              layouts cannot drift apart. */}
-          {courseGroups ? (
-            <div className="space-y-12">
-              {courseGroups.map((group) => (
-                <div key={group.heading}>
-                  <h3 className="text-xl font-bold mb-1">{group.heading}</h3>
-                  {group.blurb && (
-                    <p className="text-muted-foreground mb-6 max-w-3xl">
-                      {group.blurb}
-                    </p>
-                  )}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {group.courses.map((course) => (
-                      <CourseCard key={course.id} course={course} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {categoryCourses.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* Career Outcomes — typical roles the category leads to. Cards
           carry attributed salary bands per the P8-09 source-attribution
           discipline. P4-11. */}
       {rich && rich.careerOutcomes.length > 0 && (
         <section
           aria-labelledby="category-careers-heading"
-          className="py-16 bg-muted/30 border-t"
+          className="py-16 md:py-20"
+          style={catVar(categorySlug)}
         >
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto mb-10">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary mb-3">
+              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-3">
                 Career Outcomes
               </p>
               <h2
@@ -399,9 +491,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               {rich.careerOutcomes.map((c) => (
                 <li
                   key={c.role}
-                  className="rounded-2xl border border-border bg-background p-6 flex flex-col"
+                  className="relative overflow-hidden rounded-2xl border border-border bg-background p-6 flex flex-col shadow-sm transition-all duration-300 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
                 >
-                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--cat)]" />
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--cat)]">
                     <Briefcase className="h-4 w-4" aria-hidden="true" />
                     Role
                   </div>
@@ -412,7 +505,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     {c.description}
                   </p>
                   {c.band && (
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-3 py-1 text-sm font-semibold text-[var(--cat)]">
                       <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
                       {c.band.replace(/^₹/, "")}
                     </div>
@@ -439,7 +532,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         const labelFor = (t: "tool" | "compare" | "guide") =>
           t === "tool" ? "Tool" : t === "compare" ? "Comparison" : "Guide";
         return (
-          <section className="py-12 border-t bg-muted/30">
+          <section className="py-14 md:py-16 border-y bg-muted/40">
             <div className="container mx-auto px-4">
               <div className="max-w-3xl mx-auto text-center mb-8">
                 <h2 className="text-2xl md:text-3xl font-bold mb-2">
@@ -457,9 +550,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     <Link
                       key={a.href}
                       href={a.href}
-                      className="group flex items-start gap-3 rounded-lg border p-4 bg-background hover:border-primary hover:shadow-md transition-all"
+                      className={`group relative flex items-start gap-3 overflow-hidden rounded-xl border p-4 bg-background transition-all hover:-translate-y-0.5 hover:shadow-md`}
                     >
-                      <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 text-primary shrink-0">
+                      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${a.type === "tool" ? "bg-secondary" : a.type === "compare" ? "bg-accent" : "bg-primary"}`} />
+                      <span className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${a.type === "tool" ? "bg-secondary/10 text-secondary" : a.type === "compare" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary"}`}>
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="flex-grow">
@@ -493,12 +587,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <FaqSection
           heading={`${category.name} courses — Frequently Asked Questions`}
           items={derivedCategoryFaqs}
+          variant="tiles"
         />
       )}
       {!rich && categoryCourses.length > 0 && (
         <FaqSection
           heading={`${category.name} courses — Frequently Asked Questions`}
           items={derivedCategoryFaqs}
+          variant="tiles"
         />
       )}
 
@@ -507,6 +603,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           heading={`${category.name} courses — Frequently Asked Questions`}
           intro={`The most-asked questions about Archer Infotech's ${category.name.toLowerCase()} courses — choosing the right track, prerequisites, online vs offline, fees, and placement support.`}
           items={rich.faqs}
+          variant="tiles"
         />
       )}
 
@@ -524,6 +621,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               ["python", "javascript", "data-science"]
             : categoryCourses.map((c) => c.slug),
         )}
+        variant="cards"
       />
 
       <section className="py-8 bg-background border-t">
