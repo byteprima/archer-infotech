@@ -225,13 +225,15 @@ export default async function AboutPage() {
                 />
                 <figure className="relative rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm shadow-2xl">
                   {founder.image && (
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white/10">
+                    <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-white/10">
+                      {/* Office portrait (desk, Archer sign) rather than the
+                          square headshot used on trainer cards. */}
                       <Image
-                        src={founder.image}
-                        alt={`${founder.name}, ${founder.role} of Archer Infotech, Pune`}
+                        src="/images/team/yogesh-patil-office.jpg"
+                        alt={`${founder.name}, ${founder.role}, at the Archer Infotech office in Kothrud, Pune`}
                         fill
-                        sizes="(min-width: 1024px) 420px, 90vw"
-                        className="object-cover object-top"
+                        sizes="(min-width: 1024px) 480px, 90vw"
+                        className="object-cover object-[50%_35%]"
                       />
                     </div>
                   )}
