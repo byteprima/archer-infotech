@@ -38,6 +38,7 @@ import { PersonJsonLd, BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { PageHero, heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
 import { SectionHeading } from "@/components/page/section-heading";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { StatBand, type Stat } from "@/components/page/stat-band";
 import { ABOUT_LAST_REVIEWED } from "@/lib/seo/content-dates";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -47,11 +48,6 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/about",
   lastModified: ABOUT_LAST_REVIEWED,
 });
-
-/** "10000+" → "10,000+". Leaves non-numeric strings ("90%", "17+") as they are. */
-function formatStat(value: string): string {
-  return value.replace(/^\d{4,}/, (n) => Number(n).toLocaleString("en-IN"));
-}
 
 /** One icon per siteConfig.highlights entry, in the same order. */
 const HIGHLIGHT_ICONS = [Clock, Users, Layers, Briefcase, GraduationCap, Code, Monitor, Building2];
@@ -75,7 +71,7 @@ export default async function AboutPage() {
   const firstName = founder?.name.split(" ")[0] ?? "";
   const phoneHref = `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
 
-  const headlineStats = [
+  const headlineStats: Stat[] = [
     {
       value: siteConfig.stats.studentsTrained,
       label: "Students trained",
@@ -93,7 +89,7 @@ export default async function AboutPage() {
     {
       value: siteConfig.stats.placementRate,
       label: "Placement rate",
-      note: siteConfig.stats.placementRateBasis,
+      starred: true,
       icon: TrendingUp,
       tone: "bg-accent/15 text-accent",
       bar: "bg-accent",
@@ -273,44 +269,18 @@ export default async function AboutPage() {
       />
 
       {/* ─────────────── Headline numbers, overlapping the hero ─────────────── */}
-      <section aria-label="Archer Infotech in numbers" className="relative z-10 -mt-14 md:-mt-16">
-        <div className="container mx-auto px-4">
-          <div className="overflow-hidden rounded-2xl border bg-background shadow-xl">
-            <dl className="grid grid-cols-2 lg:grid-cols-4">
-              {headlineStats.map((stat, i) => (
-                <div
-                  key={stat.label}
-                  className={`group relative flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:gap-4 md:p-6 ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
-                >
-                  {/* Colour bar along the top edge, one tone per stat. */}
-                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${stat.bar}`} />
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${stat.tone} transition-transform group-hover:scale-105`}
-                  >
-                    <stat.icon className="h-6 w-6" />
-                  </span>
-                  <div className="flex min-w-0 flex-col">
-                    <dt className="order-2 mt-1.5 text-sm font-medium text-muted-foreground">
-                      {stat.label}
-                      {stat.note ? <span className="text-secondary">*</span> : null}
-                    </dt>
-                    <dd className="order-1 text-3xl md:text-4xl font-bold leading-none tracking-tight text-foreground">
-                      {formatStat(stat.value)}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
+      <StatBand
+        label="Archer Infotech in numbers"
+        stats={headlineStats}
+        footnote={
+          <>
             {/* The placement-rate condition stays inside the same card as
                 the number (ASCI prominence — see siteConfig.stats). */}
-            <p className="border-t bg-muted/40 px-5 py-3 text-xs text-muted-foreground md:px-6">
-              <span className="font-semibold text-secondary">*</span> Placement rate measured{" "}
-              {siteConfig.stats.placementRateBasis}.
-            </p>
-          </div>
-        </div>
-      </section>
+            <span className="font-semibold text-secondary">*</span> Placement rate measured{" "}
+            {siteConfig.stats.placementRateBasis}.
+          </>
+        }
+      />
 
       {/* Definitive Answer Paragraph — citation-friendly factual opening
           rendered before any marketing copy. AI engines lift this verbatim
