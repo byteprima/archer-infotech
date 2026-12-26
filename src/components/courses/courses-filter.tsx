@@ -17,6 +17,8 @@ import {
   type CourseSummary as Course,
 } from "@/data/courses-minimal";
 import { cn } from "@/lib/utils";
+import { CATEGORY_ICONS } from "@/lib/category-icons";
+import { catVar } from "@/lib/category-theme";
 
 function getCourseHref(course: Course): string {
   if (course.categorySlug === "bootcamps") {
@@ -25,33 +27,8 @@ function getCourseHref(course: Course): string {
   return `/courses/${course.categorySlug}/${course.slug}`;
 }
 
-/**
- * Category families — five hues, not one per category.
- *
- * Eleven category colours reads as confetti in a 46-card grid. These group
- * by what kind of work the course leads to, which is the distinction a
- * student is actually making when they scan: learn a language, build
- * applications, run infrastructure, work with data, or get job-ready. The
- * colour is doing taxonomy, not decoration.
- *
- * Hues sit in the same family as the site tokens (navy primary, amber
- * secondary, teal accent) so the grid stays on-brand rather than becoming a
- * separate palette.
- */
-const CATEGORY_ACCENT: Record<string, string> = {
-  programming: "text-[#3F5C86]",
-  "full-stack-development": "text-[#4A4E9E]",
-  "modern-web": "text-[#4A4E9E]",
-  "mobile-app-development": "text-[#4A4E9E]",
-  "cloud-devops": "text-[#12776E]",
-  "cloud-certifications": "text-[#12776E]",
-  "database-technologies": "text-[#12776E]",
-  "data-ai": "text-[#7A4AA0]",
-  "generative-ai": "text-[#7A4AA0]",
-  "testing-qa": "text-[#9A6212]",
-  salesforce: "text-[#9A6212]",
-  bootcamps: "text-[#9A6212]",
-};
+// Category colours live in lib/category-theme.ts (same five families this
+// file used to define locally), shared with the category and course pages.
 
 /**
  * A course card is a specification, not an advertisement.
@@ -71,11 +48,12 @@ const CATEGORY_ACCENT: Record<string, string> = {
  * every one of 46 cards. The arrow keeps the affordance without the weight.
  */
 function CourseCard({ course }: { course: Course }) {
-  const accent = CATEGORY_ACCENT[course.categorySlug] ?? "text-primary";
 
   return (
-    <Link href={getCourseHref(course)} className="block h-full group">
-      <Card className="h-full flex flex-col overflow-hidden cursor-pointer border-border/80 transition-all duration-200 hover:border-primary/25 hover:shadow-[0_8px_28px_-12px_rgba(16,32,55,0.28)]">
+    <Link href={getCourseHref(course)} className="block h-full group" style={catVar(course.categorySlug)}>
+      <Card className="relative h-full flex flex-col gap-0 py-0 overflow-hidden cursor-pointer rounded-2xl border-border/80 transition-all duration-300 hover:border-[var(--cat)]/40 hover:shadow-xl motion-safe:group-hover:-translate-y-1">
+        {/* Category colour bar — same colour as the category everywhere. */}
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 z-20 h-1.5 bg-[var(--cat)]" />
         <CardHeader className="p-0 flex-shrink-0">
           <div className="relative h-40 overflow-hidden bg-muted/40">
             {/* Scale the artwork, not the container — the badge above must
@@ -98,11 +76,11 @@ function CourseCard({ course }: { course: Course }) {
 
         <CardContent className="p-5 pb-4 flex-grow flex flex-col">
           <p
-            className={`text-[11px] font-semibold uppercase tracking-[0.14em] mb-2 ${accent}`}
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-2 text-[var(--cat)]"
           >
             {course.category}
           </p>
-          <h3 className="font-semibold text-[17px] leading-snug mb-2 text-foreground group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-[17px] leading-snug mb-2 text-foreground group-hover:text-[var(--cat)] transition-colors">
             {course.title}
           </h3>
           <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 mb-4">
@@ -144,7 +122,7 @@ function CourseCard({ course }: { course: Course }) {
             two stacked rules and a grey band under them. Stripped to a plain
             row. */}
         <CardFooter className="px-5 pb-5 pt-3 flex-shrink-0 border-t-0 bg-transparent rounded-none">
-          <span className="inline-flex items-center text-sm font-semibold text-primary">
+          <span className="inline-flex items-center text-sm font-semibold text-[var(--cat)]">
             View course
             <ArrowRight className="ml-1.5 h-4 w-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
           </span>
@@ -178,44 +156,58 @@ export function CoursesFilter() {
   return (
     <>
       {/* Categories Section */}
-      <section ref={categorySectionRef} className="py-6 bg-muted/30 scroll-mt-16">
+      <section ref={categorySectionRef} className="py-12 md:py-14 bg-muted/40 border-y scroll-mt-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-xl font-semibold mb-6">Browse by Category</h2>
-          <div className="flex flex-wrap gap-3">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-2">
+            Filter
+          </p>
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-6">Browse by Category</h2>
+          <div className="flex flex-wrap gap-2.5">
             <button
               onClick={() => setSelectedCategory(null)}
               className={cn(
-                "inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors",
+                "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
                 selectedCategory === null
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                  ? "bg-primary text-primary-foreground border-primary shadow-md"
+                  : "bg-background hover:border-primary hover:text-primary"
               )}
             >
-              All
+              All courses
+              <span className={cn("rounded-full px-1.5 text-xs", selectedCategory === null ? "bg-white/20" : "bg-muted")}>
+                {courses.length}
+              </span>
             </button>
-            {categories.map((category) => (
-              <button
-                key={category.slug}
-                onClick={() => setSelectedCategory(category.slug)}
-                className={cn(
-                  "inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors",
-                  selectedCategory === category.slug
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background hover:bg-primary hover:text-primary-foreground hover:border-primary"
-                )}
-              >
-                {category.name}
-              </button>
-            ))}
+            {categories.map((category) => {
+              const Icon = CATEGORY_ICONS[category.icon];
+              const active = selectedCategory === category.slug;
+              const count = courses.filter((c) => c.categorySlug === category.slug).length;
+              return (
+                <button
+                  key={category.slug}
+                  onClick={() => setSelectedCategory(category.slug)}
+                  style={catVar(category.slug)}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-[var(--cat)] text-white border-[var(--cat)] shadow-md"
+                      : "bg-background hover:border-[var(--cat)] hover:text-[var(--cat)]"
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4", active ? "text-white" : "text-[var(--cat)]")} aria-hidden="true" />
+                  {category.name}
+                  <span className={cn("rounded-full px-1.5 text-xs", active ? "bg-white/20" : "bg-muted")}>{count}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Courses Grid */}
-      <section className="py-4">
+      <section className="py-12">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
               {selectedCategory
                 ? `${categories.find((c) => c.slug === selectedCategory)?.name} Courses`
                 : "All Courses"}{" "}
