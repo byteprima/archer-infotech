@@ -1,4 +1,7 @@
 import { Metadata } from "next";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { catVar } from "@/lib/category-theme";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -12,7 +15,6 @@ import {
 import { PageEvent } from "@/components/analytics/page-event";
 import { TrackedAnchor } from "@/components/analytics/tracked-anchor";
 import { TrackedLink } from "@/components/analytics/tracked-link";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   FAQJsonLd,
@@ -107,8 +109,10 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
 
       <article aria-labelledby="audience-title">
         {/* Hero */}
-        <header className="gradient-hero text-white py-12 md:py-16">
-          <div className="container mx-auto px-4">
+        <header className="relative overflow-hidden gradient-hero text-white">
+          <HeroBackdrop glow={false} />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-[var(--cat,var(--secondary))] opacity-35 blur-3xl" />
+          <div className="relative container mx-auto px-4 pt-10 pb-14 md:pt-12 md:pb-16">
             <Breadcrumbs
               variant="light"
               items={[
@@ -118,18 +122,18 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
             />
             <h1
               id="audience-title"
-              className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 max-w-4xl"
+              className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] mb-4 max-w-4xl text-balance"
             >
               {audience.h1}
             </h1>
             <p className="text-lg text-white/85 max-w-3xl mb-6">
               {audience.tagline}
             </p>
-            <LastUpdated iso={NEW_ASSETS_LAST_REVIEWED} className="mb-6 text-xs md:text-sm text-white/70" />
+            <LastUpdated iso={NEW_ASSETS_LAST_REVIEWED} className="mb-6 text-xs md:text-sm text-white/70 [&_time]:text-white/90" />
             <div className="flex flex-wrap gap-3">
               <TrackedLink
                 href="/contact"
-                className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-5 py-2.5 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+                className={heroPrimaryButton}
                 event="course_enquiry_clicked"
                 properties={{ audience_slug: slug, location: "audience_hero" }}
               >
@@ -137,7 +141,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
               </TrackedLink>
               <TrackedAnchor
                 href={`tel:${siteConfig.contact.phone}`}
-                className="inline-flex items-center gap-2 border border-white/40 px-5 py-2.5 rounded-lg font-medium hover:bg-white/10 transition-colors"
+                className={heroSecondaryButton}
                 event="contact_method_clicked"
                 properties={{ method: "phone", location: "audience_hero", audience_slug: slug }}
               >
@@ -159,9 +163,9 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
           </section>
 
           {/* This is for you if */}
-          <section className="space-y-4">
+          <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
             <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-              <Target className="h-7 w-7 text-secondary" />
+              <Target className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
               This is for you if…
             </h2>
             <ul className="grid sm:grid-cols-2 gap-3">
@@ -175,9 +179,9 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
           </section>
 
           {/* Recommended programme */}
-          <section className="space-y-4">
+          <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
             <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-              <Rocket className="h-7 w-7 text-secondary" />
+              <Rocket className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
               Recommended programme
             </h2>
             <Card className="border-primary/20 bg-primary/5">
@@ -201,9 +205,9 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
           </section>
 
           {/* What you'll gain */}
-          <section className="space-y-4">
+          <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
             <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-              <Award className="h-7 w-7 text-secondary" />
+              <Award className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
               What you&apos;ll gain
             </h2>
             <ul className="grid sm:grid-cols-2 gap-3">
@@ -218,9 +222,9 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
 
           {/* Also consider — courses */}
           {alsoConsider.length > 0 && (
-            <section className="space-y-5">
+            <section className="space-y-5 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
               <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-                <GraduationCap className="h-7 w-7 text-secondary" />
+                <GraduationCap className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
                 Courses to consider
               </h2>
               <div className="grid sm:grid-cols-2 gap-5">
@@ -228,18 +232,20 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
                   <Link
                     key={course.id}
                     href={`/courses/${course.categorySlug}/${course.slug}`}
-                    className="group rounded-lg border p-5 hover:border-primary hover:shadow-md transition-all"
+                    style={catVar(course.categorySlug)}
+                    className="group relative flex flex-col overflow-hidden rounded-xl border p-5 pt-6 transition-all hover:border-[var(--cat)]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
                   >
-                    <Badge variant="outline" className="text-xs mb-2">
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--cat)]" />
+                    <span className="mb-2 w-fit rounded-full bg-[var(--cat)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--cat)]">
                       {course.category}
-                    </Badge>
-                    <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
+                    </span>
+                    <h3 className="font-bold mb-1 group-hover:text-[var(--cat)] transition-colors">
                       {course.title} Training in Pune
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {course.shortDescription}
                     </p>
-                    <span className="mt-3 inline-block text-sm text-primary font-medium">
+                    <span className="mt-auto pt-3 inline-block text-sm text-[var(--cat)] font-semibold">
                       View course →
                     </span>
                   </Link>
@@ -250,7 +256,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
 
           {/* Related backgrounds — sibling cross-links */}
           {relatedAudiences.length > 0 && (
-            <section className="space-y-4">
+            <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
               <h2 className="text-2xl md:text-3xl font-bold">
                 Courses for other backgrounds
               </h2>
@@ -276,7 +282,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
           )}
 
           {/* Eligibility */}
-          <section className="space-y-3">
+          <section className="space-y-3 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
             <h2 className="text-2xl md:text-3xl font-bold">Who can join</h2>
             <p className="text-muted-foreground leading-relaxed">
               {audience.eligibility}
@@ -284,7 +290,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
           </section>
 
           {/* Why Archer */}
-          <section className="space-y-4">
+          <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
             <h2 className="text-2xl md:text-3xl font-bold">
               Why {audience.name.toLowerCase()} choose Archer Infotech
             </h2>
@@ -297,7 +303,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
 
           {/* FAQs */}
           {audience.faqs.length > 0 && (
-            <section className="space-y-4">
+            <section className="space-y-4 rounded-2xl border bg-background p-6 md:p-8 shadow-sm">
               <h2 className="text-2xl md:text-3xl font-bold">
                 Frequently Asked Questions
               </h2>
@@ -346,19 +352,20 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
       </section>
 
       {/* CTA */}
-      <section className="py-12 bg-muted/30 border-t">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
+      <section className="relative overflow-hidden py-16 md:py-20 gradient-hero text-white">
+        <HeroBackdrop />
+        <div className="relative container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
             Not sure if it&apos;s right for you?
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          <p className="text-white/80 mb-8 max-w-2xl mx-auto">
             Book a free demo class or talk to our team — we&apos;ll help you pick
             the programme and batch format that fit your goals and schedule.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+              className={heroPrimaryButton}
               event="course_enquiry_clicked"
               properties={{ audience_slug: slug, location: "audience_bottom_cta" }}
             >
@@ -366,7 +373,7 @@ export default async function AudiencePage({ params }: AudiencePageProps) {
             </TrackedLink>
             <TrackedLink
               href="/courses"
-              className="inline-flex items-center gap-2 border px-6 py-3 rounded-lg font-medium hover:bg-muted transition-colors"
+              className={heroSecondaryButton}
               event="cta_clicked"
               properties={{ audience_slug: slug, location: "audience_bottom_cta", cta: "browse_courses" }}
             >

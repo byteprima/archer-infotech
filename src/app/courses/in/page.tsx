@@ -13,6 +13,12 @@ import { SourceCitations } from "@/components/seo/source-citations";
 import { sourcesForTopics } from "@/data/authoritative-sources";
 import { FaqSection } from "@/components/seo/faq-section";
 import { courseLocationsHubFaqs } from "@/data/hub-faqs";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { catVar } from "@/lib/category-theme";
+import { courses } from "@/data/courses";
+
+/** Course slug → category slug, so each link carries its track colour. */
+const courseCategory = new Map(courses.map((c) => [c.slug, c.categorySlug]));
 
 export const metadata: Metadata = buildPageMetadata({
   title: "IT Courses in Pune by Area — Hinjewadi, Baner, Kothrud & More",
@@ -56,13 +62,18 @@ export default function CourseLocationHubPage() {
         }))}
       />
 
-      <header className="gradient-hero text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
+      <header className="relative overflow-hidden gradient-hero text-white">
+        <HeroBackdrop />
+        <div className="relative container mx-auto px-4 pt-10 pb-14 md:pt-12 md:pb-20">
           <Breadcrumbs
             variant="light"
             items={[{ name: "Courses", href: "/courses" }, { name: "By Pune Area" }]}
           />
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 max-w-4xl">
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs md:text-sm font-medium text-white/90 mb-6">
+            <MapPin className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
+            {grouped.length} Pune areas · {courseLocations.length} course pages
+          </p>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] mb-5 max-w-4xl text-balance">
             IT Courses in Pune, by Area
           </h1>
           <p className="text-lg text-white/85 max-w-3xl">
@@ -75,24 +86,31 @@ export default function CourseLocationHubPage() {
       </header>
 
       <section className="container mx-auto px-4 py-12 md:py-16">
-        <div className="max-w-5xl mx-auto space-y-12">
+        <div className="max-w-6xl mx-auto grid gap-6 md:grid-cols-2 items-start">
           {grouped.map((g) => (
-            <div key={g.area}>
-              <h2 className="mb-5 flex items-center gap-2 text-2xl font-bold">
-                <MapPin className="h-6 w-6 text-primary" />
+            <div key={g.area} className="overflow-hidden rounded-2xl border bg-background shadow-sm">
+              <h2 className="flex items-center gap-3 gradient-hero px-5 py-4 text-xl font-bold text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+                  <MapPin className="h-5 w-5 text-secondary-bright" aria-hidden="true" />
+                </span>
                 {g.area}
+                <span className="ml-auto rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                  {g.items.length}
+                </span>
               </h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="divide-y">
                 {g.items.map((c) => (
                   <Link
                     key={c.slug}
                     href={`/courses/in/${c.slug}`}
-                    className="group rounded-xl border p-5 hover:border-primary hover:shadow-md transition-all"
+                    style={catVar(courseCategory.get(c.courseSlug) ?? "")}
+                    className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/50"
                   >
-                    <h3 className="font-semibold group-hover:text-primary transition-colors">
+                    <span aria-hidden="true" className="h-8 w-1.5 shrink-0 rounded-full bg-[var(--cat)]" />
+                    <h3 className="flex-1 font-semibold group-hover:text-[var(--cat)] transition-colors">
                       {c.shortLabel}
                     </h3>
-                    <span className="mt-3 inline-flex items-center gap-1 text-sm text-primary font-medium">
+                    <span className="inline-flex items-center gap-1 text-sm text-[var(--cat)] font-semibold">
                       View course
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
@@ -111,12 +129,13 @@ export default function CourseLocationHubPage() {
         heading="Curriculum references"
         intro="Official documentation for the technologies taught across these course and location combinations."
         items={sourcesForTopics(courseLocations.map((c) => c.courseSlug))}
+        variant="cards"
       />
       {/* Hub-level FAQ — gives this page question-shaped headings,
           adjacent answers and a FAQPage payload it previously had none
           of. Content is specific to this hub, not shared boilerplate.
           Audit 2026-08-09. */}
-      <FaqSection heading="Course and area combinations — FAQs" items={courseLocationsHubFaqs} />
+      <FaqSection heading="Course and area combinations — FAQs" items={courseLocationsHubFaqs} variant="tiles" />
 
     </>
   );

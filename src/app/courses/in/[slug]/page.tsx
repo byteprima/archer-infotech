@@ -1,4 +1,7 @@
 import { Metadata } from "next";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { catVar } from "@/lib/category-theme";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -126,9 +129,11 @@ export default async function CourseLocationPage({
       <FAQJsonLd faqs={combo.faqs} />
 
       {/* Hero */}
-      <article aria-labelledby="combo-title">
-        <header className="gradient-hero text-white py-12 md:py-16">
-          <div className="container mx-auto px-4">
+      <article aria-labelledby="combo-title" style={course ? catVar(course.categorySlug) : undefined}>
+        <header className="relative overflow-hidden gradient-hero text-white">
+          <HeroBackdrop glow={false} />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-[var(--cat,var(--secondary))] opacity-35 blur-3xl" />
+          <div className="relative container mx-auto px-4 pt-10 pb-14 md:pt-12 md:pb-16">
             <Breadcrumbs
               variant="light"
               items={[
@@ -138,19 +143,21 @@ export default async function CourseLocationPage({
               ]}
             />
             <div className="flex items-center gap-2 text-white/80 text-sm mb-3">
-              <MapPin className="h-4 w-4 text-secondary" />
-              <span>{location?.fullName ?? "Pune"}</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white/90">
+                <MapPin className="h-4 w-4 text-secondary-bright" />
+                {location?.fullName ?? "Pune"}
+              </span>
             </div>
             <h1
               id="combo-title"
-              className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 max-w-4xl"
+              className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] mb-4 max-w-4xl text-balance"
             >
               {combo.h1}
             </h1>
             <div className="flex flex-wrap gap-3 mt-6">
               <TrackedLink
                 href="/contact"
-                className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-5 py-2.5 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+                className={heroPrimaryButton}
                 event="course_enquiry_clicked"
                 properties={{
                   combo_slug: slug,
@@ -161,7 +168,7 @@ export default async function CourseLocationPage({
               </TrackedLink>
               <TrackedAnchor
                 href={`tel:${siteConfig.contact.phone}`}
-                className="inline-flex items-center gap-2 border border-white/40 px-5 py-2.5 rounded-lg font-medium hover:bg-white/10 transition-colors"
+                className={heroSecondaryButton}
                 event="contact_method_clicked"
                 properties={{
                   method: "phone",
@@ -179,7 +186,7 @@ export default async function CourseLocationPage({
         {/* Intro */}
         <div className="container mx-auto px-4 py-12 md:py-16 max-w-4xl space-y-14">
           {summaryParas.length > 0 && (
-            <DefinitiveAnswer eyebrow={`${combo.shortLabel} — in short`}>
+            <DefinitiveAnswer eyebrow={`${combo.shortLabel} — in short`} variant="feature">
               {summaryParas.join(" ")}
             </DefinitiveAnswer>
           )}
@@ -242,9 +249,10 @@ export default async function CourseLocationPage({
             {course && (
               <Link
                 href={`/courses/${course.categorySlug}/${course.slug}`}
-                className="group rounded-xl border-2 border-primary/20 bg-primary/5 p-5 md:p-6 hover:border-primary hover:shadow-md transition-all"
+                className="group relative overflow-hidden rounded-2xl border bg-background p-5 md:p-6 pt-7 shadow-sm transition-all hover:border-[var(--cat,var(--primary))]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
               >
-                <p className="text-[11px] uppercase tracking-wide font-semibold text-primary mb-1">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--cat,var(--primary))]" />
+                <p className="text-[11px] uppercase tracking-wide font-semibold text-[var(--cat,var(--primary))] mb-1">
                   Full course details
                 </p>
                 <h3 className="font-bold text-lg group-hover:text-primary transition-colors flex items-center gap-2">
@@ -265,9 +273,10 @@ export default async function CourseLocationPage({
             {location && (
               <Link
                 href={`/locations/${location.slug}`}
-                className="group rounded-xl border-2 border-primary/20 bg-primary/5 p-5 md:p-6 hover:border-primary hover:shadow-md transition-all"
+                className="group relative overflow-hidden rounded-2xl border bg-background p-5 md:p-6 pt-7 shadow-sm transition-all hover:border-[var(--cat,var(--primary))]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
               >
-                <p className="text-[11px] uppercase tracking-wide font-semibold text-primary mb-1">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-accent" />
+                <p className="text-[11px] uppercase tracking-wide font-semibold text-accent mb-1">
                   Local area details
                 </p>
                 <h3 className="font-bold text-lg group-hover:text-primary transition-colors flex items-center gap-2">
@@ -290,7 +299,7 @@ export default async function CourseLocationPage({
           {course && (
             <section
               id="quick-facts"
-              className="rounded-xl border bg-muted/30 p-5 md:p-6 scroll-mt-24"
+              className="relative overflow-hidden rounded-2xl border bg-background p-5 md:p-6 shadow-sm scroll-mt-24 border-l-4 border-l-[var(--cat,var(--primary))]"
             >
               <h2 className="text-lg font-semibold mb-3">Quick facts</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
@@ -340,7 +349,7 @@ export default async function CourseLocationPage({
                     <Link
                       key={c.slug}
                       href={`/courses/in/${c.slug}`}
-                      className="rounded-full border bg-card px-4 py-1.5 text-sm hover:border-primary hover:text-primary transition-colors"
+                      className="rounded-full border bg-card px-4 py-1.5 text-sm transition-colors hover:border-[var(--cat,var(--primary))] hover:bg-[var(--cat,var(--primary))]/10 hover:text-[var(--cat,var(--primary))]"
                     >
                       {c.shortLabel}
                     </Link>
@@ -358,7 +367,7 @@ export default async function CourseLocationPage({
                     <Link
                       key={c.slug}
                       href={`/courses/in/${c.slug}`}
-                      className="rounded-full border bg-card px-4 py-1.5 text-sm hover:border-primary hover:text-primary transition-colors"
+                      className="rounded-full border bg-card px-4 py-1.5 text-sm transition-colors hover:border-[var(--cat,var(--primary))] hover:bg-[var(--cat,var(--primary))]/10 hover:text-[var(--cat,var(--primary))]"
                     >
                       {c.shortLabel}
                     </Link>
@@ -378,7 +387,7 @@ export default async function CourseLocationPage({
       )}
 
       {/* FAQs */}
-      <FaqSection
+      <FaqSection variant="tiles"
         heading={`${combo.shortLabel} — Frequently Asked Questions`}
         intro={`The most-asked questions about ${combo.shortLabel.toLowerCase()} — commute, format, employers, certification, cost.`}
         items={combo.faqs}
@@ -394,6 +403,7 @@ export default async function CourseLocationPage({
         heading="Curriculum references"
         intro={`Official documentation for the technologies covered in ${combo.shortLabel}.`}
         items={sourcesForTopic(combo.courseSlug)}
+        variant="cards"
       />
 
       {/* P5-17 — newsletter banner. */}
@@ -409,9 +419,10 @@ export default async function CourseLocationPage({
       </section>
 
       {/* Bottom CTA */}
-      <section className="py-12 gradient-hero text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
+      <section className="relative overflow-hidden py-16 md:py-20 gradient-hero text-white">
+        <HeroBackdrop />
+        <div className="relative container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
             Start with a free demo
           </h2>
           <p className="text-white/85 mb-6 max-w-2xl mx-auto">
@@ -422,7 +433,7 @@ export default async function CourseLocationPage({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+              className={heroPrimaryButton}
               event="course_enquiry_clicked"
               properties={{
                 combo_slug: slug,
@@ -433,7 +444,7 @@ export default async function CourseLocationPage({
             </TrackedLink>
             <TrackedLink
               href="/batch-schedule"
-              className="inline-flex items-center gap-2 border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-primary transition-colors"
+              className={heroSecondaryButton}
               event="view_batch_schedule_clicked"
               properties={{
                 combo_slug: slug,
