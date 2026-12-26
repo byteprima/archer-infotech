@@ -18,6 +18,8 @@ import {
   Monitor,
   Quote,
   ArrowRight,
+  TrendingUp,
+  CalendarDays,
   Phone,
 } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
@@ -74,14 +76,35 @@ export default async function AboutPage() {
   const phoneHref = `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
 
   const headlineStats = [
-    { value: siteConfig.stats.studentsTrained, label: "Students trained" },
-    { value: siteConfig.stats.studentsPlaced, label: "Students placed" },
+    {
+      value: siteConfig.stats.studentsTrained,
+      label: "Students trained",
+      icon: GraduationCap,
+      tone: "bg-primary/10 text-primary",
+      bar: "bg-primary",
+    },
+    {
+      value: siteConfig.stats.studentsPlaced,
+      label: "Students placed",
+      icon: Briefcase,
+      tone: "bg-secondary/10 text-secondary",
+      bar: "bg-secondary",
+    },
     {
       value: siteConfig.stats.placementRate,
       label: "Placement rate",
       note: siteConfig.stats.placementRateBasis,
+      icon: TrendingUp,
+      tone: "bg-accent/15 text-accent",
+      bar: "bg-accent",
     },
-    { value: siteConfig.stats.yearsExperience, label: "Years of training" },
+    {
+      value: siteConfig.stats.yearsExperience,
+      label: "Years of training",
+      icon: CalendarDays,
+      tone: "bg-primary/10 text-primary",
+      bar: "bg-primary/70",
+    },
   ];
 
   const milestones = [
@@ -252,29 +275,40 @@ export default async function AboutPage() {
       {/* ─────────────── Headline numbers, overlapping the hero ─────────────── */}
       <section aria-label="Archer Infotech in numbers" className="relative z-10 -mt-14 md:-mt-16">
         <div className="container mx-auto px-4">
-          <dl className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border bg-background shadow-xl divide-y lg:divide-y-0 lg:divide-x">
-            {headlineStats.map((stat, i) => (
-              <div
-                key={stat.label}
-                className={`p-5 md:p-7 text-center ${i % 2 === 1 ? "border-l lg:border-l-0" : ""} ${i < 2 ? "border-b lg:border-b-0" : ""}`}
-              >
-                <dt className="sr-only">{stat.label}</dt>
-                <dd>
-                  <div className="text-3xl md:text-4xl font-bold tracking-tight text-primary">
-                    {formatStat(stat.value)}
+          <div className="overflow-hidden rounded-2xl border bg-background shadow-xl">
+            <dl className="grid grid-cols-2 lg:grid-cols-4">
+              {headlineStats.map((stat, i) => (
+                <div
+                  key={stat.label}
+                  className={`group relative flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:gap-4 md:p-6 ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
+                >
+                  {/* Colour bar along the top edge, one tone per stat. */}
+                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${stat.bar}`} />
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${stat.tone} transition-transform group-hover:scale-105`}
+                  >
+                    <stat.icon className="h-6 w-6" />
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <dt className="order-2 mt-1.5 text-sm font-medium text-muted-foreground">
+                      {stat.label}
+                      {stat.note ? <span className="text-secondary">*</span> : null}
+                    </dt>
+                    <dd className="order-1 text-3xl md:text-4xl font-bold leading-none tracking-tight text-foreground">
+                      {formatStat(stat.value)}
+                    </dd>
                   </div>
-                  <div className="mt-1 text-sm font-medium text-foreground/80" aria-hidden="true">
-                    {stat.label}
-                  </div>
-                  {stat.note ? (
-                    <p className="mt-2 text-[11px] leading-snug text-muted-foreground max-w-[15rem] mx-auto">
-                      Measured {stat.note}.
-                    </p>
-                  ) : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                </div>
+              ))}
+            </dl>
+            {/* The placement-rate condition stays inside the same card as
+                the number (ASCI prominence — see siteConfig.stats). */}
+            <p className="border-t bg-muted/40 px-5 py-3 text-xs text-muted-foreground md:px-6">
+              <span className="font-semibold text-secondary">*</span> Placement rate measured{" "}
+              {siteConfig.stats.placementRateBasis}.
+            </p>
+          </div>
         </div>
       </section>
 
