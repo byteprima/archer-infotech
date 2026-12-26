@@ -56,7 +56,7 @@ export const teamMembers: TeamMember[] = [
     id: "yogesh-patil",
     name: "Yogesh Patil",
     role: "Founder & Director",
-    bio: "With over 15 years of experience in the IT industry, Yogesh founded Archer Infotech with a vision to bridge the gap between academic learning and industry requirements. His expertise spans Java, C / C++ systems programming, enterprise architecture, and AWS / Azure cloud platforms. Yogesh personally leads the flagship Java, Java Full Stack, and Cloud certification tracks.",
+    bio: "With over 15 years of experience in the IT industry, Yogesh founded Archer Infotech with a vision to bridge the gap between academic learning and industry requirements. His expertise spans core and advanced Java, Spring Boot, Spring MVC, Hibernate and microservices with REST APIs, data structures and algorithms, C / C++, SQL databases, React and Angular front ends, Android, and AWS / Azure cloud with Docker, Kubernetes and Git. He also brings Generative AI into his teaching. Yogesh personally leads the flagship Java, Java Full Stack, and Cloud certification tracks.",
     // Listing cards show the first four, so the strongest teaching areas lead.
     expertise: [
       "Java",
