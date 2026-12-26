@@ -330,7 +330,7 @@ export function RichCourseContentBelowFold({
             rather than --muted: muted is oklch(0.96) against an oklch(0.99)
             background, which is invisible at this size. */}
         {rich.syllabusDownload && (
-          <div className="mt-10 grid overflow-hidden rounded-3xl border shadow-xl lg:grid-cols-[1.15fr_1fr]">
+          <div className="mt-10 grid overflow-hidden rounded-3xl border bg-background shadow-sm lg:grid-cols-[1.15fr_1fr]">
             {/* Left: the form on white. */}
             <div className="space-y-6 bg-background p-6 md:p-10">
               <div className="flex items-start gap-4">
@@ -360,33 +360,24 @@ export function RichCourseContentBelowFold({
               />
             </div>
 
-            {/* Right: what is inside, on the dark brand panel. */}
-            <div className="relative overflow-hidden gradient-hero p-6 md:p-10 text-white">
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
-              <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--cat,var(--secondary))] opacity-40 blur-3xl" />
-
-              {/* A small stack-of-pages mark, purely decorative. */}
-              <div aria-hidden="true" className="relative mb-8 h-28 w-24">
-                <span className="absolute inset-0 rotate-[-8deg] rounded-lg bg-white/15" />
-                <span className="absolute inset-0 rotate-[4deg] rounded-lg bg-white/25" />
-                <span className="absolute inset-0 flex flex-col gap-1.5 rounded-lg bg-white p-3 shadow-2xl">
-                  <span className="h-1.5 w-3/4 rounded bg-[var(--cat,var(--primary))]" />
-                  <span className="h-1 w-full rounded bg-slate-200" />
-                  <span className="h-1 w-5/6 rounded bg-slate-200" />
-                  <span className="h-1 w-full rounded bg-slate-200" />
-                  <span className="h-1 w-2/3 rounded bg-slate-200" />
-                  <span className="mt-auto self-end rounded bg-secondary px-1.5 py-0.5 text-[9px] font-bold text-white">PDF</span>
+            {/* Right: what is inside, on a plain light panel. No texture,
+                glow or layered page shapes behind it. */}
+            <div className="border-t lg:border-t-0 lg:border-l bg-muted/40 p-6 md:p-10">
+              <div className="mb-6 flex items-center gap-3">
+                <span className="flex h-12 w-10 items-end justify-end rounded-md border bg-background p-1 shadow-sm" aria-hidden="true">
+                  <span className="rounded bg-secondary px-1 text-[9px] font-bold text-white">PDF</span>
                 </span>
+                <p className="text-sm font-semibold text-foreground">What you get</p>
               </div>
 
               {rich.syllabusDownload.asideBlocks &&
                 rich.syllabusDownload.asideBlocks.length > 0 && (
-                  <div className="relative space-y-7">
+                  <div className="space-y-7">
                     {rich.syllabusDownload.asideBlocks.map((block, bi) => (
                       <div key={block.heading} className="space-y-3">
                         {/* h4, not h3 — the panel heading is the h3 and the
                             level must not be skipped. */}
-                        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-bright">
+                        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
                           {block.heading}
                         </h4>
                         {/* First block reads as prose, second as compact
@@ -396,9 +387,9 @@ export function RichCourseContentBelowFold({
                             {block.items.map((item) => (
                               <li
                                 key={item}
-                                className="flex items-start gap-2.5 text-sm text-white/85 leading-relaxed"
+                                className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed"
                               >
-                                <CheckCircle className="h-4 w-4 text-secondary-bright shrink-0 mt-0.5" />
+                                <CheckCircle className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -408,7 +399,7 @@ export function RichCourseContentBelowFold({
                             {block.items.map((item) => (
                               <span
                                 key={item}
-                                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/90"
+                                className="rounded-full border bg-background px-3 py-1 text-xs text-foreground/80"
                               >
                                 {item}
                               </span>
