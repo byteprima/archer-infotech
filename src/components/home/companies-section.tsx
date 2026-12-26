@@ -30,6 +30,35 @@ const BRAND: Record<string, string> = {
   ezest: "#E4572E",
   "lt-infotech": "#0E4C92",
 };
+/**
+ * Monochrome logo marks from Simple Icons (simpleicons.org, CC0 icon set;
+ * the trademarks belong to their owners). Only companies Simple Icons
+ * carries have one; the rest show their initials. Rendered as CSS masks so
+ * each mark is painted in the company's colour.
+ */
+const LOGO: Record<string, string> = {
+  tcs: "/images/companies/marks/tcs.svg",
+  infosys: "/images/companies/marks/infosys.svg",
+  wipro: "/images/companies/marks/wipro.svg",
+  cognizant: "/images/companies/marks/cognizant.svg",
+  accenture: "/images/companies/marks/accenture.svg",
+  persistent: "/images/companies/marks/persistent.svg",
+};
+
+/** CSS for painting an SVG mark in the current --brand colour. */
+function maskStyle(url: string, size = "contain") {
+  return {
+    WebkitMaskImage: `url(${url})`,
+    maskImage: `url(${url})`,
+    WebkitMaskRepeat: "no-repeat",
+    maskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskPosition: "center",
+    WebkitMaskSize: size,
+    maskSize: size,
+  } as const;
+}
+
 const FALLBACK = ["oklch(0.33 0.08 250)", "oklch(0.55 0.17 70)", "oklch(0.58 0.12 180)"];
 
 /** How many named tiles to show; the last grid cell is the "+N more" tile. */
@@ -59,12 +88,30 @@ export function CompaniesSection() {
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 list-none p-0">
           {companies.map((company, i) => {
             const color = BRAND[company.id] ?? FALLBACK[i % FALLBACK.length]!;
+            const logo = LOGO[company.id];
             return (
               <li key={company.id}>
                 <div
                   className="group relative flex h-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border bg-background px-3 py-5 text-center shadow-sm transition-all duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1"
                   style={{ ["--brand" as string]: color }}
                 >
+                  {/* Background watermark: the company's logo (or its initials
+                      when no logo is available), large, tilted and faint;
+                      it strengthens and straightens on hover. */}
+                  {logo ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-4 -bottom-4 h-24 w-24 rotate-[-12deg] bg-[var(--brand)] opacity-[0.10] transition-all duration-500 group-hover:rotate-0 group-hover:opacity-[0.18] motion-safe:group-hover:scale-110"
+                      style={maskStyle(logo)}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-2 -bottom-5 select-none text-6xl font-black leading-none text-[var(--brand)] opacity-[0.08] rotate-[-12deg] transition-all duration-500 group-hover:rotate-0 group-hover:opacity-[0.15]"
+                    >
+                      {initials(company.name)}
+                    </span>
+                  )}
                   {/* Brand-colour bar that widens on hover. */}
                   <span
                     aria-hidden="true"
@@ -72,9 +119,13 @@ export function CompaniesSection() {
                   />
                   <span
                     aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-xl text-sm font-bold text-white shadow-md bg-[var(--brand)] transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3"
+                    className="relative flex h-12 w-12 items-center justify-center rounded-xl text-sm font-bold text-white shadow-md bg-[var(--brand)] transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3"
                   >
-                    {initials(company.name)}
+                    {logo ? (
+                      <span className="h-7 w-7 bg-white" style={maskStyle(logo)} />
+                    ) : (
+                      initials(company.name)
+                    )}
                   </span>
                   <span className="text-sm font-semibold leading-tight text-foreground">
                     {company.name}
