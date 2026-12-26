@@ -1,5 +1,8 @@
 import Link from "next/link";
 import {
+  Building2,
+  ListChecks,
+  Clock,
   FileDown,
   CheckCircle,
   XCircle,
@@ -470,20 +473,24 @@ export function RichCourseContentBelowFold({
         </div>
 
         <div className="overflow-x-auto pt-4">
-          <table className="w-full text-sm border rounded-lg overflow-hidden">
-            <thead className="bg-muted">
+          <table className="w-full text-sm overflow-hidden rounded-2xl border shadow-sm">
+            <thead className="bg-[var(--cat,var(--primary))] text-white">
               <tr>
-                <th className="text-left p-3 font-semibold">Role</th>
-                <th className="text-left p-3 font-semibold">Salary band</th>
-                <th className="text-left p-3 font-semibold">Source</th>
+                <th className="text-left px-4 py-3 font-semibold">Role</th>
+                <th className="text-left px-4 py-3 font-semibold">Salary band</th>
+                <th className="text-left px-4 py-3 font-semibold">Source</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="bg-background">
               {rich.careerOutcomes.salaryBands.map((band, i) => (
-                <tr key={i} className="border-t">
-                  <td className="p-3">{band.role}</td>
-                  <td className="p-3 font-medium">{band.band}</td>
-                  <td className="p-3">
+                <tr key={i} className="border-t even:bg-muted/40 transition-colors hover:bg-[var(--cat,var(--primary))]/[0.05]">
+                  <td className="px-4 py-3">{band.role}</td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex rounded-full bg-secondary/10 px-2.5 py-1 font-bold text-secondary tabular-nums">
+                      {band.band}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
                     <a
                       href={band.source.url}
                       target="_blank"
@@ -499,26 +506,32 @@ export function RichCourseContentBelowFold({
           </table>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 pt-4">
-          <div>
-            <h3 className="font-semibold mb-3">
+        <div className="grid md:grid-cols-2 gap-5 pt-4">
+          <div className="relative overflow-hidden rounded-2xl border bg-background p-5 shadow-sm">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
+            <h3 className="font-bold mb-3 flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-primary" aria-hidden="true" />
               Pune companies hiring {courseName} professionals in 2026
             </h3>
             <div className="flex flex-wrap gap-2">
               {rich.careerOutcomes.hiringCompanies.map((company) => (
-                <Badge key={company} variant="outline">
+                <span key={company} className="rounded-lg border bg-muted/40 px-2.5 py-1 text-xs font-medium">
                   {company}
-                </Badge>
+                </span>
               ))}
             </div>
           </div>
-          <div>
-            <h3 className="font-semibold mb-3">Roles after this {courseName} course</h3>
+          <div className="relative overflow-hidden rounded-2xl border bg-background p-5 shadow-sm">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-secondary" />
+            <h3 className="font-bold mb-3 flex items-center gap-2">
+              <Briefcase className="h-5 w-5 text-secondary" aria-hidden="true" />
+              Roles after this {courseName} course
+            </h3>
             <div className="flex flex-wrap gap-2">
               {rich.careerOutcomes.rolesAfterCourse.map((role) => (
-                <Badge key={role} variant="secondary">
+                <span key={role} className="rounded-lg bg-secondary/10 px-2.5 py-1 text-xs font-semibold text-secondary">
                   {role}
-                </Badge>
+                </span>
               ))}
             </div>
           </div>
@@ -531,14 +544,18 @@ export function RichCourseContentBelowFold({
           <Calendar className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           How long is the course, and what batch options are there?
         </h2>
-        <p className="text-muted-foreground">
-          <strong className="text-foreground">Duration:</strong> {rich.modesAndDuration.duration}
+        <p className="flex items-start gap-3 rounded-xl border-l-4 border-l-[var(--cat,var(--primary))] bg-[var(--cat,var(--primary))]/[0.05] px-4 py-3 text-muted-foreground">
+          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--cat,var(--primary))]" aria-hidden="true" />
+          <span><strong className="text-foreground">Duration:</strong> {rich.modesAndDuration.duration}</span>
         </p>
         <div className="grid md:grid-cols-3 gap-5">
-          <Card>
+          <Card className="relative overflow-hidden rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-primary" />
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary" />
+              <CardTitle className="text-base font-bold flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <MapPin className="h-5 w-5" aria-hidden="true" />
+                </span>
                 Classroom
               </CardTitle>
             </CardHeader>
@@ -546,22 +563,25 @@ export function RichCourseContentBelowFold({
               <p className="text-sm font-medium">{rich.modesAndDuration.classroom.location}</p>
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {rich.modesAndDuration.classroom.timing.map((t, i) => (
-                  <li key={i}>• {t}</li>
+                  <li key={i} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />{t}</li>
                 ))}
               </ul>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="relative overflow-hidden rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Monitor className="h-5 w-5 text-primary" />
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-accent" />
+              <CardTitle className="text-base font-bold flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                  <Monitor className="h-5 w-5" aria-hidden="true" />
+                </span>
                 Online Live
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {rich.modesAndDuration.online.timing.map((t, i) => (
-                  <li key={i}>• {t}</li>
+                  <li key={i} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />{t}</li>
                 ))}
               </ul>
               {rich.modesAndDuration.online.tools && (
@@ -569,7 +589,7 @@ export function RichCourseContentBelowFold({
                   <p className="text-xs text-muted-foreground mb-1">Tools used:</p>
                   <div className="flex flex-wrap gap-1">
                     {rich.modesAndDuration.online.tools.map((tool) => (
-                      <Badge key={tool} variant="outline" className="text-xs">
+                      <Badge key={tool} variant="outline" className="text-xs border-accent/30 bg-accent/10 text-accent">
                         {tool}
                       </Badge>
                     ))}
@@ -579,17 +599,20 @@ export function RichCourseContentBelowFold({
             </CardContent>
           </Card>
           {rich.modesAndDuration.weekend && (
-            <Card>
+            <Card className="relative overflow-hidden rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
               <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
-                  Weekend
-                </CardTitle>
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-secondary" />
+                  <CardTitle className="text-base font-bold flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
+                      <Calendar className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    Weekend
+                  </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   {rich.modesAndDuration.weekend.timing.map((t, i) => (
-                    <li key={i}>• {t}</li>
+                    <li key={i} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" aria-hidden="true" />{t}</li>
                   ))}
                 </ul>
                 {rich.modesAndDuration.weekend.durationNote && (
@@ -614,11 +637,13 @@ export function RichCourseContentBelowFold({
           <IndianRupee className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What are the {courseName} course fees in Pune?
         </h2>
-        <Card className="bg-muted/30">
+        <Card className="relative overflow-hidden rounded-2xl border-l-4 border-l-secondary bg-gradient-to-br from-secondary/[0.07] to-background shadow-sm">
           <CardContent className="pt-6 space-y-3">
-            <p className="text-muted-foreground">{rich.fees.note}</p>
+            <p className="text-foreground/85">{rich.fees.note}</p>
             {rich.fees.range && (
-              <p className="text-muted-foreground">{rich.fees.range}</p>
+              <p className="rounded-xl bg-background/80 px-4 py-3 font-medium text-foreground ring-1 ring-secondary/20">
+                {rich.fees.range}
+              </p>
             )}
             {rich.fees.sourceCitation && (
               <p className="text-xs text-muted-foreground">
@@ -635,12 +660,15 @@ export function RichCourseContentBelowFold({
             )}
             {rich.fees.paymentOptions && rich.fees.paymentOptions.length > 0 && (
               <div className="pt-3 border-t">
-                <p className="text-sm font-medium mb-2">Payment options:</p>
-                <ul className="space-y-1 text-sm text-muted-foreground">
+                <p className="text-sm font-semibold mb-3">Payment options:</p>
+                <ul className="grid gap-3 sm:grid-cols-3 text-sm">
                   {rich.fees.paymentOptions.map((opt, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-                      {opt}
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 rounded-xl border bg-background p-3 shadow-sm"
+                    >
+                      <CheckCircle className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
+                      <span className="text-foreground/80">{opt}</span>
                     </li>
                   ))}
                 </ul>
@@ -662,33 +690,41 @@ export function RichCourseContentBelowFold({
           ))}
         </div>
         <div className="grid md:grid-cols-2 gap-6 pt-3">
-          <Card>
+          <Card className="relative overflow-hidden rounded-2xl shadow-sm">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--cat,var(--primary))]" />
             <CardHeader>
-              <CardTitle className="text-base">Placement process — week by week</CardTitle>
+              <CardTitle className="text-base font-bold">Placement process — week by week</CardTitle>
             </CardHeader>
             <CardContent>
-              <ol className="space-y-2 text-sm text-muted-foreground list-decimal pl-5">
+              <ol className="relative space-y-3 text-sm text-muted-foreground list-none p-0">
+                <span aria-hidden="true" className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-[var(--cat,var(--primary))]/20" />
                 {rich.placementSupport.process.map((step, i) => (
-                  <li key={i}>{step}</li>
+                  <li key={i} className="relative flex items-start gap-3">
+                    <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--cat,var(--primary))] text-[11px] font-bold text-white">
+                      {i + 1}
+                    </span>
+                    <span className="pt-0.5">{step}</span>
+                  </li>
                 ))}
               </ol>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="relative overflow-hidden rounded-2xl shadow-sm">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-accent" />
             <CardHeader>
-              <CardTitle className="text-base">Partner companies</CardTitle>
+              <CardTitle className="text-base font-bold">Partner companies</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {rich.placementSupport.partnerCompanies.map((company) => (
-                  <Badge key={company} variant="outline">
+                  <span key={company} className="rounded-lg border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
                     {company}
-                  </Badge>
+                  </span>
                 ))}
               </div>
               <Link
                 href="/placements"
-                className="inline-block mt-4 text-sm text-primary hover:underline"
+                className="inline-flex mt-5 items-center gap-1 rounded-lg border px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-muted"
               >
                 See recent placement records →
               </Link>
@@ -707,20 +743,25 @@ export function RichCourseContentBelowFold({
           <p className="text-muted-foreground">{rich.comparison.intro}</p>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border rounded-lg overflow-hidden">
-            <thead className="bg-muted">
+          <table className="w-full text-sm overflow-hidden rounded-2xl border shadow-sm">
+            <thead>
               <tr>
-                <th className="text-left p-3 font-semibold">Factor</th>
-                <th className="text-left p-3 font-semibold text-primary">Archer Infotech</th>
-                <th className="text-left p-3 font-semibold">Typical Pune institute</th>
+                <th className="text-left px-4 py-3 font-semibold bg-muted">Factor</th>
+                <th className="text-left px-4 py-3 font-semibold bg-emerald-600 text-white">Archer Infotech</th>
+                <th className="text-left px-4 py-3 font-semibold bg-muted text-muted-foreground">Typical Pune institute</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="bg-background">
               {rich.comparison.rows.map((row, i) => (
                 <tr key={i} className="border-t">
-                  <td className="p-3 font-medium">{row.feature}</td>
-                  <td className="p-3 text-emerald-700">{row.archer}</td>
-                  <td className="p-3 text-muted-foreground">{row.typical}</td>
+                  <td className="px-4 py-3 font-medium">{row.feature}</td>
+                  <td className="px-4 py-3 bg-emerald-50/70 text-emerald-800">
+                    <span className="flex items-start gap-2">
+                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                      {row.archer}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">{row.typical}</td>
                 </tr>
               ))}
             </tbody>
@@ -738,17 +779,34 @@ export function RichCourseContentBelowFold({
             <Layers className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
             {rich.versusAlternative.heading}
           </h2>
-          <div className="space-y-4 text-muted-foreground leading-relaxed">
-            {rich.versusAlternative.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+          <div className="grid gap-4 md:grid-cols-3">
+            {rich.versusAlternative.paragraphs.map((p, i) => {
+              // Paragraphs open with a label ("Volume answer: …"); lift it
+              // into a small heading when present.
+              const m = p.match(/^([^:]{3,30}):\s*(.*)$/s);
+              const tone = ["bg-primary", "bg-accent", "bg-secondary"][i % 3];
+              return (
+                <div key={i} className="relative overflow-hidden rounded-2xl border bg-background p-5 pt-6 shadow-sm">
+                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${tone}`} />
+                  {m ? (
+                    <>
+                      <p className="mb-2 text-sm font-bold text-foreground">{m[1]}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{m[2].charAt(0).toUpperCase() + m[2].slice(1)}</p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-muted-foreground leading-relaxed">{p}</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
 
       {/* Section 13 — Prerequisites & how to start */}
       <section className="space-y-4">
-        <h2 className="text-2xl md:text-3xl font-bold">
+        <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
+          <ListChecks className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What are the prerequisites, and how do you start?
         </h2>
         <div className="space-y-3 text-muted-foreground leading-relaxed">
@@ -756,9 +814,17 @@ export function RichCourseContentBelowFold({
             <p key={i}>{p}</p>
           ))}
         </div>
-        <ol className="space-y-2 list-decimal pl-6 pt-2">
+        <ol className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-5 list-none p-0">
           {rich.prerequisitesAndStart.suggestedSteps.map((step, i) => (
-            <li key={i} className="text-sm text-muted-foreground">{step}</li>
+            <li
+              key={i}
+              className="relative flex flex-col gap-2 overflow-hidden rounded-2xl border bg-background p-4 shadow-sm"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cat,var(--primary))] text-sm font-bold text-white">
+                {i + 1}
+              </span>
+              <span className="text-sm text-foreground/80 leading-snug">{step}</span>
+            </li>
           ))}
         </ol>
       </section>
