@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { StarRating } from "@/components/ui/icon-sprite";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LinkedinIcon, GitHubIcon } from "@/components/common/social-icons";
 import { captureAnalyticsEvent } from "@/lib/posthog/client";
@@ -62,69 +61,104 @@ function buildTestimonialAlt(t: TestimonialData): string {
   return `${parts.join(", ")} at Archer Infotech, Pune`;
 }
 
-function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
+/** Accent per card, cycling navy → amber → teal, like the other home sections. */
+const TONES = [
+  {
+    band: "from-primary to-[oklch(0.42_0.1_262)]",
+    ring: "ring-primary/30",
+    avatar: "bg-primary text-primary-foreground",
+    quote: "text-primary/40",
+    hover: "hover:border-primary/40 hover:shadow-primary/15",
+  },
+  {
+    band: "from-secondary to-[oklch(0.5_0.17_45)]",
+    ring: "ring-secondary/30",
+    avatar: "bg-secondary text-secondary-foreground",
+    quote: "text-secondary/50",
+    hover: "hover:border-secondary/40 hover:shadow-secondary/15",
+  },
+  {
+    band: "from-accent to-[oklch(0.48_0.1_200)]",
+    ring: "ring-accent/30",
+    avatar: "bg-accent text-white",
+    quote: "text-accent/50",
+    hover: "hover:border-accent/40 hover:shadow-accent/15",
+  },
+];
+
+function TestimonialCard({
+  testimonial,
+  tone = 0,
+}: {
+  testimonial: TestimonialData;
+  tone?: number;
+}) {
+  const t = TONES[tone % TONES.length]!;
   const isGoogle = testimonial.source === "google";
   const subline = [testimonial.role, testimonial.company].filter(Boolean).join(" at ");
+  const initials = testimonial.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   return (
-    <Card className="h-full rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
-      <CardContent className="relative p-6 flex flex-col h-full">
-        <div className="flex items-center justify-between gap-3">
-          <StarRating count={testimonial.rating ?? 5} className="flex items-center gap-0.5" />
-          {isGoogle ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <GoogleMark className="h-3.5 w-3.5" />
-              Google review
-            </span>
-          ) : (
-            <Quote className="h-7 w-7 text-secondary/30" aria-hidden="true" />
-          )}
-        </div>
-        {/* flex-grow on a wrapper, not the clamped <p>: a stretched
-            -webkit-box shows a sliver of the 7th line. */}
-        <div className="mt-4 flex-grow">
-          <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/85 line-clamp-6 [overflow-wrap:anywhere]">
-            &ldquo;{testimonial.content}&rdquo;
+    <article
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1 ${t.hover}`}
+    >
+      {/* Coloured band: stars + where the review comes from. */}
+      <div className={`flex items-center justify-between gap-3 bg-gradient-to-r px-5 py-3 text-white ${t.band}`}>
+        <StarRating
+          count={testimonial.rating ?? 5}
+          className="flex items-center gap-0.5 [&_svg]:fill-white [&_svg]:text-white"
+        />
+        {isGoogle ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-foreground">
+            <GoogleMark className="h-3.5 w-3.5" />
+            Google review
+          </span>
+        ) : (
+          <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
+            Student testimonial
+          </span>
+        )}
+      </div>
+
+      <div className="relative flex flex-1 flex-col p-6">
+        <Quote
+          className={`mb-3 h-8 w-8 shrink-0 transition-transform duration-500 motion-safe:group-hover:-rotate-6 ${t.quote}`}
+          aria-hidden="true"
+        />
+        {/* flex-1 on a wrapper, not the clamped <p>: a stretched
+            -webkit-box shows a sliver of the next line. */}
+        <div className="relative flex-1">
+          <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/85 line-clamp-5 [overflow-wrap:anywhere]">
+            {testimonial.content}
           </p>
         </div>
-        {testimonial.courseTaken && (
-          <div className="mt-4">
-            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
-              {testimonial.courseTaken}
-            </span>
-          </div>
-        )}
-        <div className="mt-5 flex items-center gap-3 border-t pt-4">
-          <Avatar className="h-11 w-11">
+
+        <div className="mt-6 flex items-center gap-3">
+          <Avatar className={`h-12 w-12 ring-4 ${t.ring}`}>
             <AvatarImage
               src={testimonial.photoUrl ?? undefined}
               alt={buildTestimonialAlt(testimonial)}
             />
-            <AvatarFallback className="bg-primary text-primary-foreground">
-              {testimonial.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </AvatarFallback>
+            <AvatarFallback className={`font-bold ${t.avatar}`}>{initials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-grow">
-            <div className="truncate font-semibold">{testimonial.name}</div>
-            {(subline || testimonial.when) && (
-              <div className="truncate text-xs text-muted-foreground">
-                {subline || testimonial.when}
-              </div>
-            )}
+            <div className="truncate font-bold capitalize">{testimonial.name}</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {subline || testimonial.when || (isGoogle ? "Google reviewer" : "Archer Infotech student")}
+            </div>
           </div>
-          {/* Social Links */}
           {(testimonial.linkedinUrl || testimonial.githubUrl) && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {testimonial.linkedinUrl && (
                 <a
                   href={testimonial.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-[#0077B5] transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground hover:border-[#0077B5] hover:text-[#0077B5] transition-colors"
                   title="LinkedIn Profile"
                   onClick={() =>
                     captureAnalyticsEvent("testimonial_social_clicked", {
@@ -134,7 +168,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
                     })
                   }
                 >
-                  <LinkedinIcon className="h-5 w-5" />
+                  <LinkedinIcon className="h-4 w-4" />
                 </a>
               )}
               {testimonial.githubUrl && (
@@ -142,7 +176,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
                   href={testimonial.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"
                   title="GitHub Profile"
                   onClick={() =>
                     captureAnalyticsEvent("testimonial_social_clicked", {
@@ -152,14 +186,20 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
                     })
                   }
                 >
-                  <GitHubIcon className="h-5 w-5" />
+                  <GitHubIcon className="h-4 w-4" />
                 </a>
               )}
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+
+        {testimonial.courseTaken && (
+          <div className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+            Course: <span className="font-semibold text-foreground/80">{testimonial.courseTaken}</span>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -370,12 +410,12 @@ export function TestimonialsSection({
           // already pass `behavior: "smooth"` themselves.
           className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-2"
         >
-          {testimonials.map((testimonial) => (
+          {testimonials.map((testimonial, i) => (
             <div
               key={testimonial.id}
               className="w-[85%] shrink-0 snap-start sm:w-[60%] md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
             >
-              <TestimonialCard testimonial={testimonial} />
+              <TestimonialCard testimonial={testimonial} tone={i} />
             </div>
           ))}
         </div>
