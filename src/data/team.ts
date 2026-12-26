@@ -112,7 +112,7 @@ export const teamMembers: TeamMember[] = [
       "Firebase",
     ],
     experience: "10+ years",
-    image: "/images/team/amol-patil.jpg",
+    image: "/images/team/amol-patil-v2.jpg",
     linkedin: "https://www.linkedin.com/in/amol-patil-228b9a79/",
     alumniOf: ["Shivaji University, Kolhapur"],
   },

@@ -38,7 +38,12 @@ export function LastUpdated({
       }
     >
       {label}:{" "}
-      <time dateTime={iso} className="font-medium text-foreground">
+      {/* On dark heroes (caller passes a text-white* class) the date must
+          be light too; text-foreground there rendered dark-on-dark. */}
+      <time
+        dateTime={iso}
+        className={`font-medium ${className?.includes("text-white") ? "text-white" : "text-foreground"}`}
+      >
         {formatLastReviewed(iso)}
       </time>
     </p>
