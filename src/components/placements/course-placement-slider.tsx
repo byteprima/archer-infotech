@@ -20,7 +20,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { RankedPlacement } from "@/lib/actions/public-placements";
 
 function relevanceLabel(relevance: RankedPlacement["relevance"]): string | null {
@@ -29,10 +29,19 @@ function relevanceLabel(relevance: RankedPlacement["relevance"]): string | null 
   return null;
 }
 
+/** Colour by how close the placement is to this course. */
+const TONE = {
+  course: { bar: "bg-emerald-600", avatar: "bg-emerald-600 text-white", chip: "bg-emerald-600/10 text-emerald-700" },
+  category: { bar: "bg-accent", avatar: "bg-accent text-white", chip: "bg-accent/15 text-accent" },
+  other: { bar: "bg-primary", avatar: "bg-primary text-primary-foreground", chip: "bg-primary/10 text-primary" },
+} as const;
+
 function PlacementCard({ placement }: { placement: RankedPlacement }) {
   const label = relevanceLabel(placement.relevance);
+  const tone = TONE[placement.relevance];
   return (
-    <article className="flex w-[280px] shrink-0 snap-start flex-col gap-3 rounded-xl border border-border bg-background p-5 sm:w-[320px]">
+    <article className="relative flex w-[280px] shrink-0 snap-start flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-background p-5 pt-6 shadow-sm transition-shadow hover:shadow-lg sm:w-[320px]">
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${tone.bar}`} />
       <div className="flex items-start gap-3">
         {placement.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -48,7 +57,7 @@ function PlacementCard({ placement }: { placement: RankedPlacement }) {
         ) : (
           <div
             aria-hidden
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold shadow-md ${tone.avatar}`}
           >
             {placement.displayName?.slice(0, 1) ?? "—"}
           </div>
@@ -63,11 +72,14 @@ function PlacementCard({ placement }: { placement: RankedPlacement }) {
         </div>
       </div>
 
-      <p className="text-sm font-medium">{placement.company}</p>
+      <p className="flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm font-semibold">
+        <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="truncate">{placement.company}</span>
+      </p>
 
       <div className="mt-auto flex flex-wrap items-center gap-2 text-xs">
         {label && (
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+          <span className={`rounded-full px-2 py-0.5 font-semibold ${tone.chip}`}>
             {label}
           </span>
         )}
@@ -78,7 +90,7 @@ function PlacementCard({ placement }: { placement: RankedPlacement }) {
         )}
         {/* Present only where the student consented to it being published. */}
         {placement.package && (
-          <span className="font-semibold tabular-nums text-primary">
+          <span className="rounded-full bg-secondary/10 px-2 py-0.5 font-bold tabular-nums text-secondary">
             {placement.package}
           </span>
         )}
@@ -131,10 +143,13 @@ export function CoursePlacementSlider({
   const fromThisCourse = placements.filter((p) => p.relevance === "course").length;
 
   return (
-    <section className="py-10" aria-labelledby="course-placements-heading">
+    <section className="py-14" aria-labelledby="course-placements-heading">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h2 id="course-placements-heading" className="text-2xl font-bold">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-2">
+            Placements
+          </p>
+          <h2 id="course-placements-heading" className="text-2xl md:text-3xl font-bold tracking-tight">
             Where our students are working
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

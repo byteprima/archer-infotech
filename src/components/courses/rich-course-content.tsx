@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowRight,
   Building2,
   ListChecks,
   Clock,
@@ -814,18 +815,45 @@ export function RichCourseContentBelowFold({
             <p key={i}>{p}</p>
           ))}
         </div>
-        <ol className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-5 list-none p-0">
-          {rich.prerequisitesAndStart.suggestedSteps.map((step, i) => (
-            <li
-              key={i}
-              className="relative flex flex-col gap-2 overflow-hidden rounded-2xl border bg-background p-4 shadow-sm"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cat,var(--primary))] text-sm font-bold text-white">
-                {i + 1}
-              </span>
-              <span className="text-sm text-foreground/80 leading-snug">{step}</span>
-            </li>
-          ))}
+        <ol className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-5 list-none p-0">
+          {rich.prerequisitesAndStart.suggestedSteps.map((step, i, all) => {
+            // Navy → teal → amber → violet → green, repeating.
+            const tones = [
+              { bar: "bg-primary", badge: "bg-primary", text: "text-primary", tint: "from-primary/[0.06]" },
+              { bar: "bg-accent", badge: "bg-accent", text: "text-accent", tint: "from-accent/[0.07]" },
+              { bar: "bg-secondary", badge: "bg-secondary", text: "text-secondary", tint: "from-secondary/[0.07]" },
+              { bar: "bg-[#7A4AA0]", badge: "bg-[#7A4AA0]", text: "text-[#7A4AA0]", tint: "from-[#7A4AA0]/[0.07]" },
+              { bar: "bg-emerald-600", badge: "bg-emerald-600", text: "text-emerald-700", tint: "from-emerald-600/[0.07]" },
+            ];
+            const t = tones[i % tones.length]!;
+            const last = i === all.length - 1;
+            return (
+              <li
+                key={i}
+                className={`group relative flex flex-col gap-3 overflow-visible rounded-2xl border bg-gradient-to-b ${t.tint} to-background p-5 pt-6 shadow-sm transition-all duration-300 hover:shadow-lg motion-safe:hover:-translate-y-0.5`}
+              >
+                <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 rounded-t-2xl ${t.bar}`} />
+                <span className="flex items-center gap-2">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-full ${t.badge} text-sm font-bold text-white shadow-md`}>
+                    {i + 1}
+                  </span>
+                  <span className={`text-[11px] font-bold uppercase tracking-wider ${t.text}`}>
+                    {last ? "Day one" : `Step ${i + 1}`}
+                  </span>
+                </span>
+                <span className="text-sm text-foreground/80 leading-snug">{step}</span>
+                {/* Arrow to the next step, desktop row only. */}
+                {!last && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-3.5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm lg:flex"
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>
