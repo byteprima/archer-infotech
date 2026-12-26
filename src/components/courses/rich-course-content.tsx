@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  FileDown,
   CheckCircle,
   XCircle,
   GraduationCap,
@@ -242,34 +243,46 @@ export function RichCourseContentBelowFold({
               key={i}
               className={
                 module.highlight
-                  ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-emerald-500/10"
+                  ? "relative overflow-hidden rounded-2xl border-0 bg-gradient-to-br from-[#0f3d3a] via-[#123a5c] to-[#1e2a5a] text-white shadow-xl ring-1 ring-emerald-400/30"
                   : "rounded-2xl border-l-4 border-l-[var(--cat,var(--primary))] shadow-sm"
               }
             >
-              <CardHeader>
+              {module.highlight && (
+                <>
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/25 blur-3xl" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+                </>
+              )}
+              <CardHeader className="relative">
+                {module.highlight && (
+                  <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/30">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    AI module
+                  </span>
+                )}
                 <div className="flex items-start gap-3">
                   <span
                     className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold shrink-0 ${
                       module.highlight
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-gradient-to-br from-emerald-400 to-teal-500 text-[#0b2b29] shadow-lg shadow-emerald-500/30"
                         : "bg-[var(--cat,var(--primary))] text-white shadow-md"
                     }`}
                   >
                     {i + 1}
                   </span>
                   <div className="flex-grow">
-                    <CardTitle as="h3" className="text-lg">
+                    <CardTitle as="h3" className={module.highlight ? "text-xl font-bold text-white" : "text-lg"}>
                       {module.title}
                     </CardTitle>
                     {module.weekRange && (
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className={`text-xs mt-1 ${module.highlight ? "text-emerald-200/80" : "text-muted-foreground"}`}>
                         {module.weekRange}
                       </p>
                     )}
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="relative space-y-3">
                 {/* Split on blank lines into real <p> elements rather than
                     one paragraph with line breaks in it. A long module
                     description is measured per-paragraph by readability
@@ -278,7 +291,7 @@ export function RichCourseContentBelowFold({
                 {module.description.split(/\n{2,}/).map((para, pi) => (
                   <p
                     key={pi}
-                    className="text-sm text-muted-foreground leading-relaxed"
+                    className={`text-sm leading-relaxed ${module.highlight ? "text-white/80" : "text-muted-foreground"}`}
                   >
                     {para.trim()}
                   </p>
@@ -293,8 +306,10 @@ export function RichCourseContentBelowFold({
                         variant="outline"
                         className={
                           highlightTopic
-                            ? "text-xs border-emerald-600 bg-emerald-600 text-white dark:bg-emerald-500 dark:border-emerald-500"
-                            : "text-xs border-[var(--cat,var(--primary))]/25 bg-[var(--cat,var(--primary))]/[0.06]"
+                            ? "text-xs border-transparent bg-gradient-to-r from-emerald-400 to-teal-400 font-semibold text-[#0b2b29] shadow-md"
+                            : module.highlight
+                              ? "text-xs border-white/15 bg-white/10 text-white"
+                              : "text-xs border-[var(--cat,var(--primary))]/25 bg-[var(--cat,var(--primary))]/[0.06]"
                         }
                       >
                         {topic}
@@ -315,52 +330,75 @@ export function RichCourseContentBelowFold({
             rather than --muted: muted is oklch(0.96) against an oklch(0.99)
             background, which is invisible at this size. */}
         {rich.syllabusDownload && (
-          <div className="mt-10 rounded-xl border border-secondary/30 bg-secondary/[0.07] dark:bg-secondary/[0.12] p-6 md:p-8">
-            {/* Both columns start at the top of the grid. The heading used to
-                sit above it capped at max-w-2xl, which left the top-right
-                corner empty and started the right column lower than the
-                left. Heading now lives in the left column with the form. */}
-            <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-              <div className="space-y-6">
-                <div className="space-y-2.5">
-                  <h3 className="text-lg md:text-xl font-semibold">
+          <div className="mt-10 grid overflow-hidden rounded-3xl border shadow-xl lg:grid-cols-[1.15fr_1fr]">
+            {/* Left: the form on white. */}
+            <div className="space-y-6 bg-background p-6 md:p-10">
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--cat,var(--primary))] text-white shadow-md">
+                  <FileDown className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
+                    Free download
+                  </p>
+                  <h3 className="text-xl md:text-2xl font-bold tracking-tight">
                     Download the full syllabus as a PDF
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {rich.syllabusDownload.blurb}
                   </p>
                 </div>
-                {/* `bare` — this container already supplies the card, so the
-                    form must not draw a second one inside it. */}
-                <ReportDownloadForm
-                  reportSlug={rich.syllabusDownload.slug}
-                  pdfUrl={rich.syllabusDownload.pdfUrl}
-                  reportTitle={rich.syllabusDownload.title}
-                  nounLabel="syllabus"
-                  bare
-                />
+              </div>
+              {/* `bare` — this container already supplies the card, so the
+                  form must not draw a second one inside it. */}
+              <ReportDownloadForm
+                reportSlug={rich.syllabusDownload.slug}
+                pdfUrl={rich.syllabusDownload.pdfUrl}
+                reportTitle={rich.syllabusDownload.title}
+                nounLabel="syllabus"
+                bare
+              />
+            </div>
+
+            {/* Right: what is inside, on the dark brand panel. */}
+            <div className="relative overflow-hidden gradient-hero p-6 md:p-10 text-white">
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+              <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--cat,var(--secondary))] opacity-40 blur-3xl" />
+
+              {/* A small stack-of-pages mark, purely decorative. */}
+              <div aria-hidden="true" className="relative mb-8 h-28 w-24">
+                <span className="absolute inset-0 rotate-[-8deg] rounded-lg bg-white/15" />
+                <span className="absolute inset-0 rotate-[4deg] rounded-lg bg-white/25" />
+                <span className="absolute inset-0 flex flex-col gap-1.5 rounded-lg bg-white p-3 shadow-2xl">
+                  <span className="h-1.5 w-3/4 rounded bg-[var(--cat,var(--primary))]" />
+                  <span className="h-1 w-full rounded bg-slate-200" />
+                  <span className="h-1 w-5/6 rounded bg-slate-200" />
+                  <span className="h-1 w-full rounded bg-slate-200" />
+                  <span className="h-1 w-2/3 rounded bg-slate-200" />
+                  <span className="mt-auto self-end rounded bg-secondary px-1.5 py-0.5 text-[9px] font-bold text-white">PDF</span>
+                </span>
               </div>
 
               {rich.syllabusDownload.asideBlocks &&
                 rich.syllabusDownload.asideBlocks.length > 0 && (
-                  <div className="space-y-6">
+                  <div className="relative space-y-7">
                     {rich.syllabusDownload.asideBlocks.map((block, bi) => (
                       <div key={block.heading} className="space-y-3">
-                        {/* h4, not h3 — the panel heading above is the h3 and
-                            the level must not be skipped. */}
-                        <h4 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                        {/* h4, not h3 — the panel heading is the h3 and the
+                            level must not be skipped. */}
+                        <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary-bright">
                           {block.heading}
                         </h4>
                         {/* First block reads as prose, second as compact
                             chips — a job-title list does not want bullets. */}
                         {bi === 0 ? (
-                          <ul className="space-y-2.5">
+                          <ul className="space-y-3">
                             {block.items.map((item) => (
                               <li
                                 key={item}
-                                className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed"
+                                className="flex items-start gap-2.5 text-sm text-white/85 leading-relaxed"
                               >
-                                <CheckCircle className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
+                                <CheckCircle className="h-4 w-4 text-secondary-bright shrink-0 mt-0.5" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -368,13 +406,12 @@ export function RichCourseContentBelowFold({
                         ) : (
                           <div className="flex flex-wrap gap-2">
                             {block.items.map((item) => (
-                              <Badge
+                              <span
                                 key={item}
-                                variant="outline"
-                                className="text-xs font-normal"
+                                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/90"
                               >
                                 {item}
-                              </Badge>
+                              </span>
                             ))}
                           </div>
                         )}
