@@ -1,4 +1,8 @@
 import { Metadata } from "next";
+import { catVar } from "@/lib/category-theme";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { CompanyTiles } from "@/components/common/company-tiles";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -41,7 +45,6 @@ import { getCoursePlacements } from "@/lib/actions/public-placements";
 import { CoursePlacementSlider } from "@/components/placements/course-placement-slider";
 import { Star, Quote } from "lucide-react";
 import { courses, getCourse, getCategory, getRelatedCourses } from "@/data/courses";
-import { getHiringPartners } from "@/data/companies";
 import { getTrainersForCourse } from "@/data/team";
 import {
   siteConfig,
@@ -303,10 +306,19 @@ export default async function CoursePage({ params }: CoursePageProps) {
         because it's sibling navigation, not part of the article content.
         Pillar 3 P3-09.
       */}
-      <article aria-labelledby="course-title">
-      {/* Hero / article header */}
-      <header className="gradient-hero text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
+      <article aria-labelledby="course-title" style={catVar(categorySlug)}>
+      {/* Hero / article header — tinted with the category colour. */}
+      <header className="relative overflow-hidden gradient-hero text-white">
+        <HeroBackdrop glow={false} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-32 h-[30rem] w-[30rem] rounded-full bg-[var(--cat)] opacity-40 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-secondary opacity-15 blur-3xl"
+        />
+        <div className="relative container mx-auto px-4 py-10 md:py-14">
           <Breadcrumbs
             variant="light"
             items={[
@@ -326,7 +338,9 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <div className="grid lg:grid-cols-3 gap-8 items-start">
             <div className="lg:col-span-2">
               <div className="flex flex-wrap gap-2 mb-4">
-                <Badge className="bg-white/20">{course.category}</Badge>
+                <Link href={`/courses/${categorySlug}`}>
+                  <Badge className="bg-[var(--cat)] text-white ring-1 ring-white/30 hover:brightness-110">{course.category}</Badge>
+                </Link>
                 {course.isPopular && (
                   <Badge className="bg-secondary text-secondary-foreground">
                     Popular
@@ -338,7 +352,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               </div>
               <h1
                 id="course-title"
-                className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4"
+                className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] mb-4 text-balance"
               >
                 {course.heroHeading ?? `${course.title} Training in Pune with Placement`}
               </h1>
@@ -374,7 +388,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                   using the canonical site-config stats. Pairs with the
                   ReviewRibbon above so the hero carries rating + scale, the
                   two signals every page-1 Pune institute foregrounds. */}
-              <dl className="flex flex-wrap gap-x-6 gap-y-3 mb-6">
+              <dl className="mb-6 grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {[
                   { value: siteConfig.stats.studentsTrained, label: "Trained" },
                   { value: siteConfig.stats.studentsPlaced, label: "Placed" },
@@ -385,9 +399,9 @@ export default async function CoursePage({ params }: CoursePageProps) {
                     : []),
                   { value: `Since ${siteConfig.foundingYear}`, label: "17+ years" },
                 ].map((stat) => (
-                  <div key={stat.label} className="flex flex-col">
+                  <div key={stat.label} className="flex flex-col rounded-xl border border-white/10 bg-white/[0.07] px-3 py-2.5">
                     <dt className="sr-only">{stat.label}</dt>
-                    <dd className="text-xl md:text-2xl font-bold leading-none">
+                    <dd className="text-lg md:text-xl font-bold leading-none">
                       {stat.value}
                     </dd>
                     <span className="text-xs text-white/70 mt-1">{stat.label}</span>
@@ -427,26 +441,26 @@ export default async function CoursePage({ params }: CoursePageProps) {
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap gap-6 text-sm">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-5 w-5" />
-                  <span>{course.duration}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <BarChart className="h-5 w-5" />
-                  <span>{course.level}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  <span>{course.mode.join(" & ")}</span>
-                </div>
+              <div className="flex flex-wrap gap-2 text-sm">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5">
+                  <Clock className="h-4 w-4 text-secondary-bright" />
+                  {course.duration}
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5">
+                  <BarChart className="h-4 w-4 text-secondary-bright" />
+                  {course.level}
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5">
+                  <Users className="h-4 w-4 text-secondary-bright" />
+                  {course.mode.join(" & ")}
+                </span>
               </div>
               {/* Freshness signal — visible "Last updated" stamp paired
                   with dateModified in CourseJsonLd above. P3-18. */}
               <LastUpdated
                 iso={lastReviewed}
                 label="Curriculum last reviewed"
-                className="mt-5 text-xs md:text-sm text-white/70"
+                className="mt-5 text-xs md:text-sm text-white/70 [&_time]:text-white/90"
               />
               {/* Visible counterpart to Course.reviewedBy in the JSON-LD.
                   A reviewer named only in markup is a claim a reader cannot
@@ -465,13 +479,15 @@ export default async function CoursePage({ params }: CoursePageProps) {
               </p>
             </div>
             {/* Enquiry Card */}
-            <div className="bg-white rounded-xl p-6 text-foreground shadow-lg">
+            <div className="overflow-hidden rounded-2xl bg-white text-foreground shadow-2xl lg:sticky lg:top-24">
+              <div className="h-1.5 bg-gradient-to-r from-[var(--cat)] via-secondary to-accent" aria-hidden="true" />
+              <div className="p-6">
               {/* Not a heading: this is a CTA widget, not a section of the
                   document. As an <h3> directly under the page <h1> it created
                   the only heading-level skip on the page (h1 -> h3). Rendered
                   as a styled <p> so the visual is unchanged and the outline
                   goes h1 -> h2. */}
-              <p className="font-semibold text-lg mb-2">Interested in this course?</p>
+              <p className="font-bold text-xl mb-2">Interested in this course?</p>
               <p className="text-muted-foreground text-sm mb-4">
                 Get in touch with us to learn more about the curriculum, batch
                 timings, and fees.
@@ -479,7 +495,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               <div className="space-y-3">
                 <TrackedLink
                   href="/contact"
-                  className="block w-full text-center bg-secondary text-secondary-foreground py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+                  className="block w-full text-center bg-secondary text-secondary-foreground py-3 rounded-lg font-semibold shadow-md hover:bg-secondary/90 transition-colors"
                   event="course_enquiry_clicked"
                   properties={{
                     category_slug: categorySlug,
@@ -513,6 +529,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               <div className="mt-4 pt-4 border-t text-center text-sm text-muted-foreground">
                 <p>Next batch starting soon!</p>
               </div>
+              </div>
             </div>
           </div>
         </div>
@@ -529,6 +546,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       <DefinitiveAnswer
         eyebrow={buildCourseDefinitiveAnswerEyebrow(course)}
         keyTakeaway={buildCourseKeyTakeaway(course)}
+        variant="feature"
       >
         {buildCourseDefinitiveAnswer(course, rich?.curriculum.length)}
       </DefinitiveAnswer>
@@ -539,36 +557,17 @@ export default async function CoursePage({ params }: CoursePageProps) {
           treatment as the homepage CompaniesSection. Reinforces the
           placement claim with concrete, recognisable employer names right
           below the hero. Applies to all course pages from one template edit. */}
-      {(() => {
-        const partners = getHiringPartners().slice(0, 12);
-        if (partners.length === 0) return null;
-        return (
-          <section aria-label="Companies that hire our students" className="border-b bg-muted/20 py-8">
-            <div className="container mx-auto px-4">
-              <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-6">
-                Our {course.shortTitle} students get placed at
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                {partners.map((company) => (
-                  <div
-                    key={company.id}
-                    className="flex h-14 items-center justify-center rounded-lg border bg-background px-3 text-center text-sm font-semibold text-foreground/75 transition-colors hover:border-primary/30 hover:text-primary"
-                  >
-                    {company.name}
-                  </div>
-                ))}
-              </div>
-              <p className="mt-6 text-center text-sm text-muted-foreground">
-                And many more —{" "}
-                <span className="font-semibold text-primary">
-                  {siteConfig.stats.corporatePartners} corporate partners
-                </span>{" "}
-                hiring across Pune and India.
-              </p>
-            </div>
-          </section>
-        );
-      })()}
+      <section aria-label="Companies that hire our students" className="border-y bg-muted/40 py-12">
+        <div className="container mx-auto px-4">
+          <p className="text-center text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-2">
+            Hiring partners
+          </p>
+          <p className="text-center text-xl md:text-2xl font-bold tracking-tight mb-8">
+            Our {course.shortTitle} students get placed at
+          </p>
+          <CompanyTiles />
+        </div>
+      </section>
 
       {/* Course Content (article body) */}
       <section aria-label="Course details" className="py-12 md:py-16">
@@ -647,6 +646,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                       items={effectiveFaqs}
                       anchorId="faqs"
                       withSchema={false}
+                      variant="tiles"
                     />
                   </div>
                 )}
@@ -951,9 +951,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
           in live online mode (only when course.mode actually includes
           "Online" — never a false claim) and drives registration/enquiry.
           Single insertion here applies to every course detail page. */}
-      <section className="py-16 gradient-hero text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+      <section className="relative overflow-hidden py-16 md:py-20 gradient-hero text-white">
+        <HeroBackdrop glow={false} />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-[var(--cat)] opacity-40 blur-3xl" />
+        <div className="relative container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
             {course.mode.includes("Online")
               ? `Learn ${course.shortTitle} Online or at Our Pune Centre`
               : `Start Your ${course.shortTitle} Journey Today`}
@@ -966,7 +968,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+              className={heroPrimaryButton}
               event="course_enquiry_clicked"
               properties={{
                 course_slug: slug,
@@ -979,7 +981,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
             </TrackedLink>
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-primary transition-colors"
+              className={heroSecondaryButton}
               event="course_enquiry_clicked"
               properties={{
                 course_slug: slug,
@@ -996,9 +998,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
       {/* Taught By — trainer attribution for E-E-A-T (Pillar 1 #18) */}
       {trainers.length > 0 && (
-        <section className="py-12 border-t bg-muted/20">
+        <section className="py-14 md:py-16 border-t bg-muted/40">
           <div className="container mx-auto px-4">
-            <h2 className="text-2xl md:text-3xl font-bold mb-2">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-3">
+              Your trainers
+            </p>
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
               Taught by {trainers.length === 1 ? "an Industry Expert" : "Industry Experts"}
             </h2>
             <p className="text-muted-foreground mb-8">
@@ -1009,10 +1014,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
                 <Link
                   key={trainer.id}
                   href={`/trainers/${trainer.id}`}
-                  className="group flex items-start gap-4 p-5 rounded-lg border bg-background hover:border-primary hover:shadow-md transition-all"
+                  className="group relative flex items-center gap-4 overflow-hidden p-5 rounded-2xl border bg-background shadow-sm transition-all hover:border-[var(--cat)]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
                 >
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[var(--cat)]" />
                   {trainer.image ? (
-                    <div className="w-16 h-16 rounded-full overflow-hidden relative shrink-0 ring-2 ring-primary/10">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 ring-4 ring-[var(--cat)]/15">
                       <Image
                         src={trainer.image}
                         alt={`${trainer.name}, ${trainer.role} at Archer Infotech, Pune`}
@@ -1030,11 +1036,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
                     </div>
                   )}
                   <div>
-                    <div className="font-semibold group-hover:text-primary transition-colors">
+                    <div className="font-bold group-hover:text-[var(--cat)] transition-colors">
                       {trainer.name}
                     </div>
                     <div className="text-sm text-muted-foreground">{trainer.role}</div>
-                    <div className="text-xs text-primary font-medium mt-1">
+                    <div className="mt-1.5 inline-flex rounded-full bg-[var(--cat)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--cat)]">
                       {trainer.experience} experience
                     </div>
                   </div>
@@ -1054,9 +1060,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
         const related = getRelatedCourses(slug, 6);
         if (related.length === 0) return null;
         return (
-          <section className="py-12 border-t">
+          <section className="py-14 md:py-16 border-t">
             <div className="container mx-auto px-4">
-              <h2 className="text-2xl md:text-3xl font-bold mb-2">Related Courses</h2>
+              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
+                Keep exploring
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">Related Courses</h2>
               <p className="text-muted-foreground mb-8">
                 Students who joined {course.shortTitle} also explored these:
               </p>
@@ -1070,19 +1079,21 @@ export default async function CoursePage({ params }: CoursePageProps) {
                     <Link
                       key={rc.id}
                       href={href}
-                      className="group rounded-lg border p-5 hover:border-primary hover:shadow-md transition-all"
+                      style={catVar(rc.categorySlug)}
+                      className="group relative flex flex-col overflow-hidden rounded-2xl border p-5 pt-6 shadow-sm transition-all hover:border-[var(--cat)]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
                     >
-                      <Badge variant="outline" className="text-xs mb-2">
+                      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--cat)]" />
+                      <span className="mb-2 w-fit rounded-full bg-[var(--cat)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--cat)]">
                         {rc.category}
-                      </Badge>
-                      <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">
+                      </span>
+                      <h3 className="font-bold mb-2 group-hover:text-[var(--cat)] transition-colors">
                         {rc.title}
                       </h3>
                       <p className="text-sm text-muted-foreground line-clamp-2">
                         {rc.shortDescription}
                       </p>
-                      <div className="mt-3 text-sm text-primary font-medium">
-                        View course →
+                      <div className="mt-auto pt-3 text-sm font-semibold text-[var(--cat)]">
+                        View course <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
                       </div>
                     </Link>
                   );
@@ -1107,6 +1118,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
             heading={`Sources behind this ${course.shortTitle} page`}
             intro="Every claim below links to the primary source that backs it — vendor documentation and official exam guides, not summaries of them."
             items={citations}
+            variant="cards"
           />
         );
       })()}
@@ -1136,11 +1148,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
       {courseTestimonials.length > 0 && (
         <section
           aria-labelledby="course-feedback-heading"
-          className="py-12 bg-muted/30 border-t"
+          className="py-14 md:py-16 bg-muted/40 border-t"
+          style={catVar(categorySlug)}
         >
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center mb-8">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary mb-3">
+              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--cat)] mb-3">
                 Student Feedback
               </p>
               <h2
@@ -1167,10 +1180,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
               {courseTestimonials.slice(0, 6).map((t) => (
-                <Card key={t.id} className="h-full">
-                  <CardContent className="pt-6 flex flex-col h-full">
-                    <Quote className="h-7 w-7 text-secondary mb-3 shrink-0" />
-                    <p className="text-sm text-muted-foreground flex-grow mb-4 leading-relaxed">
+                <Card key={t.id} className="h-full gap-0 py-0 overflow-hidden rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
+                  <div className="h-1.5 bg-[var(--cat)]" aria-hidden="true" />
+                  <CardContent className="pt-6 pb-6 flex flex-col h-full">
+                    <Quote className="h-7 w-7 text-[var(--cat)] opacity-60 mb-3 shrink-0" />
+                    <p className="text-sm text-muted-foreground flex-grow mb-4 leading-relaxed [overflow-wrap:anywhere]">
                       &ldquo;{t.content}&rdquo;
                     </p>
                     <div className="pt-3 border-t">
@@ -1212,9 +1226,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
         const labelFor = (t: "tool" | "compare" | "guide") =>
           t === "tool" ? "Tool" : t === "compare" ? "Comparison" : "Guide";
         return (
-          <section className="py-12 border-t">
+          <section className="py-14 md:py-16 border-t bg-muted/40">
             <div className="container mx-auto px-4">
-              <h2 className="text-2xl md:text-3xl font-bold mb-2">
+              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
+                Plan your path
+              </p>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
                 Related tools, comparisons & guides
               </h2>
               <p className="text-muted-foreground mb-8">
@@ -1228,9 +1245,10 @@ export default async function CoursePage({ params }: CoursePageProps) {
                     <Link
                       key={a.href}
                       href={a.href}
-                      className="group flex items-start gap-3 rounded-lg border p-4 hover:border-primary hover:shadow-md transition-all"
+                      className="group relative flex items-start gap-3 overflow-hidden rounded-xl border p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 text-primary shrink-0">
+                      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${a.type === "tool" ? "bg-secondary" : a.type === "compare" ? "bg-accent" : "bg-primary"}`} />
+                      <span className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${a.type === "tool" ? "bg-secondary/10 text-secondary" : a.type === "compare" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary"}`}>
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="flex-grow">
@@ -1270,12 +1288,14 @@ export default async function CoursePage({ params }: CoursePageProps) {
       </section>
 
       {/* CTA Section */}
-      <section className="py-12 bg-muted/30">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
+      <section className="relative overflow-hidden py-16 md:py-20 gradient-hero text-white" style={catVar(categorySlug)}>
+        <HeroBackdrop glow={false} />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[var(--cat)] opacity-40 blur-3xl" />
+        <div className="relative container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
             Ready to Start Your {course.shortTitle} Journey?
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+          <p className="text-white/80 mb-8 max-w-2xl mx-auto">
             Enroll now and take the first step towards a successful IT career.
             Our expert trainers and placement assistance will help you achieve
             your goals.
@@ -1283,7 +1303,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+              className={heroPrimaryButton}
               event="course_enquiry_clicked"
               properties={{
                 course_slug: slug,
@@ -1295,7 +1315,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
             </TrackedLink>
             <TrackedLink
               href="/batch-schedule"
-              className="inline-flex items-center gap-2 border px-6 py-3 rounded-lg font-medium hover:bg-muted transition-colors"
+              className={heroSecondaryButton}
               event="view_batch_schedule_clicked"
               properties={{
                 course_slug: slug,
@@ -1309,7 +1329,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               location="course_bottom_cta"
               defaultCourse={course.title}
               triggerLabel="Ask a Counsellor"
-              triggerClassName="inline-flex items-center gap-2 border px-6 py-3 rounded-lg font-medium hover:bg-muted transition-colors"
+              triggerClassName="inline-flex items-center justify-center gap-2 rounded-lg border border-secondary-bright/60 bg-white/5 px-6 py-3 font-semibold text-white transition-colors hover:bg-secondary hover:text-secondary-foreground"
             />
           </div>
         </div>

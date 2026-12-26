@@ -79,7 +79,7 @@ export function RichCourseContentAboveFold({
       {/* Section 2 — Why learn */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <Sparkles className="h-7 w-7 text-secondary" />
+          <Sparkles className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           {rich.whyLearn.heading}
         </h2>
         <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -187,7 +187,7 @@ export function RichCourseContentBelowFold({
       <section className="space-y-4 pt-8">
         <hr className="border-t border-border" />
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <GraduationCap className="h-7 w-7 text-secondary" />
+          <GraduationCap className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What does the {courseName} syllabus cover?
         </h2>
 
@@ -243,7 +243,7 @@ export function RichCourseContentBelowFold({
               className={
                 module.highlight
                   ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-emerald-500/10"
-                  : undefined
+                  : "rounded-2xl border-l-4 border-l-[var(--cat,var(--primary))] shadow-sm"
               }
             >
               <CardHeader>
@@ -252,7 +252,7 @@ export function RichCourseContentBelowFold({
                     className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold shrink-0 ${
                       module.highlight
                         ? "bg-emerald-600 text-white"
-                        : "bg-primary text-primary-foreground"
+                        : "bg-[var(--cat,var(--primary))] text-white shadow-md"
                     }`}
                   >
                     {i + 1}
@@ -294,7 +294,7 @@ export function RichCourseContentBelowFold({
                         className={
                           highlightTopic
                             ? "text-xs border-emerald-600 bg-emerald-600 text-white dark:bg-emerald-500 dark:border-emerald-500"
-                            : "text-xs"
+                            : "text-xs border-[var(--cat,var(--primary))]/25 bg-[var(--cat,var(--primary))]/[0.06]"
                         }
                       >
                         {topic}
@@ -390,15 +390,22 @@ export function RichCourseContentBelowFold({
       {/* Section 5 — Capstone projects */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <Briefcase className="h-7 w-7 text-secondary" />
+          <Briefcase className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What projects will you build?
         </h2>
         <div className="space-y-5">
           {rich.projects.map((project, i) => (
-            <Card key={i} className="bg-muted/30">
+            <Card
+              key={i}
+              className="relative overflow-hidden rounded-2xl border-l-4 border-l-[var(--cat,var(--primary))] bg-background shadow-sm transition-shadow hover:shadow-lg"
+            >
               <CardHeader>
-                <CardTitle as="h3" className="text-lg">
-                  Project {i + 1}: {project.title}
+                <CardTitle as="h3" className="flex items-center gap-3 text-lg">
+                  <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-[var(--cat,var(--primary))]/10 px-3 text-xs font-bold uppercase tracking-wider text-[var(--cat,var(--primary))]">
+                    Project {i + 1}
+                  </span>
+                  <span className="sr-only">: </span>
+                  {project.title}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -407,7 +414,11 @@ export function RichCourseContentBelowFold({
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {project.technologies.map((tech) => (
-                    <Badge key={tech} variant="secondary" className="text-xs">
+                    <Badge
+                      key={tech}
+                      variant="outline"
+                      className="text-xs border-transparent bg-[var(--cat,var(--primary))] text-white"
+                    >
                       {tech}
                     </Badge>
                   ))}
@@ -421,7 +432,7 @@ export function RichCourseContentBelowFold({
       {/* Section 7 — Career outcomes & salaries */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <TrendingUp className="h-7 w-7 text-secondary" />
+          <TrendingUp className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What jobs and salaries follow this course in Pune?
         </h2>
         <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -489,7 +500,7 @@ export function RichCourseContentBelowFold({
       {/* Section 8 — Modes & duration */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <Calendar className="h-7 w-7 text-secondary" />
+          <Calendar className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           How long is the course, and what batch options are there?
         </h2>
         <p className="text-muted-foreground">
@@ -572,7 +583,7 @@ export function RichCourseContentBelowFold({
       {/* Section 9 — Fees */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <IndianRupee className="h-7 w-7 text-secondary" />
+          <IndianRupee className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What are the {courseName} course fees in Pune?
         </h2>
         <Card className="bg-muted/30">
@@ -614,7 +625,7 @@ export function RichCourseContentBelowFold({
       {/* Section 10 — Placement support */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <Trophy className="h-7 w-7 text-secondary" />
+          <Trophy className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           What placement support do you get?
         </h2>
         <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -661,7 +672,7 @@ export function RichCourseContentBelowFold({
       {/* Section 11 — Comparison table */}
       <section className="space-y-4">
         <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-          <Scale className="h-7 w-7 text-secondary" />
+          <Scale className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
           How does Archer Infotech compare with other institutes?
         </h2>
         {rich.comparison.intro && (
@@ -696,7 +707,7 @@ export function RichCourseContentBelowFold({
       {rich.versusAlternative && (
         <section className="space-y-4">
           <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-            <Layers className="h-7 w-7 text-secondary" />
+            <Layers className="h-11 w-11 shrink-0 rounded-xl bg-[var(--cat,var(--primary))] p-2.5 text-white shadow-md" aria-hidden="true" />
             {rich.versusAlternative.heading}
           </h2>
           <div className="space-y-4 text-muted-foreground leading-relaxed">
