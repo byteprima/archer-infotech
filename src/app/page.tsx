@@ -27,7 +27,7 @@ const TestimonialsSection = nextDynamic(
 );
 import { getHomeTestimonials } from "@/lib/actions/public-testimonials";
 import { siteConfig } from "@/data/site-config";
-import { getDisplayRating } from "@/lib/reviews/rating";
+import { getDisplayRating, getPublicReviews } from "@/lib/reviews/rating";
 import { buildPageMetadata } from "@/lib/seo";
 import { WebSiteJsonLd } from "@/components/seo/json-ld";
 import { IconSprite } from "@/components/ui/icon-sprite";
@@ -101,8 +101,32 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const testimonials = await getHomeTestimonials();
+  const siteTestimonials = await getHomeTestimonials();
   const rating = await getDisplayRating();
+  // Real Google reviews lead the carousel when the GBP mirror has them,
+  // each labelled "Google review"; website testimonials follow. Review and
+  // reply text use literal "<br>" for line breaks, converted here.
+  const googleReviews = (await getPublicReviews())
+    .filter((r) => r.comment)
+    .slice(0, 12)
+    .map((r, i) => ({
+      id: -1 - i,
+      name: r.reviewerName ?? "Google user",
+      role: null,
+      company: null,
+      courseTaken: null,
+      content: (r.comment ?? "").replace(/<br\s*\/?>/gi, "\n").trim(),
+      rating: r.starRating,
+      photoUrl: r.reviewerPhotoUrl ?? null,
+      linkedinUrl: null,
+      githubUrl: null,
+      source: "google" as const,
+      when: r.createTime ? r.createTime.toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : null,
+    }));
+  const testimonials = [
+    ...googleReviews,
+    ...siteTestimonials.map((t) => ({ ...t, source: "website" as const })),
+  ];
 
   return (
     <>
@@ -121,7 +145,7 @@ export default async function HomePage() {
           (audit 2026-12-20, SPAM-002). The rating lives in the
           Organization schema, sourced from the Google Business Profile. */}
 
-      <HeroSection />
+      <HeroSection rating={{ ratingValue: rating.ratingValue, ratingCount: rating.ratingCount }} />
 
       {/* Definitive Answer Paragraph — first body content the crawler reads.
           ~95 words, factual, every sentence stands alone, AI-citation
@@ -162,7 +186,10 @@ export default async function HomePage() {
       <USPSection />
       <BootcampsSection />
       <CoursesSection />
-      <TestimonialsSection testimonials={testimonials} />
+      <TestimonialsSection
+        testimonials={testimonials}
+        rating={{ ratingValue: rating.ratingValue, ratingCount: rating.ratingCount }}
+      />
       <CompaniesSection />
 
       {/* Server-rendered FAQ block + FAQPage JSON-LD. AI engines lift these

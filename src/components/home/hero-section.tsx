@@ -5,11 +5,20 @@
 // PostHog event. AnimatedCounter is a pure server component.
 import { SpriteIcon } from "@/components/ui/icon-sprite";
 import { siteConfig } from "@/data/site-config";
-import { AnimatedCounter } from "@/components/common/animated-counter";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { CounselorDialogLazy } from "@/components/common/counselor-dialog-lazy";
 
-export function HeroSection() {
+/** "10000+" → "10,000+"; leaves "17+" and "100+" alone. */
+function formatStat(value: string): string {
+  return value.replace(/^\d{4,}/, (n) => Number(n).toLocaleString("en-IN"));
+}
+
+export function HeroSection({
+  rating,
+}: {
+  /** Google rating, resolved by the page (this stays a sync server component). */
+  rating?: { ratingValue: number; ratingCount: number };
+}) {
   return (
     <section className="relative overflow-hidden gradient-hero text-white">
       {/* Background Pattern */}
@@ -90,27 +99,58 @@ export function HeroSection() {
                 triggerClassName="inline-flex items-center gap-2 rounded-lg border-2 border-secondary bg-transparent px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-secondary hover:text-secondary-foreground"
               />
             </div>
+
+            {/* Google rating — the one independently checkable number. Shown
+                at every width (the stats panel is desktop-only). Below the
+                H1 and intro, so it never competes for LCP. */}
+            {rating && (
+              <a
+                href="/testimonials"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white/85 hover:bg-white/15 transition-colors"
+              >
+                <span className="flex gap-0.5" aria-hidden="true">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <SpriteIcon key={i} name="star" className="h-4 w-4 fill-secondary-bright text-secondary-bright" />
+                  ))}
+                </span>
+                <span>
+                  <strong className="text-white">{rating.ratingValue.toFixed(1)}</strong> on Google
+                  · {rating.ratingCount} reviews
+                </span>
+              </a>
+            )}
           </div>
 
           {/* Right Content - Stats */}
           <div className="hidden lg:block">
-            <div className="grid grid-cols-2 gap-6">
-              {[
-                { value: siteConfig.stats.studentsTrained, label: "Students Trained" },
-                { value: siteConfig.stats.studentsPlaced, label: "Students Placed" },
-                { value: siteConfig.stats.yearsExperience, label: "Years Experience" },
-                { value: siteConfig.stats.corporatePartners, label: "Corporate Partners" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center"
-                >
-                  <div className="text-4xl font-bold text-secondary-bright mb-2">
-                    <AnimatedCounter value={stat.value} />
+            <div className="rounded-3xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm shadow-2xl xl:p-8">
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { value: siteConfig.stats.studentsTrained, label: "Students Trained" },
+                  { value: siteConfig.stats.studentsPlaced, label: "Students Placed" },
+                  { value: siteConfig.stats.yearsExperience, label: "Years Experience" },
+                  { value: siteConfig.stats.corporatePartners, label: "Corporate Partners" },
+                ].map((stat, i) => (
+                  <div
+                    key={stat.label}
+                    className={`relative overflow-hidden rounded-2xl bg-white/10 p-5 xl:p-6 ${i === 1 ? "ring-1 ring-secondary-bright/40" : ""}`}
+                  >
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-secondary-bright/70" />
+                    <div className="text-4xl xl:text-[2.6rem] font-bold leading-none tracking-tight text-white">
+                      {formatStat(stat.value)}
+                    </div>
+                    <div className="mt-2 text-sm text-white/75">{stat.label}</div>
                   </div>
-                  <div className="text-white/80">{stat.label}</div>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-white/10 px-5 py-4">
+                <div>
+                  <div className="text-2xl font-bold leading-none text-white">{siteConfig.stats.placementRate}</div>
+                  <div className="mt-1 text-xs text-white/70">
+                    Placement rate, measured {siteConfig.stats.placementRateBasis}
+                  </div>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>

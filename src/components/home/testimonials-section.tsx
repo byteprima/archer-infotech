@@ -20,6 +20,27 @@ export interface TestimonialData {
   photoUrl: string | null;
   linkedinUrl: string | null;
   githubUrl: string | null;
+  /** Where the words come from. Google reviews are labelled as such. */
+  source?: "google" | "website";
+  /** Relative date for Google reviews ("8 months ago"). */
+  when?: string | null;
+}
+
+export interface HomeRatingSummary {
+  ratingValue: number;
+  ratingCount: number;
+}
+
+/** Google "G" mark, inline so the card needs no image request. */
+function GoogleMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+      <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.94l3.66-2.84Z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.95 10.95 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z" />
+    </svg>
+  );
 }
 
 function buildTestimonialAlt(t: TestimonialData): string {
@@ -42,15 +63,38 @@ function buildTestimonialAlt(t: TestimonialData): string {
 }
 
 function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
+  const isGoogle = testimonial.source === "google";
+  const subline = [testimonial.role, testimonial.company].filter(Boolean).join(" at ");
   return (
-    <Card className="h-full">
-      <CardContent className="p-6 flex flex-col h-full">
-        <Quote className="h-8 w-8 text-secondary mb-4" />
-        <p className="text-muted-foreground flex-grow mb-6">
-          &ldquo;{testimonial.content}&rdquo;
-        </p>
-        <div className="flex items-center gap-4">
-          <Avatar className="h-12 w-12">
+    <Card className="h-full rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
+      <CardContent className="relative p-6 flex flex-col h-full">
+        <div className="flex items-center justify-between gap-3">
+          <StarRating count={testimonial.rating ?? 5} className="flex items-center gap-0.5" />
+          {isGoogle ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              <GoogleMark className="h-3.5 w-3.5" />
+              Google review
+            </span>
+          ) : (
+            <Quote className="h-7 w-7 text-secondary/30" aria-hidden="true" />
+          )}
+        </div>
+        {/* flex-grow on a wrapper, not the clamped <p>: a stretched
+            -webkit-box shows a sliver of the 7th line. */}
+        <div className="mt-4 flex-grow">
+          <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/85 line-clamp-6 [overflow-wrap:anywhere]">
+            &ldquo;{testimonial.content}&rdquo;
+          </p>
+        </div>
+        {testimonial.courseTaken && (
+          <div className="mt-4">
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
+              {testimonial.courseTaken}
+            </span>
+          </div>
+        )}
+        <div className="mt-5 flex items-center gap-3 border-t pt-4">
+          <Avatar className="h-11 w-11">
             <AvatarImage
               src={testimonial.photoUrl ?? undefined}
               alt={buildTestimonialAlt(testimonial)}
@@ -59,14 +103,18 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
               {testimonial.name
                 .split(" ")
                 .map((n) => n[0])
-                .join("")}
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-grow">
-            <div className="font-semibold">{testimonial.name}</div>
-            <div className="text-sm text-muted-foreground">
-              {testimonial.role} at {testimonial.company}
-            </div>
+          <div className="min-w-0 flex-grow">
+            <div className="truncate font-semibold">{testimonial.name}</div>
+            {(subline || testimonial.when) && (
+              <div className="truncate text-xs text-muted-foreground">
+                {subline || testimonial.when}
+              </div>
+            )}
           </div>
           {/* Social Links */}
           {(testimonial.linkedinUrl || testimonial.githubUrl) && (
@@ -110,18 +158,18 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialData }) {
             </div>
           )}
         </div>
-        <StarRating count={testimonial.rating ?? 5} />
-        {testimonial.courseTaken && (
-          <div className="mt-3 text-xs text-muted-foreground">
-            Course: {testimonial.courseTaken}
-          </div>
-        )}
       </CardContent>
     </Card>
   );
 }
 
-export function TestimonialsSection({ testimonials }: { testimonials: TestimonialData[] }) {
+export function TestimonialsSection({
+  testimonials,
+  rating,
+}: {
+  testimonials: TestimonialData[];
+  rating?: HomeRatingSummary;
+}) {
   /**
    * A real slider, replacing prev/next buttons that were wired to a
    * `currentIndex` nothing ever read — the grid rendered `slice(0, 6)`
@@ -255,13 +303,29 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
           <div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
+              Student reviews
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">
               What Our <span className="text-primary">Students Say</span>
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl">
               Hear from our successful students who have transformed their careers
               with Archer Infotech.
             </p>
+            {rating && (
+              <a
+                href="/testimonials"
+                className="mt-5 inline-flex items-center gap-3 rounded-full border bg-background px-4 py-2 text-sm shadow-sm hover:border-primary/40 transition-colors"
+              >
+                <GoogleMark className="h-4 w-4" />
+                <strong className="text-foreground">{rating.ratingValue.toFixed(1)}</strong>
+                <StarRating count={5} className="flex items-center gap-0.5" />
+                <span className="text-muted-foreground">
+                  {rating.ratingCount} Google reviews · Read all
+                </span>
+              </a>
+            )}
           </div>
           {/* Hidden when everything already fits — arrows that cannot move are
               worse than no arrows. */}
