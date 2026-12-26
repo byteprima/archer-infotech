@@ -1179,36 +1179,58 @@ export default async function CoursePage({ params }: CoursePageProps) {
               </p>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
-              {courseTestimonials.slice(0, 6).map((t) => (
-                <Card key={t.id} className="h-full gap-0 py-0 overflow-hidden rounded-2xl shadow-sm transition-shadow hover:shadow-lg">
-                  <div className="h-1.5 bg-[var(--cat)]" aria-hidden="true" />
-                  <CardContent className="pt-6 pb-6 flex flex-col h-full">
-                    <Quote className="h-7 w-7 text-[var(--cat)] opacity-60 mb-3 shrink-0" />
-                    <p className="text-sm text-muted-foreground flex-grow mb-4 leading-relaxed [overflow-wrap:anywhere]">
-                      &ldquo;{t.content}&rdquo;
-                    </p>
-                    <div className="pt-3 border-t">
-                      <div className="font-semibold text-sm">{t.name}</div>
-                      {(t.role || t.company) && (
-                        <div className="text-xs text-muted-foreground">
-                          {t.role}
-                          {t.role && t.company && " — placed at "}
-                          {!t.role && t.company && "Placed at "}
-                          {t.company}
-                        </div>
-                      )}
-                      <div className="flex items-center gap-1 mt-1">
-                        {Array.from({ length: t.rating ?? 5 }).map((_, i) => (
+              {courseTestimonials.slice(0, 6).map((t, i) => {
+                // Navy → amber → teal per card, as on the homepage.
+                const tone = [
+                  { band: "from-primary to-[oklch(0.42_0.1_262)]", ring: "ring-primary/25", avatar: "bg-primary", quote: "text-primary/40" },
+                  { band: "from-secondary to-[oklch(0.5_0.17_45)]", ring: "ring-secondary/25", avatar: "bg-secondary", quote: "text-secondary/50" },
+                  { band: "from-accent to-[oklch(0.48_0.1_200)]", ring: "ring-accent/25", avatar: "bg-accent", quote: "text-accent/50" },
+                ][i % 3]!;
+                const placedAt = [t.role, t.company].filter(Boolean).join(" — placed at ");
+                return (
+                  <article
+                    key={t.id}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1"
+                  >
+                    <div className={`flex items-center justify-between gap-3 bg-gradient-to-r px-5 py-3 text-white ${tone.band}`}>
+                      <span className="flex items-center gap-0.5" aria-label={`${t.rating ?? 5} out of 5 stars`}>
+                        {Array.from({ length: 5 }).map((_, si) => (
                           <Star
-                            key={i}
-                            className="h-3 w-3 fill-secondary text-secondary"
+                            key={si}
+                            aria-hidden="true"
+                            className={`h-4 w-4 ${si < (t.rating ?? 5) ? "fill-white text-white" : "text-white/40"}`}
                           />
                         ))}
+                      </span>
+                      <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
+                        {course.shortTitle} student
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <Quote className={`mb-3 h-8 w-8 shrink-0 transition-transform duration-500 motion-safe:group-hover:-rotate-6 ${tone.quote}`} aria-hidden="true" />
+                      <p className="flex-grow text-[15px] text-foreground/85 leading-relaxed line-clamp-6 [overflow-wrap:anywhere]">
+                        {t.content}
+                      </p>
+                      <div className="mt-5 flex items-center gap-3 border-t pt-4">
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold uppercase text-white ring-4 ${tone.avatar} ${tone.ring}`}
+                        >
+                          {t.name.split(/\s+/).map((n) => n[0]).join("").slice(0, 2)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-bold capitalize">{t.name}</div>
+                          {placedAt && (
+                            <div className="truncate text-xs text-muted-foreground">
+                              {t.role ? placedAt : `Placed at ${t.company}`}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
