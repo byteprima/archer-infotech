@@ -407,7 +407,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Main Content */}
       <section className="relative py-12 md:py-16 bg-muted/30 border-t">
         <div className="container mx-auto px-4">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,50rem)_minmax(0,20rem)] lg:justify-between lg:gap-10">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 2xl:grid-cols-[minmax(0,1fr)_22rem]">
             {/* Article body — outer page already <article aria-labelledby>;
                 this inner div is just the main grid column layout. */}
             <div className="min-w-0">
