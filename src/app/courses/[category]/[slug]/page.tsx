@@ -1106,18 +1106,49 @@ export default async function CoursePage({ params }: CoursePageProps) {
         const related = getRelatedCourses(slug, 6);
         if (related.length === 0) return null;
         return (
-          <section className="py-14 md:py-16 border-t">
-            <div className="container mx-auto px-4">
-              <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary mb-3">
-                Keep exploring
-              </p>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">Related Courses</h2>
-              <p className="text-muted-foreground mb-8">
-                Students who joined {course.shortTitle} also explored these:
-              </p>
+          <section className="relative overflow-hidden py-16 md:py-20 border-t bg-muted/30" style={catVar(categorySlug)}>
+            {/* Decoration: faint dot grid fading out, two soft colour glows,
+                and a large outlined ring. All behind the content. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.35] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_65%)]"
+              style={{ backgroundImage: "radial-gradient(oklch(0.33 0.08 250 / 0.25) 1px, transparent 1px)", backgroundSize: "20px 20px" }}
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--cat)] opacity-[0.12] blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-secondary opacity-[0.10] blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute right-[8%] top-10 hidden h-40 w-40 rounded-full border-[18px] border-[var(--cat)]/10 lg:block" />
+
+            <div className="relative container mx-auto px-4">
+              <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="mb-3 inline-flex items-center gap-2 text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary">
+                    <span className="h-px w-8 bg-secondary" aria-hidden="true" />
+                    Keep exploring
+                  </p>
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">Related Courses</h2>
+                  <p className="text-muted-foreground">
+                    Students who joined {course.shortTitle} also explored these:
+                  </p>
+                </div>
+                {/* Colour key for the tracks in this list. */}
+                <ul className="flex flex-wrap gap-2 list-none p-0" aria-label="Tracks in this list">
+                  {[...new Map(related.map((r) => [r.categorySlug, r.category])).entries()].map(([cs, cn]) => (
+                    <li
+                      key={cs}
+                      style={catVar(cs)}
+                      className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-1 text-xs font-medium text-foreground/70 backdrop-blur-sm"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-[var(--cat)]" aria-hidden="true" />
+                      {cn}
+                    </li>
+                  ))}
+                </ul>
+              </div>
               {/* One panel, rows divided by hairlines — reads as a curated
                   list rather than a wall of cards. Two columns on desktop. */}
-              <ul className="grid overflow-hidden rounded-2xl border bg-background shadow-sm md:grid-cols-2 list-none p-0 [&>li]:border-b md:[&>li:nth-child(odd)]:border-r [&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
+              {/* Gradient hairline frame: track colour → amber → teal. */}
+              <div className="rounded-2xl bg-gradient-to-r from-[var(--cat)]/60 via-secondary/50 to-accent/60 p-px shadow-lg shadow-primary/5">
+              <ul className="grid overflow-hidden rounded-[15px] bg-background md:grid-cols-2 list-none p-0 [&>li]:border-b md:[&>li:nth-child(odd)]:border-r [&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
                 {related.map((rc, ri) => {
                   const href =
                     rc.categorySlug === "bootcamps"
@@ -1164,6 +1195,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                   );
                 })}
               </ul>
+              </div>
             </div>
           </section>
         );
