@@ -1,3 +1,4 @@
+import type React from "react";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, BookOpen, Users } from "lucide-react";
 
@@ -64,7 +65,7 @@ export function PostInternalLinks({
   return (
     <aside
       aria-labelledby="continue-learning-heading"
-      className="mt-12 rounded-2xl border border-border bg-muted/30 p-6 md:p-8"
+      className="relative mt-12 overflow-hidden rounded-2xl border bg-muted/30 p-6 md:p-8"
     >
       <h2
         id="continue-learning-heading"
@@ -83,13 +84,15 @@ export function PostInternalLinks({
         {/* Course pick */}
         <Link
           href={courseLink.href}
-          className="group flex flex-col rounded-xl border border-border bg-background p-5 transition-all hover:border-primary/30 hover:shadow-md"
+          style={{ "--tone": "#9A6212" } as React.CSSProperties}
+          className="group relative flex flex-col overflow-hidden rounded-xl border bg-background p-5 pt-6 transition-all hover:-translate-y-0.5 hover:border-[var(--tone)]/40 hover:shadow-lg"
         >
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tone)]" />
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--tone)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--tone)]/10"><GraduationCap className="h-4 w-4" aria-hidden="true" /></span>
             Take the course
           </div>
-          <p className="text-sm md:text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+          <p className="text-sm md:text-base font-semibold text-foreground transition-colors group-hover:text-[var(--tone)]">
             {course
               ? `Join the ${course.title} programme`
               : "Browse all training programmes"}
@@ -99,7 +102,7 @@ export function PostInternalLinks({
               {course.category}
             </p>
           )}
-          <span className="mt-4 inline-flex items-center text-sm font-medium text-primary">
+          <span className="mt-auto pt-4 inline-flex items-center text-sm font-semibold text-[var(--tone)]">
             Explore course
             <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </span>
@@ -109,19 +112,21 @@ export function PostInternalLinks({
             proof page and works as the "next read" for any topic. */}
         <Link
           href="/placements"
-          className="group flex flex-col rounded-xl border border-border bg-background p-5 transition-all hover:border-primary/30 hover:shadow-md"
+          style={{ "--tone": "#12776E" } as React.CSSProperties}
+          className="group relative flex flex-col overflow-hidden rounded-xl border bg-background p-5 pt-6 transition-all hover:-translate-y-0.5 hover:border-[var(--tone)]/40 hover:shadow-lg"
         >
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Users className="h-4 w-4" aria-hidden="true" />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tone)]" />
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--tone)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--tone)]/10"><Users className="h-4 w-4" aria-hidden="true" /></span>
             See the proof
           </div>
-          <p className="text-sm md:text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+          <p className="text-sm md:text-base font-semibold text-foreground transition-colors group-hover:text-[var(--tone)]">
             5,000+ students placed at top IT companies
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Hiring partners, salary band, placement process
           </p>
-          <span className="mt-4 inline-flex items-center text-sm font-medium text-primary">
+          <span className="mt-auto pt-4 inline-flex items-center text-sm font-semibold text-[var(--tone)]">
             View placements
             <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </span>
@@ -130,18 +135,19 @@ export function PostInternalLinks({
         {/* Related posts column — title + small list. Rendered as one
             card so the 3-column grid stays balanced even when there are
             only 2 related posts. */}
-        <div className="flex flex-col rounded-xl border border-border bg-background p-5">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+        <div style={{ "--tone": "#7A4AA0" } as React.CSSProperties} className="relative flex flex-col overflow-hidden rounded-xl border bg-background p-5 pt-6">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tone)]" />
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--tone)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--tone)]/10"><BookOpen className="h-4 w-4" aria-hidden="true" /></span>
             Related reads
           </div>
           {relatedPosts.length > 0 ? (
-            <ul className="space-y-2.5 list-none p-0 text-sm">
+            <ul className="space-y-3 list-none p-0 text-sm divide-y [&>li+li]:pt-3">
               {relatedPosts.map((p) => (
                 <li key={p.id}>
                   <Link
                     href={`/blog/${p.slug}`}
-                    className="font-medium text-foreground hover:text-primary hover:underline line-clamp-2 leading-snug"
+                    className="font-medium text-foreground hover:text-[var(--tone)] line-clamp-2 leading-snug"
                   >
                     {p.title}
                   </Link>

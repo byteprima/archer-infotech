@@ -4,8 +4,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { NewsletterSignupForm } from "@/components/newsletter/newsletter-signup-form";
 import { ChevronLeft, Calendar, User, Tag, Share2, MessageCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { BlogPostContent } from "@/components/blog/blog-post-content";
 import { CodeCopyInit } from "@/components/blog/code-copy-init";
 import { BlogSidebar } from "@/components/blog/blog-sidebar";
@@ -29,6 +27,10 @@ import {
   estimateTotalTime,
 } from "@/lib/blog/howto";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
+import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { catVar } from "@/lib/category-theme";
+import { blogCategoryTrack, tidyCategory } from "@/components/blog/blog-card";
 import { PageEvent } from "@/components/analytics/page-event";
 import { TrackedAnchor } from "@/components/analytics/tracked-anchor";
 import { TrackedLink } from "@/components/analytics/tracked-link";
@@ -270,140 +272,146 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       */}
       <article aria-labelledby="post-title">
       {/* Hero / article header */}
-      <header className="gradient-hero text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
+      <header
+        style={catVar(blogCategoryTrack(post.category))}
+        className="relative overflow-hidden gradient-hero text-white"
+      >
+        <HeroBackdrop />
+        <div className="relative container mx-auto px-4 pt-10 pb-14 md:pt-12 md:pb-20">
           <Breadcrumbs
             variant="light"
             items={[
               { name: "Blog", href: "/blog" },
               ...(post.category
                 ? [{
-                    name: post.category,
+                    name: tidyCategory(post.category),
                     href: categoryPath(post.category),
                   }]
                 : []),
               { name: post.title },
             ]}
           />
-          <Link
-            href="/blog"
-            className="inline-flex items-center text-white/80 hover:text-white mb-6 transition-colors"
-          >
-            <ChevronLeft className="h-4 w-4 mr-1" />
-            Back to Blog
-          </Link>
 
-          <div className="max-w-4xl">
-            {/* Category */}
-            {post.category && (
-              <Badge className="mb-4 bg-white/20 hover:bg-white/30">
-                {post.category}
-              </Badge>
-            )}
-
-            {/* Title */}
-            <h1
-              id="post-title"
-              className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6"
-            >
-              {post.title}
-            </h1>
-
-            {/* Meta */}
-            <div className="flex flex-wrap items-center gap-6 text-white/80">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                <time dateTime={displayDate.toISOString()}>
-                  {displayDate.toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </time>
-                {/* Visible "Updated" stamp when the post has been
-                    revised post-publication — pairs with the dateModified
-                    field already in BlogPosting schema. Shown only when
-                    updatedAt is meaningfully later than publishedAt
-                    (>1 day delta to suppress noise from build-time
-                    timestamp bumps). P3-18. */}
-                {post.updatedAt &&
-                  post.publishedAt &&
-                  post.updatedAt.getTime() - post.publishedAt.getTime() >
-                    24 * 60 * 60 * 1000 && (
-                    <span className="ml-2 text-xs text-white/60">
-                      · Updated{" "}
-                      <time dateTime={post.updatedAt.toISOString()}>
-                        {post.updatedAt.toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
-                      </time>
-                    </span>
-                  )}
+          <div className={`mt-8 grid items-center gap-10 ${post.featuredImage ? "lg:grid-cols-[1.15fr_1fr] lg:gap-14" : ""}`}>
+            <div className="max-w-4xl">
+              <div className="mb-5 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white/85 transition-colors hover:bg-white hover:text-primary"
+                >
+                  <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
+                  All articles
+                </Link>
+                {post.category && (
+                  <Link
+                    href={categoryPath(post.category)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--cat)] px-3 py-1 text-sm font-semibold text-white shadow-md ring-1 ring-white/25"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
+                    {tidyCategory(post.category)}
+                  </Link>
+                )}
               </div>
-              {/* Real-trainer byline — replaces the legacy
-                  institutional "Archer Infotech" string with the
-                  topic-resolved named author. Pairs with Person schema
-                  in BlogPostJsonLd. P5-12. */}
-              <TrainerByline trainer={authorTrainer} variant="header" />
-              {/* Reading-time estimate — server-rendered so it ships
-                  in initial HTML. P5-14. */}
-              <ReadingTime wordCount={postWordCount} />
-              {post.author && post.author !== authorTrainer.name && (
-                <div className="hidden md:flex items-center gap-2 text-xs text-white/60">
-                  <User className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Edited by {post.author}</span>
+
+              {/* Title */}
+              <h1
+                id="post-title"
+                className="mb-6 text-3xl font-bold leading-[1.15] tracking-tight md:text-4xl lg:text-[2.75rem]"
+              >
+                {post.title}
+              </h1>
+
+              {/* Meta */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-white/80">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  <time dateTime={displayDate.toISOString()}>
+                    {displayDate.toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </time>
+                  {/* Visible "Updated" stamp when the post has been
+                      revised post-publication — pairs with the dateModified
+                      field already in BlogPosting schema. Shown only when
+                      updatedAt is meaningfully later than publishedAt
+                      (>1 day delta to suppress noise from build-time
+                      timestamp bumps). P3-18. */}
+                  {post.updatedAt &&
+                    post.publishedAt &&
+                    post.updatedAt.getTime() - post.publishedAt.getTime() >
+                      24 * 60 * 60 * 1000 && (
+                      <span className="ml-2 text-xs text-white/60">
+                        · Updated{" "}
+                        <time dateTime={post.updatedAt.toISOString()}>
+                          {post.updatedAt.toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}
+                        </time>
+                      </span>
+                    )}
                 </div>
-              )}
+                {/* Real-trainer byline — replaces the legacy
+                    institutional "Archer Infotech" string with the
+                    topic-resolved named author. Pairs with Person schema
+                    in BlogPostJsonLd. P5-12. */}
+                <TrainerByline trainer={authorTrainer} variant="header" />
+                {/* Reading-time estimate — server-rendered so it ships
+                    in initial HTML. P5-14. */}
+                <ReadingTime wordCount={postWordCount} />
+                {post.author && post.author !== authorTrainer.name && (
+                  <div className="hidden md:flex items-center gap-2 text-xs text-white/60">
+                    <User className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Edited by {post.author}</span>
+                  </div>
+                )}
+              </div>
             </div>
+
+            {post.featuredImage && (
+              <div className="relative">
+                <span aria-hidden="true" className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-secondary/40 via-transparent to-[var(--cat)]/50 blur-2xl" />
+                <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 hidden h-24 w-24 rounded-2xl border-2 border-dashed border-white/25 lg:block" />
+                <span aria-hidden="true" className="pointer-events-none absolute -bottom-3 -left-3 hidden h-16 w-16 rounded-full bg-secondary/80 lg:block" />
+                <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-2xl ring-1 ring-black/10">
+                  <Image
+                    src={post.featuredImage}
+                    alt={`Featured image for ${post.title}${
+                      post.category ? ` — ${post.category}` : ""
+                    } guide on the Archer Infotech blog${
+                      post.author ? `, written by ${post.author}` : ""
+                    }`}
+                    fill
+                    className="object-cover"
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 560px"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </header>
-
-      {/* Featured Image */}
-      {post.featuredImage && (
-        <div className="container mx-auto px-4 -mt-6">
-          <div className="relative aspect-video max-w-4xl rounded-xl overflow-hidden shadow-xl">
-            <Image
-              src={post.featuredImage}
-              alt={`Featured image for ${post.title}${
-                post.category ? ` — ${post.category}` : ""
-              } guide on the Archer Infotech blog${
-                post.author ? `, written by ${post.author}` : ""
-              }`}
-              fill
-              className="object-cover"
-              priority
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 896px"
-            />
-          </div>
-        </div>
-      )}
 
       {/* Lead summary — the post's own excerpt, surfaced as the first body
           block. It was previously used only inside JSON-LD, so the visible
           page opened straight into narrative and the highest-weighted chunk
           carried no self-contained answer. P-05. Audit 2026-08-07. */}
       {post.excerpt && (
-        <DefinitiveAnswer eyebrow="In short">{post.excerpt}</DefinitiveAnswer>
+        <DefinitiveAnswer eyebrow="In short" variant="feature">{post.excerpt}</DefinitiveAnswer>
       )}
 
       {/* Main Content */}
-      <section className="py-12">
+      <section className="relative py-12 md:py-16 bg-muted/30 border-t">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-4 gap-8">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,50rem)_minmax(0,20rem)] lg:justify-between lg:gap-10">
             {/* Article body — outer page already <article aria-labelledby>;
                 this inner div is just the main grid column layout. */}
-            <div className="lg:col-span-3">
-              <div className="max-w-3xl">
-                {/* Excerpt */}
-                {post.excerpt && (
-                  <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-                    {post.excerpt}
-                  </p>
-                )}
-
+            <div className="min-w-0">
+              <div className="min-w-0 sm:rounded-3xl sm:border sm:bg-background sm:p-8 sm:shadow-sm md:p-10">
                 {/* Table of contents — only for long-form posts (1,500+
                     words, 3+ headings). P5-10. */}
                 {showToc && <TableOfContents items={tocItems} />}
@@ -463,7 +471,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {tags.length > 0 && (
                   <div className="mt-12 pt-8 border-t">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <Tag className="h-5 w-5 text-muted-foreground shrink-0" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground shrink-0">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary/10">
+                          <Tag className="h-4 w-4 text-secondary" aria-hidden="true" />
+                        </span>
+                        Topics
+                      </span>
                       <ul
                         className="flex flex-wrap items-center gap-2 list-none p-0 m-0"
                         aria-label="Post tags"
@@ -472,8 +485,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                           <li key={tag}>
                             <Link
                               href={`/blog?tag=${encodeURIComponent(tag)}`}
-                              className="inline-flex items-center rounded-full border border-input bg-background px-3 py-1 text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                              className="inline-flex items-center rounded-full border bg-muted/50 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                             >
+                              <span className="mr-0.5 text-secondary" aria-hidden="true">#</span>
                               {tag}
                             </Link>
                           </li>
@@ -484,13 +498,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 )}
 
                 {/* Share */}
-                <div className="mt-8 p-4 rounded-xl bg-muted/50 border">
-                  <div className="flex items-center gap-4">
-                    <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium shrink-0">
-                      <Share2 className="h-4 w-4" />
-                      Share
+                <div className="mt-8 rounded-2xl border bg-gradient-to-r from-primary/[0.04] via-background to-secondary/[0.06] p-4 sm:p-5">
+                  <div className="flex flex-col gap-3">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground shrink-0">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                        <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                      </span>
+                      Found it useful? Share it
                     </span>
-                    <div className="h-6 w-px bg-border shrink-0" />
                     <div className="flex items-center gap-2 flex-wrap">
                       <TrackedAnchor
                         href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${post.title} - ${siteConfig.url}/blog/${slug}`)}`}
@@ -541,36 +556,50 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </div>
 
                 {/* CTA */}
-                <div className="mt-12 p-8 bg-muted/50 rounded-xl">
-                  <h3 className="text-xl font-semibold mb-2">
-                    Ready to Start Learning?
-                  </h3>
-                  <p className="text-muted-foreground mb-4">
-                    Explore our industry-leading IT courses and take the next step
-                    in your career with {siteConfig.name}.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <TrackedLink
-                      href="/courses"
-                      event="blog_cta_clicked"
-                      properties={{ cta: "view_courses", post_slug: slug }}
-                    >
-                      <Button>View Courses</Button>
-                    </TrackedLink>
-                    <TrackedLink
-                      href="/contact"
-                      event="blog_cta_clicked"
-                      properties={{ cta: "contact_us", post_slug: slug }}
-                    >
-                      <Button variant="outline">Contact Us</Button>
-                    </TrackedLink>
+                <div className="relative mt-12 overflow-hidden rounded-2xl gradient-hero p-7 text-white shadow-lg md:p-9">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                    style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }}
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-secondary/30 blur-3xl" />
+                  <span aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-accent/30 blur-3xl" />
+                  <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                    <div className="max-w-md">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-secondary-bright">
+                        Next step
+                      </p>
+                      <h2 className="mb-2 text-2xl font-bold">Ready to Start Learning?</h2>
+                      <p className="text-white/75">
+                        Explore our industry-leading IT courses and take the next step
+                        in your career with {siteConfig.name}.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 shrink-0">
+                      <TrackedLink
+                        href="/courses"
+                        event="blog_cta_clicked"
+                        properties={{ cta: "view_courses", post_slug: slug }}
+                        className={heroPrimaryButton}
+                      >
+                        View Courses
+                      </TrackedLink>
+                      <TrackedLink
+                        href="/contact"
+                        event="blog_cta_clicked"
+                        properties={{ cta: "contact_us", post_slug: slug }}
+                        className={heroSecondaryButton}
+                      >
+                        Contact Us
+                      </TrackedLink>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="lg:col-span-1">
+            <div>
               <div className="sticky top-24">
               <BlogSidebar
                 categories={categories}

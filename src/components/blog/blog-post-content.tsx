@@ -206,21 +206,22 @@ export async function BlogPostContent({ content }: BlogPostContentProps) {
   return (
     <div
       className="prose prose-lg max-w-none
-        prose-headings:font-bold prose-headings:text-foreground
+        prose-headings:font-bold prose-headings:text-foreground prose-headings:tracking-tight prose-headings:scroll-mt-28
         prose-h1:text-3xl prose-h1:mt-8 prose-h1:mb-4
-        prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4
-        prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-3
+        prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-5 prose-h2:border-l-4 prose-h2:border-secondary prose-h2:pl-4 prose-h2:leading-snug
+        prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3 prose-h3:text-primary
         prose-p:text-muted-foreground prose-p:leading-relaxed prose-p:my-4
-        prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+        prose-a:text-primary prose-a:font-medium prose-a:underline prose-a:decoration-secondary/50 prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:decoration-secondary
+        prose-code:before:content-none prose-code:after:content-none prose-code:rounded-md prose-code:bg-primary/[0.07] prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.85em] prose-code:font-semibold prose-code:text-primary
         prose-strong:text-foreground prose-strong:font-semibold
         prose-ul:text-muted-foreground prose-ul:my-4
         prose-ol:text-muted-foreground prose-ol:my-4
-        prose-li:my-1
-        prose-blockquote:border-l-primary prose-blockquote:bg-muted/50 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-lg
-        prose-img:rounded-lg prose-img:shadow-md
+        prose-li:my-1 prose-li:marker:text-secondary prose-ol:marker:font-semibold
+        prose-blockquote:border-l-4 prose-blockquote:border-l-accent prose-blockquote:bg-accent/[0.06] prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-foreground
+        prose-img:rounded-xl prose-img:border prose-img:shadow-md
         prose-hr:border-border prose-hr:my-8
         prose-table:border-collapse prose-table:w-full prose-table:my-6
-        prose-th:border prose-th:border-border prose-th:bg-muted prose-th:px-4 prose-th:py-2 prose-th:text-left prose-th:font-semibold prose-th:text-foreground
+        prose-th:border prose-th:border-border prose-th:bg-primary/[0.06] prose-th:px-4 prose-th:py-2 prose-th:text-left prose-th:font-semibold prose-th:text-foreground
         prose-td:border prose-td:border-border prose-td:px-4 prose-td:py-2 prose-td:text-muted-foreground"
       dangerouslySetInnerHTML={{ __html: htmlContent }}
     />

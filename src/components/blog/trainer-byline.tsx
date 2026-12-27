@@ -57,9 +57,11 @@ export function TrainerByline({ trainer, variant }: TrainerBylineProps) {
   return (
     <aside
       aria-label="About the author"
-      className="mt-10 rounded-2xl border border-border bg-card p-5 md:p-6"
+      className="relative mt-10 overflow-hidden rounded-2xl border bg-gradient-to-br from-secondary/[0.06] via-card to-primary/[0.05] p-5 md:p-7"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-3">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-secondary" />
+      <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-secondary/10 blur-2xl" />
+      <p className="mb-4 inline-flex rounded-full bg-secondary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
         About the author
       </p>
       <div className="flex flex-col sm:flex-row gap-5">
@@ -68,12 +70,12 @@ export function TrainerByline({ trainer, variant }: TrainerBylineProps) {
             href={`/trainers/${trainer.id}`}
             className="block shrink-0 self-start"
           >
-            <span className="relative inline-block h-20 w-20 overflow-hidden rounded-full ring-2 ring-primary/15">
+            <span className="relative inline-block h-24 w-24 overflow-hidden rounded-2xl shadow-md ring-4 ring-background">
               <Image
                 src={trainer.image}
                 alt={`${trainer.name}, ${trainer.role} at Archer Infotech, Pune`}
                 fill
-                sizes="80px"
+                sizes="96px"
                 className="object-cover"
               />
             </span>
@@ -81,7 +83,7 @@ export function TrainerByline({ trainer, variant }: TrainerBylineProps) {
         ) : (
           <Link
             href={`/trainers/${trainer.id}`}
-            className="flex h-20 w-20 shrink-0 items-center justify-center self-start rounded-full bg-primary/10 text-2xl font-bold text-primary"
+            className="flex h-24 w-24 shrink-0 items-center justify-center self-start rounded-2xl bg-primary/10 text-2xl font-bold text-primary"
           >
             {trainer.name
               .split(" ")
@@ -110,7 +112,7 @@ export function TrainerByline({ trainer, variant }: TrainerBylineProps) {
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
             <Link
               href={`/trainers/${trainer.id}`}
-              className="font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Read full profile →
             </Link>
@@ -119,7 +121,7 @@ export function TrainerByline({ trainer, variant }: TrainerBylineProps) {
                 href={trainer.linkedin}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-[#0077B5] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-muted-foreground transition-colors hover:border-[#0077B5] hover:text-[#0077B5]"
                 title={`${trainer.name} on LinkedIn`}
               >
                 <LinkedinIcon className="h-4 w-4" aria-hidden="true" />
