@@ -247,9 +247,9 @@ export const bootcamps: Bootcamp[] = [
     id: "codeleap",
     slug: "codeleap",
     name: "CodeLeap",
-    tagline: "Pune's Career-Launching Coding Course for 12th Pass Students",
+    tagline: "Start Ahead. Build Your Skills. Shape Your Future.",
     subtitle:
-      "A 2-month foundation program in Python, Web Development, AI Tools & Career Readiness — delivered offline at our Kothrud campus and online across Pune.",
+      "CodeLeap 2027: a pre-college foundation in programming, AI and communication after HSC, CET or JEE — up to 120 hours, one elective track, at our Kothrud campus or live online.",
     hook: "Built for students who have just cleared 12th (HSC / CBSE / ICSE) and want a meaningful head start before stepping into Engineering, BCA, BSc-IT, BCS, or any IT-related college course in Pune.",
     description:
       "Most coding bootcamps in Pune are built for working professionals or final-year engineering students. CodeLeap is different — one of the few programs in Pune designed exclusively for 12th-pass students aged 17–19 who want to enter Engineering, IT, or Computer Science with real skills already in place. In just 2 months, students at our Kothrud campus learn the same foundations that final-year engineering students struggle with: Python programming, full web development, AI tools, GitHub, and interview-ready career skills.",
@@ -925,7 +925,7 @@ export const bootcamps: Bootcamp[] = [
     details: [
       { label: "Course Name", value: "CodeLeap Bootcamp" },
       { label: "Provider", value: "Archer Infotech, Pune" },
-      { label: "Duration", value: "2 Months (8 Weeks)" },
+      { label: "Duration", value: "Up to 120 hours over 60 days (CodeLeap 2027)" },
       {
         label: "Mode",
         value: "Hybrid — Online + Offline (classroom at Kothrud, Pune)",

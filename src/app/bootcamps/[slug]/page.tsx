@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageEvent } from "@/components/analytics/page-event";
 import { BootcampDetailPage } from "@/components/bootcamps/bootcamp-detail-page";
+import { CodeLeap2027Page } from "@/components/bootcamps/codeleap-2027-page";
+import { codeleap2027 } from "@/data/codeleap-2027";
 import {
   BreadcrumbJsonLd,
   CourseJsonLd,
@@ -30,6 +32,18 @@ export async function generateMetadata({
     return { title: "Bootcamp Not Found" };
   }
 
+  // CodeLeap runs a year-specific edition with its own copy (see
+  // src/data/codeleap-2027.ts); the other bootcamps use the shared template.
+  if (slug === "codeleap") {
+    return buildPageMetadata({
+      title: "CodeLeap 2027 | After 12th Coding & AI Foundation in Pune",
+      description:
+        "Explore programming, AI, communication and pre-engineering foundation training after HSC, CET or JEE with Archer Infotech Pune. Register your interest.",
+      path: `/bootcamps/${slug}`,
+      lastModified: BOOTCAMP_LAST_REVIEWED,
+    });
+  }
+
   return buildPageMetadata({
     title: bootcamp.seo.title,
     description: bootcamp.seo.description,
@@ -54,9 +68,13 @@ export default async function BootcampPage({ params }: BootcampPageProps) {
   // works for "codeleap", "careercode", "techready" without code changes.
   // Pillar 3 P3-11.
   const nextBatch = await getNextBatchForCourse(slug);
+  const isCodeLeap = slug === "codeleap";
 
   return (
     <>
+      {isCodeLeap && (
+        <PageEvent event="codeleap_view" properties={{ bootcamp_slug: slug, edition: String(codeleap2027.year) }} />
+      )}
       <PageEvent
         event="bootcamp_page_viewed"
         properties={{
@@ -66,16 +84,16 @@ export default async function BootcampPage({ params }: BootcampPageProps) {
       />
 
       <CourseJsonLd
-        name={`${bootcamp.name} Bootcamp`}
-        description={bootcamp.description}
-        duration={durationLabel}
+        name={isCodeLeap ? `CodeLeap ${codeleap2027.year}` : `${bootcamp.name} Bootcamp`}
+        description={isCodeLeap ? codeleap2027.positioning.intro : bootcamp.description}
+        duration={isCodeLeap ? `${codeleap2027.totals.hours} hours over about ${codeleap2027.totals.days} days` : durationLabel}
         url={`/bootcamps/${slug}`}
         category="Bootcamps"
         nextBatchStartDate={nextBatch ? new Date(nextBatch.startDate).toISOString() : undefined}
         nextBatchMode={nextBatch?.mode === "online" ? "online" : nextBatch ? "offline" : undefined}
         dateModified={BOOTCAMP_LAST_REVIEWED}
       />
-      <FAQJsonLd faqs={bootcamp.faqs} />
+      <FAQJsonLd faqs={isCodeLeap ? codeleap2027.faqs : bootcamp.faqs} />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "/" },
@@ -84,7 +102,11 @@ export default async function BootcampPage({ params }: BootcampPageProps) {
         ]}
       />
 
-      <BootcampDetailPage bootcamp={bootcamp} slug={slug} nextBatch={nextBatch} />
+      {isCodeLeap ? (
+        <CodeLeap2027Page lastReviewed={BOOTCAMP_LAST_REVIEWED} />
+      ) : (
+        <BootcampDetailPage bootcamp={bootcamp} slug={slug} nextBatch={nextBatch} />
+      )}
     </>
   );
 }

@@ -47,13 +47,13 @@ const bootcampHighlights = [
     icon: Rocket,
     tone: "#3F5C86",
     stage: "Stage 1 · After 12th",
-    audience: "12th Passouts",
-    duration: "2 Months (8 Weeks)",
+    audience: "After HSC, CET or JEE",
+    duration: "Up to 120 hours (60 days)",
     highlights: [
-      "5 modules: Python, Web Dev, AI, GitHub, Career",
+      "60h foundation + 48h elective + 12h project",
+      "Electives: C/C++ & DSA, Python & AI, Web & App Dev",
       "No prior coding experience required",
-      "Hybrid — Kothrud campus + online",
-      "Live GitHub portfolio + deployed website",
+      "Six variants from ₹999, including live online",
     ],
   },
   {
@@ -101,7 +101,7 @@ const bootcampHighlights = [
 const comparisonRows = [
   {
     label: "Who it is for",
-    codeleap: "12th pass, any stream",
+    codeleap: "After HSC, MHT-CET or JEE, before college",
     careercode: "Engineering, BCA or BSc CS students",
     techready: "Final-year students and graduates",
   },
@@ -113,13 +113,13 @@ const comparisonRows = [
   },
   {
     label: "Duration",
-    codeleap: "2 months (8 weeks)",
+    codeleap: "7 to 60 days (12 to 120 hours)",
     careercode: "Ongoing — semester by semester",
     techready: "6 to 8 months per programme",
   },
   {
     label: "Time commitment",
-    codeleap: "Weekday or weekend batches",
+    codeleap: "Variant you choose, classroom or live online",
     careercode: "1 to 2 technologies per semester",
     techready: "Minimum 6 hours a day",
   },
@@ -131,13 +131,13 @@ const comparisonRows = [
   },
   {
     label: "What you choose",
-    codeleap: "Nothing — one fixed 5-module path",
+    codeleap: "1 of 3 electives, and a variant length",
     careercode: "1 of 6 specialisation tracks",
     techready: "1 of 10 specialised programmes",
   },
   {
     label: "What you leave with",
-    codeleap: "Deployed site, GitHub profile, AI mini-app",
+    codeleap: "A project on GitHub and assessment feedback",
     careercode: "Track certificate at each completed level",
     techready: "Project portfolio and certificate",
   },
@@ -313,9 +313,10 @@ export default function BootcampsPage() {
       <div className="pt-6">
         <DefinitiveAnswer eyebrow="Coding Bootcamps at Archer Infotech" variant="feature">
           Archer Infotech runs three coding bootcamps in Pune for three career
-          stages. CodeLeap is an 8-week vacation program for 12th passouts,
-          covering Python, Web Development, AI basics, GitHub portfolio
-          building and career skills, with no prior coding experience
+          stages. CodeLeap is a pre-college foundation for students after HSC,
+          MHT-CET or JEE: up to 120 hours of programming, AI and communication
+          with one elective (C/C++ and DSA, Python and AI, or Web and
+          Application Development), with no prior coding experience
           required. CareerCode is a semester-by-semester track for engineering
           students that runs alongside their college degree across six
           specialisation paths. TechReady is a 6–8 month full-time intensive

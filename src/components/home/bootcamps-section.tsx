@@ -23,9 +23,9 @@ import { captureAnalyticsEvent } from "@/lib/posthog/client";
 // added to CourseSummary for all 45 courses. P-12 follow-up fix.
 const BOOTCAMP_HIGHLIGHTS: Record<string, string[]> = {
   "codeleap-bootcamp": [
-    "3 tracks: Web Dev, Python, AI/Data Science",
+    "3 electives: C/C++ & DSA, Python & AI, Web & App Dev",
     "No prior coding experience required",
-    "For 12th passouts waiting to join engineering",
+    "After HSC, MHT-CET or JEE, before college begins",
     "English communication modules included",
   ],
   "careercode-bootcamp": [
