@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import type React from "react";
 import {
   ArrowRight,
   Clock,
@@ -8,9 +9,12 @@ import {
   GraduationCap,
   Briefcase,
   Phone,
+  Layers,
+  MonitorSmartphone,
+  Flag,
+  Users,
+  Compass,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { PageEvent } from "@/components/analytics/page-event";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { TrackedAnchor } from "@/components/analytics/tracked-anchor";
@@ -24,8 +28,11 @@ import { FaqSection } from "@/components/seo/faq-section";
 import { bootcampsFaqs } from "@/data/faqs";
 import { SourceCitations } from "@/components/seo/source-citations";
 import { sourcesForTopics } from "@/data/authoritative-sources";
-import { LastUpdated } from "@/components/seo/last-updated";
 import { BOOTCAMP_LAST_REVIEWED } from "@/lib/seo/content-dates";
+import { PageHero, heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
+import { StatBand, type Stat } from "@/components/page/stat-band";
+import { SectionHeading } from "@/components/page/section-heading";
+import { HeroBackdrop } from "@/components/page/hero-backdrop";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Coding Bootcamps in Pune — CodeLeap, CareerCode, TechReady",
@@ -38,7 +45,8 @@ const bootcampHighlights = [
   {
     slug: "codeleap",
     icon: Rocket,
-    color: "from-blue-600 to-blue-500",
+    tone: "#3F5C86",
+    stage: "Stage 1 · After 12th",
     audience: "12th Passouts",
     duration: "2 Months (8 Weeks)",
     highlights: [
@@ -51,7 +59,8 @@ const bootcampHighlights = [
   {
     slug: "careercode",
     icon: GraduationCap,
-    color: "from-purple-600 to-purple-500",
+    tone: "#7A4AA0",
+    stage: "Stage 2 · During your degree",
     audience: "Engineering Students",
     duration: "Semester by Semester",
     highlights: [
@@ -64,13 +73,14 @@ const bootcampHighlights = [
   {
     slug: "techready",
     icon: Briefcase,
-    color: "from-green-600 to-green-500",
+    tone: "#12776E",
+    stage: "Stage 3 · After graduation",
     audience: "Graduates",
     duration: "6 to 8 Months",
     highlights: [
       "10 specialised programs",
       "6 hours daily, full-time intensive",
-      "placement assistance",
+      "Placement assistance",
       "100+ company connections",
     ],
   },
@@ -139,7 +149,89 @@ const comparisonRows = [
   },
 ];
 
+/** Sets the programme colour for a subtree; use as `bg-[var(--tone)]`. */
+function toneVar(tone: string): React.CSSProperties {
+  return { "--tone": tone } as React.CSSProperties;
+}
+
+const phoneHref = `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
+
+type PathGroupProps = {
+  bootcamp: (typeof bootcamps)[number];
+  meta: (typeof bootcampHighlights)[number];
+  items: typeof audiences;
+  twoColumn?: boolean;
+};
+
+/** One "Find your path" card: the audience pages that lead to a bootcamp. */
+function PathGroup({ bootcamp, meta, items, twoColumn = false }: PathGroupProps) {
+  return (
+    <div style={toneVar(meta.tone)} className="min-w-0 overflow-hidden rounded-2xl border bg-background shadow-sm">
+      <div className="flex items-center gap-3 border-b bg-[var(--tone)]/[0.06] px-5 py-4">
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--tone)] text-white">
+          <meta.icon className="h-4 w-4" />
+        </span>
+        <h3 className="text-sm font-semibold">
+          Leads to <span className="text-[var(--tone)]">{bootcamp.name}</span>
+          <span className="block text-xs font-normal text-muted-foreground">{meta.stage}</span>
+        </h3>
+        <span className="ml-auto rounded-full bg-[var(--tone)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--tone)]">
+          {items.length} {items.length === 1 ? "page" : "pages"}
+        </span>
+      </div>
+      <ul className={`list-none p-2 ${twoColumn ? "grid sm:grid-cols-2 gap-x-2" : ""}`}>
+        {items.map((a) => (
+          <li key={a.slug} className="min-w-0">
+            <Link href={`/courses/for/${a.slug}`} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--tone)]/[0.06]">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold transition-colors group-hover:text-[var(--tone)]">{a.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">{a.tagline}</span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--tone)]" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function BootcampsPage() {
+  // Matched by slug, not array position, so reordering either array can never
+  // put one programme's audience or duration on another's card.
+  const programmes = bootcamps.flatMap((bootcamp) => {
+    const meta = bootcampHighlights.find((h) => h.slug === bootcamp.slug);
+    return meta ? [{ bootcamp, meta }] : [];
+  });
+
+  const trackCount = bootcamps.find((b) => b.slug === "careercode")?.tracks?.length ?? 0;
+  const programCount = bootcamps.find((b) => b.slug === "techready")?.programs?.length ?? 0;
+
+  const stats: Stat[] = [
+    { value: String(programmes.length), label: "Bootcamps, one per career stage", icon: Layers, tone: "bg-primary/10 text-primary", bar: "bg-primary" },
+    { value: String(trackCount), label: "CareerCode specialisation tracks", icon: GraduationCap, tone: "bg-[#7A4AA0]/10 text-[#7A4AA0]", bar: "bg-[#7A4AA0]" },
+    { value: String(programCount), label: "TechReady job-ready programmes", icon: Briefcase, tone: "bg-accent/15 text-accent", bar: "bg-accent" },
+    { value: "Hybrid", label: "Kothrud campus + live online", icon: MonitorSmartphone, tone: "bg-secondary/10 text-secondary", bar: "bg-secondary" },
+  ];
+
+  // "Find your path" grouped by the bootcamp each audience page points to,
+  // so the 20-odd links read as three short lists instead of one wall.
+  const pathGroups = programmes
+    .map(({ bootcamp, meta }) => ({
+      bootcamp,
+      meta,
+      items: audiences.filter((a) => a.programme.bootcampSlug === bootcamp.slug),
+    }))
+    .filter((g) => g.items.length > 0);
+  // The group with the most pages gets the wide column; the rest stack.
+  const widest = pathGroups.reduce<(typeof pathGroups)[number] | undefined>(
+    (a, g) => (!a || g.items.length > a.items.length ? g : a),
+    undefined,
+  );
+  const ungrouped = audiences.filter(
+    (a) => !programmes.some(({ bootcamp }) => bootcamp.slug === a.programme.bootcampSlug),
+  );
+
   return (
     <>
       <PageEvent
@@ -153,61 +245,223 @@ export default function BootcampsPage() {
         ]}
       />
 
-      {/* Hero */}
-      <section className="gradient-hero text-white py-16 md:py-24">
-        <div className="container mx-auto px-4 text-center">
-          <Badge className="bg-white/20 text-white border-0 mb-4">
-            <Rocket className="h-3 w-3 mr-1" />
-            Career Launchpad
-          </Badge>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-            Intensive Bootcamp Programs
-          </h1>
-          <LastUpdated iso={BOOTCAMP_LAST_REVIEWED} className="mt-3 text-xs md:text-sm text-white/70" />
-          <p className="text-white/80 text-lg max-w-2xl mx-auto">
-            Three programs designed for three stages of your career — from 12th
-            passout to engineering student to job-ready graduate. Hands-on
-            training, real projects, and expert mentorship by Archer Infotech,
-            Pune.
-          </p>
-        </div>
-      </section>
+      {/* ───────────────────────── Hero ───────────────────────── */}
+      <PageHero
+        overlapBelow
+        badge="Career Launchpad · Kothrud, Pune"
+        title="Intensive Bootcamp Programmes"
+        subtitle="— one for every stage, from 12th to your first job"
+        intro="Three programmes for three points in your career: a coding head start after 12th, semester-wise skills during your degree, and a full-time, placement-assisted intensive after graduation."
+        lastUpdated={BOOTCAMP_LAST_REVIEWED}
+        actions={
+          <>
+            <a href="#programmes" className={heroPrimaryButton}>
+              Find your bootcamp
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <TrackedLink
+              href="/contact"
+              className={heroSecondaryButton}
+              event="bootcamp_enquiry_clicked"
+              properties={{ location: "bootcamps_hero" }}
+            >
+              Talk to a counsellor
+            </TrackedLink>
+          </>
+        }
+        aside={
+          /* The career ladder: three stages stepping up to a first job.
+             Decorative; every fact here is repeated in the cards below. */
+          <div className="relative hidden lg:block w-full max-w-md ml-auto" aria-hidden="true">
+            <span className="absolute -inset-6 rounded-[2rem] bg-secondary/15 blur-3xl" />
+            <span className="absolute -right-4 -top-6 h-24 w-24 rounded-2xl border-2 border-dashed border-white/20" />
+            <span className="absolute -bottom-10 -left-8 h-14 w-14 rounded-full bg-secondary/80" />
+            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 360" preserveAspectRatio="none" fill="none">
+              <path d="M60 300 C 60 250, 140 250, 140 200 S 220 150, 220 100" stroke="currentColor" className="text-secondary-bright" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
+            </svg>
+            <div className="relative flex flex-col-reverse gap-4 py-2">
+              {programmes.map(({ bootcamp, meta }, i) => (
+                <div
+                  key={bootcamp.slug}
+                  style={{ ...toneVar(meta.tone), marginLeft: `${i * 13}%` }}
+                  className="flex w-[74%] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.09] p-3 pr-4 shadow-xl backdrop-blur-sm"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--tone)] text-white shadow-md ring-2 ring-white/20">
+                    <meta.icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/60">Stage {i + 1}</span>
+                    <span className="block font-bold text-white">{bootcamp.name}</span>
+                    <span className="block text-xs text-white/70">{meta.audience} · {meta.duration}</span>
+                  </span>
+                </div>
+              ))}
+              <div className="ml-auto flex items-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-bold text-secondary-foreground shadow-xl">
+                <Flag className="h-4 w-4" />
+                Your first IT job
+              </div>
+            </div>
+          </div>
+        }
+      />
+
+      <StatBand label="The bootcamps in numbers" stats={stats} />
 
       {/* Definitive Answer Paragraph — career-stage explainer in the first
           ~100 words of body. AI engines cite this for "Pune coding
           bootcamp / CodeLeap / CareerCode / TechReady" queries. P8-07. */}
-      <DefinitiveAnswer eyebrow="Coding Bootcamps at Archer Infotech">
-        Archer Infotech runs three coding bootcamps in Pune for three career
-        stages. CodeLeap is an 8-week vacation program for 12th passouts,
-        covering Python, Web Development, AI basics, GitHub portfolio
-        building and career skills, with no prior coding experience
-        required. CareerCode is a semester-by-semester track for engineering
-        students that runs alongside their college degree across six
-        specialisation paths. TechReady is a 6–8 month full-time intensive
-        for graduates, with placement assistance, ten specialised programs
-        and direct referrals to 100+ corporate hiring partners. All three
-        run in hybrid mode — Kothrud campus plus live online sessions.
-      </DefinitiveAnswer>
+      <div className="pt-6">
+        <DefinitiveAnswer eyebrow="Coding Bootcamps at Archer Infotech" variant="feature">
+          Archer Infotech runs three coding bootcamps in Pune for three career
+          stages. CodeLeap is an 8-week vacation program for 12th passouts,
+          covering Python, Web Development, AI basics, GitHub portfolio
+          building and career skills, with no prior coding experience
+          required. CareerCode is a semester-by-semester track for engineering
+          students that runs alongside their college degree across six
+          specialisation paths. TechReady is a 6–8 month full-time intensive
+          for graduates, with placement assistance, ten specialised programs
+          and direct referrals to 100+ corporate hiring partners. All three
+          run in hybrid mode — Kothrud campus plus live online sessions.
+        </DefinitiveAnswer>
+      </div>
 
-      {/* Which one am I? — the question this page exists to answer, so it
-          comes before the three cards rather than after them. The diagram
-          is a summary; the table below it carries the same facts as text
-          because a diagram's contents are invisible to crawlers and to AI
-          engines. */}
-      <section className="py-16 md:py-20">
+      {/* ─────────────── The three programmes, as one journey ─────────────── */}
+      <section id="programmes" aria-labelledby="programmes-heading" className="py-16 md:py-20 scroll-mt-24">
         <div className="container mx-auto px-4">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <h2 className="mb-3 text-2xl font-bold md:text-3xl">
-              Which bootcamp is for you?
-            </h2>
-            <p className="text-muted-foreground">
-              The three programmes do not compete with each other — they map to
-              three different points in a career. Find the row that describes
-              where you are now.
-            </p>
+          <SectionHeading
+            id="programmes-heading"
+            eyebrow="Three stages, one path"
+            title={<>Start where you are. <span className="text-primary">Finish job-ready.</span></>}
+            intro="The programmes do not compete with each other: each one maps to a different point in a career, and many students take them in order."
+            center
+          />
+
+          <ol className="relative grid gap-8 lg:grid-cols-3 list-none p-0">
+            {/* Connector behind the stage numbers on desktop */}
+            <span aria-hidden="true" className="absolute left-[16%] right-[16%] top-7 hidden h-0.5 bg-gradient-to-r from-[#3F5C86] via-[#7A4AA0] to-[#12776E] opacity-40 lg:block" />
+            {programmes.map(({ bootcamp, meta }, i) => (
+              <li key={bootcamp.slug} style={toneVar(meta.tone)} className="relative flex flex-col">
+                <span className="relative z-10 mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-background bg-[var(--tone)] text-lg font-bold text-white shadow-lg">
+                  {i + 1}
+                </span>
+                <article className="group relative flex flex-1 flex-col overflow-hidden rounded-3xl border bg-background shadow-sm transition-all duration-300 hover:border-[var(--tone)]/40 hover:shadow-xl motion-safe:hover:-translate-y-1">
+                  <div className="relative overflow-hidden bg-[var(--tone)] p-6 text-white">
+                    <HeroBackdrop glow={false} />
+                    <span aria-hidden="true" className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
+                    <div className="relative">
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{meta.stage}</span>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+                          <meta.icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <h3 className="text-2xl font-bold">{bootcamp.name}</h3>
+                      <p className="mt-1 text-sm text-white/80">{bootcamp.tagline}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <dl className="mb-5 grid grid-cols-2 gap-3 text-sm">
+                      <div className="rounded-xl bg-[var(--tone)]/[0.07] p-3">
+                        <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                          <Users className="h-3.5 w-3.5" aria-hidden="true" /> For
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-foreground">{meta.audience}</dd>
+                      </div>
+                      <div className="rounded-xl bg-[var(--tone)]/[0.07] p-3">
+                        <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Duration
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-foreground">{meta.duration}</dd>
+                      </div>
+                    </dl>
+                    <p className="mb-5 text-sm leading-relaxed text-muted-foreground">{bootcamp.subtitle}</p>
+                    <ul className="mb-6 space-y-2.5 list-none p-0">
+                      {meta.highlights.map((h) => (
+                        <li key={h} className="flex items-start gap-2.5 text-sm">
+                          <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tone)]" aria-hidden="true" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={`/bootcamps/${bootcamp.slug}`}
+                      className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--tone)] px-4 font-semibold text-white shadow-md transition-opacity hover:opacity-90"
+                    >
+                      Explore {bootcamp.name}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Which one am I? The diagram is a summary; the table carries the
+          same facts as text because a diagram's contents are invisible to
+          crawlers and to AI engines. */}
+      <section aria-labelledby="compare-heading" className="py-16 md:py-20 bg-muted/40 border-y">
+        <div className="container mx-auto px-4">
+          <SectionHeading
+            id="compare-heading"
+            eyebrow="Side by side"
+            title="Which bootcamp is for you?"
+            intro="Find the row that describes where you are now: who it is for, when you take it, how long it runs and what you leave with."
+            center
+          />
+
+          {/* Wide table scrolls inside its own container so the page body
+              never scrolls horizontally on mobile. */}
+          <div className="overflow-x-auto rounded-2xl border bg-background shadow-sm">
+            <table className="w-full min-w-[760px] border-collapse text-sm">
+              <caption className="sr-only">
+                Archer Infotech bootcamps compared: CodeLeap, CareerCode and
+                TechReady
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="w-[19%] bg-muted/50 p-4 text-left align-bottom text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Compare
+                  </th>
+                  {programmes.map(({ bootcamp, meta }) => (
+                    <th
+                      key={bootcamp.slug}
+                      scope="col"
+                      style={toneVar(meta.tone)}
+                      className="relative bg-[var(--tone)]/[0.06] p-4 pt-5 text-left"
+                    >
+                      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tone)]" />
+                      <span className="flex items-center gap-2.5">
+                        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--tone)] text-white">
+                          <meta.icon className="h-4 w-4" />
+                        </span>
+                        <span>
+                          <span className="block text-base font-bold text-[var(--tone)]">{bootcamp.name}</span>
+                          <span className="block text-xs font-medium text-muted-foreground">{meta.audience}</span>
+                        </span>
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((row) => (
+                  <tr key={row.label} className="border-t transition-colors hover:bg-muted/30">
+                    <th scope="row" className="bg-muted/30 p-4 text-left font-semibold text-foreground">
+                      {row.label}
+                    </th>
+                    <td className="p-4 leading-relaxed">{row.codeleap}</td>
+                    <td className="p-4 leading-relaxed">{row.careercode}</td>
+                    <td className="p-4 leading-relaxed">{row.techready}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
-          <figure className="mb-10">
+          <figure className="mt-10 overflow-hidden rounded-2xl border bg-background p-2 shadow-sm">
             <picture>
               <source
                 srcSet="/images/courses/bootcamp-compare-v1.avif"
@@ -220,253 +474,113 @@ export default function BootcampsPage() {
                 height={512}
                 loading="lazy"
                 decoding="async"
-                className="w-full rounded-xl border border-border"
+                className="w-full rounded-xl"
               />
             </picture>
+            <figcaption className="px-3 pb-2 pt-3 text-center text-xs text-muted-foreground">
+              The three bootcamps at a glance.
+            </figcaption>
           </figure>
-
-          {/* Wide table scrolls inside its own container so the page body
-              never scrolls horizontally on mobile. */}
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <caption className="sr-only">
-                Archer Infotech bootcamps compared: CodeLeap, CareerCode and
-                TechReady
-              </caption>
-              <thead>
-                <tr className="bg-muted/50">
-                  <th scope="col" className="p-4 text-left font-semibold">
-                    &nbsp;
-                  </th>
-                  <th scope="col" className="p-4 text-left font-semibold">
-                    CodeLeap
-                  </th>
-                  <th scope="col" className="p-4 text-left font-semibold">
-                    CareerCode
-                  </th>
-                  <th scope="col" className="p-4 text-left font-semibold">
-                    TechReady
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonRows.map((row) => (
-                  <tr key={row.label} className="border-t">
-                    <th
-                      scope="row"
-                      className="p-4 text-left font-medium text-muted-foreground"
-                    >
-                      {row.label}
-                    </th>
-                    <td className="p-4">{row.codeleap}</td>
-                    <td className="p-4">{row.careercode}</td>
-                    <td className="p-4">{row.techready}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 
-      {/* Bootcamp Cards */}
-      <section className="py-16 md:py-24">
+      {/* Find your path — audience-intent landing pages (P4-17). Gives
+          these pages a crawlable internal-link entry point and helps
+          visitors self-select by their situation. Grouped by the bootcamp
+          each page recommends. */}
+      <section aria-labelledby="path-heading" className="py-16 md:py-20">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {bootcamps.map((bootcamp) => {
-              // Matched by slug, not array position: the two arrays used to
-              // be zipped by index, so adding or reordering a bootcamp would
-              // have silently shown another programme's audience and
-              // duration on the card.
-              const meta = bootcampHighlights.find(
-                (h) => h.slug === bootcamp.slug,
-              );
-              if (!meta) return null;
-              const Icon = meta.icon;
-              return (
-                <Card
-                  key={bootcamp.slug}
-                  className="group overflow-hidden hover:shadow-xl transition-all hover:border-primary/30 h-full flex flex-col border-2"
-                >
-                  <div
-                    className={`bg-gradient-to-r ${meta.color} p-6`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <Badge className="bg-white/20 text-white border-0">
-                        {meta.audience}
-                      </Badge>
-                      <Icon className="h-6 w-6 text-white/80" />
-                    </div>
-                    <h2 className="font-bold text-2xl text-white">
-                      {bootcamp.name}
-                    </h2>
-                    <p className="text-white/80 text-sm mt-1">
-                      {bootcamp.tagline}
-                    </p>
-                  </div>
-
-                  <CardContent className="p-6 flex-grow flex flex-col">
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {bootcamp.subtitle}
-                    </p>
-                    <ul className="space-y-2 mb-6">
-                      {meta.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                          <span className="text-muted-foreground">{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground mt-auto pt-4 border-t">
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        {meta.duration}
-                      </div>
-                    </div>
-                  </CardContent>
-
-                  <div className="px-6 pb-6">
-                    <Link
-                      href={`/bootcamps/${bootcamp.slug}`}
-                      className="w-full inline-flex items-center justify-center h-11 px-4 rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
-                    >
-                      Explore {bootcamp.name}
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </div>
-                </Card>
-              );
-            })}
+          <SectionHeading
+            id="path-heading"
+            eyebrow="Find your path"
+            title="Start from your situation"
+            intro="Not sure which programme fits? Pick the line that describes you. Each page explains the right track for that stage."
+            center
+          />
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            <div className="grid min-w-0 gap-6">
+              {pathGroups.filter((g) => g !== widest).map((g) => (
+                <PathGroup key={g.bootcamp.slug} {...g} />
+              ))}
+            </div>
+            {widest && (
+              <div className="min-w-0 lg:col-span-2">
+                <PathGroup {...widest} twoColumn />
+              </div>
+            )}
           </div>
-        </div>
-      </section>
-
-      {/* Journey Section */}
-      <section className="py-16 md:py-20 bg-muted/30">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
-            Your Complete Career Journey
-          </h2>
-          <p className="text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Our bootcamp programs are designed to support you at every stage — from your first line of code to your first job offer.
-          </p>
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Rocket className="h-8 w-8 text-blue-600" />
-              </div>
-              <h3 className="font-bold mb-2">Step 1: CodeLeap</h3>
-              <p className="text-sm text-muted-foreground">
-                Start with CodeLeap after 12th — learn programming basics during
-                your vacation before engineering begins.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <GraduationCap className="h-8 w-8 text-purple-600" />
-              </div>
-              <h3 className="font-bold mb-2">Step 2: CareerCode</h3>
-              <p className="text-sm text-muted-foreground">
-                Continue with CareerCode during engineering — build skills
-                semester by semester alongside your degree.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Briefcase className="h-8 w-8 text-green-600" />
-              </div>
-              <h3 className="font-bold mb-2">Step 3: TechReady</h3>
-              <p className="text-sm text-muted-foreground">
-                Get placed with TechReady — intensive full-time training with
-                placement assistance after graduation.
-              </p>
-            </div>
-          </div>
+          {ungrouped.length > 0 && (
+            <ul className="mt-6 flex flex-wrap justify-center gap-2 list-none p-0">
+              {ungrouped.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/courses/for/${a.slug}`} className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary">
+                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                    {a.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
       {/* FAQ block + FAQPage JSON-LD — career-stage matching, comparison
           and "is this for me" answers. P8-08. */}
-      <FaqSection
-        heading="Bootcamp FAQs"
-        intro="Picking the right bootcamp for your stage, prerequisites, online vs offline format, and how the three programs fit together as a career path."
-        items={bootcampsFaqs}
-      />
+      <div className="bg-muted/40 border-y">
+        <FaqSection
+          heading="Bootcamp FAQs"
+          intro="Picking the right bootcamp for your stage, prerequisites, online vs offline format, and how the three programs fit together as a career path."
+          items={bootcampsFaqs}
+        />
+      </div>
 
       {/* Keys match the tracks the bootcamps actually advertise — CodeLeap
           lists "Web Dev, Python, AI/Data Science". Do not add Java here
           unless a bootcamp track actually teaches it. */}
-      <SourceCitations
-        heading="Curriculum references"
-        intro="Official documentation for the technologies our bootcamp tracks cover."
-        items={sourcesForTopics(["python", "javascript", "data-science"])}
-      />
+      <div className="pt-10">
+        <SourceCitations
+          heading="Curriculum references"
+          intro="Official documentation for the technologies our bootcamp tracks cover."
+          items={sourcesForTopics(["python", "javascript", "data-science"])}
+        />
+      </div>
 
-      {/* CTA */}
-      {/* Find your path — audience-intent landing pages (P4-17). Gives
-          these pages a crawlable internal-link entry point and helps
-          visitors self-select by their situation. */}
-      <section className="py-16 md:py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-bold mb-3">
-              Find your path
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Not sure which programme fits? Start from where you are — we&apos;ve
-              mapped the right track for each stage.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {audiences.map((a) => (
-              <Link
-                key={a.slug}
-                href={`/courses/for/${a.slug}`}
-                className="group rounded-lg border bg-background p-4 hover:border-primary hover:shadow-md transition-all"
-              >
-                <h3 className="font-semibold text-sm group-hover:text-primary transition-colors">
-                  {a.name}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {a.tagline}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
-            Ready to Start Your Journey?
-          </h2>
-          <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Get in touch with us for a free counselling session. We will help
-            you choose the right bootcamp based on your current stage and career
-            goals.
+      {/* ───────────────────────── CTA ───────────────────────── */}
+      <section className="relative overflow-hidden gradient-hero py-16 md:py-20 text-white">
+        <HeroBackdrop />
+        <div className="relative container mx-auto px-4 text-center">
+          <p className="mb-3 text-xs md:text-sm font-semibold uppercase tracking-[0.18em] text-secondary-bright">
+            Free counselling
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <h2 className="mb-4 text-3xl md:text-4xl font-bold tracking-tight">
+            Ready to start your journey?
+          </h2>
+          <p className="mx-auto mb-8 max-w-2xl text-lg text-white/80">
+            Talk to us for a free counselling session. We will help you choose
+            the right bootcamp for your current stage and career goals.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <TrackedLink
               href="/contact"
-              className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
+              className={heroPrimaryButton}
               event="bootcamp_enquiry_clicked"
               properties={{
                 location: "bootcamps_listing_cta",
               }}
             >
-              Enquire Now
+              Enquire now
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </TrackedLink>
             <TrackedAnchor
-              href={`tel:${siteConfig.contact.phone}`}
-              className="inline-flex items-center gap-2 border px-6 py-3 rounded-lg font-medium hover:bg-muted transition-colors"
+              href={phoneHref}
+              className={heroSecondaryButton}
               event="contact_method_clicked"
               properties={{
                 method: "phone",
                 location: "bootcamps_listing_cta",
               }}
             >
-              <Phone className="h-4 w-4" />
+              <Phone className="h-4 w-4" aria-hidden="true" />
               {siteConfig.contact.phone}
             </TrackedAnchor>
           </div>
