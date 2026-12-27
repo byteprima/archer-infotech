@@ -16,7 +16,7 @@ import {
 import { PageEvent } from "@/components/analytics/page-event";
 import { TrackedAnchor } from "@/components/analytics/tracked-anchor";
 import { TrackedLink } from "@/components/analytics/tracked-link";
-import { siteConfig } from "@/data/site-config";
+import { siteConfig, googleReviews } from "@/data/site-config";
 import { ContactForm } from "@/components/forms/contact-form";
 import { buildPageMetadata } from "@/lib/seo";
 import { DefinitiveAnswer } from "@/components/seo/definitive-answer";
@@ -142,6 +142,94 @@ export default function ContactPage() {
             <Clock className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
             Kothrud: Mon–Sat, 9 AM–8 PM
           </span>
+        }
+        aside={
+          /* Where to find us: a stylised map of both centres, with the
+             fastest ways to reach us floating around it. Decorative only;
+             the real links are in the quick-contact bar below. */
+          <div className="relative hidden lg:block w-full max-w-md ml-auto" aria-hidden="true">
+            <span className="absolute -inset-6 rounded-[2rem] bg-secondary/15 blur-3xl" />
+            <span className="absolute -right-5 -top-5 h-24 w-24 rounded-2xl border-2 border-dashed border-white/20" />
+            <span className="absolute -bottom-6 -left-6 h-16 w-16 rounded-full bg-secondary/80" />
+
+            {/* Map card */}
+            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.07] shadow-2xl backdrop-blur-sm">
+              <div className="relative h-72">
+                <span
+                  className="absolute inset-0 opacity-[0.14]"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
+                    backgroundSize: "28px 28px",
+                  }}
+                />
+                {/* "Roads" */}
+                <span className="absolute left-[-10%] top-[38%] h-3 w-[120%] -rotate-[8deg] bg-white/10" />
+                <span className="absolute left-[55%] top-[-10%] h-[120%] w-2.5 rotate-[14deg] bg-white/10" />
+                {/* Route between the centres */}
+                <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 288" preserveAspectRatio="none" fill="none">
+                  <path
+                    d="M112 126 C 190 120, 200 240, 288 222"
+                    stroke="currentColor"
+                    className="text-secondary-bright"
+                    strokeWidth="3"
+                    strokeDasharray="2 10"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {/* Kothrud pin (HQ) */}
+                <div className="absolute left-[28%] top-[45%] -translate-x-1/2 -translate-y-full">
+                  <span className="absolute left-1/2 top-full h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary/30 motion-safe:animate-ping" />
+                  <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg ring-4 ring-white/15">
+                    <MapPin className="h-5 w-5" />
+                  </span>
+                </div>
+                <span className="absolute left-[28%] top-[49%] -translate-x-1/2 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-lg">
+                  Kothrud, Pune
+                  <span className="block text-[10px] font-medium text-muted-foreground">Main centre</span>
+                </span>
+                {/* Sangli pin */}
+                <div className="absolute left-[72%] top-[78%] -translate-x-1/2 -translate-y-full">
+                  <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-lg ring-4 ring-white/15">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                </div>
+                <span className="absolute right-[33%] top-[66%] rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-primary shadow-lg">
+                  Vishrambag, Sangli
+                </span>
+              </div>
+
+              {/* Footer strip */}
+              <div className="flex items-center gap-3 border-t border-white/10 bg-black/10 px-5 py-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <Clock className="h-5 w-5 text-secondary-bright" />
+                </span>
+                <span className="text-sm leading-snug">
+                  <span className="block font-semibold text-white">Drop in and talk to a counsellor</span>
+                  <span className="text-white/65">Kothrud · Mon–Sat, 9 AM–8 PM</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Floating chips */}
+            <div className="absolute -top-5 left-8 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-primary shadow-xl">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                <Phone className="h-3.5 w-3.5 text-primary" />
+              </span>
+              {contact.phone}
+            </div>
+            <div className="absolute -right-8 top-[24%] flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-primary shadow-xl">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#25D366]/15">
+                <MessageCircle className="h-3.5 w-3.5 text-[#128C7E]" />
+              </span>
+              WhatsApp a counsellor
+            </div>
+            <div className="absolute -bottom-5 right-8 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-primary shadow-xl">
+              <Star className="h-4 w-4 fill-secondary text-secondary" />
+              {googleReviews.ratingValue} on Google
+              <span className="font-medium text-muted-foreground">· {googleReviews.ratingCount} reviews</span>
+            </div>
+          </div>
         }
       />
 
