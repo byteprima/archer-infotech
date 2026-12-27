@@ -39,6 +39,7 @@ import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-h
 import { SectionHeading } from "@/components/page/section-heading";
 import { StatBand, type Stat } from "@/components/page/stat-band";
 import { getTrainersForCourse } from "@/data/team";
+import { CodeLeapRegisterForm } from "@/components/bootcamps/codeleap-register-form";
 import { siteConfig } from "@/data/site-config";
 import {
   approvedElectives,
@@ -57,7 +58,7 @@ const whatsappHref = `https://wa.me/${siteConfig.contact.whatsapp.replace("+", "
   "Hi, I'd like to know more about CodeLeap 2027.",
 )}`;
 /** Until the dedicated CodeLeap form ships, interest goes to the site-wide enquiry form. */
-const registerHref = "/contact#enquiry";
+const registerHref = "#register";
 
 const ev = (location: string, extra: Record<string, string> = {}) => ({
   bootcamp_slug: "codeleap",
@@ -360,6 +361,7 @@ export function CodeLeap2027Page({ lastReviewed }: { lastReviewed: string }) {
                     href={registerHref}
                     event="track_select"
                     properties={ev("codeleap_tracks", { track: e.id })}
+                    data-codeleap-track={e.id}
                     className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--tone)] px-4 font-semibold text-white shadow-md transition-opacity hover:opacity-90"
                   >
                     I&apos;m interested in {e.short}
@@ -609,6 +611,37 @@ export function CodeLeap2027Page({ lastReviewed }: { lastReviewed: string }) {
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      {/* ───────────────────── Register interest form ───────────────────── */}
+      <section id="register" aria-labelledby="register-heading" className="scroll-mt-24 bg-muted/40 py-16 md:py-20">
+        <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading
+              id="register-heading"
+              eyebrow={`Register interest · CodeLeap ${cl.year}`}
+              title="Tell us what you're looking for"
+              intro={`${cl.batchDates.note} Register now and a counsellor will help you pick a track and variant, and let you know first when dates are confirmed.`}
+            />
+            <ul className="space-y-3 list-none p-0 text-sm">
+              {[
+                "Takes about a minute. No payment now.",
+                "No marks, ID documents or certificates asked for.",
+                "Parents can fill this in on the student's behalf.",
+                "You get an enquiry reference to quote when we call.",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="min-w-0 overflow-hidden rounded-3xl border bg-background shadow-lg">
+            <span aria-hidden="true" className="block h-1.5 bg-gradient-to-r from-primary via-secondary to-accent" />
+            <CodeLeapRegisterForm />
+          </div>
         </div>
       </section>
 

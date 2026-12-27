@@ -69,6 +69,8 @@ export type ActionResult = {
   success: boolean;
   message: string;
   errors?: Record<string, string[]>;
+  /** The ENQ-YYYY-NNNN reference of the lead just created, for the visitor to quote. */
+  reference?: string;
 };
 
 export async function submitLead(data: LeadFormData): Promise<ActionResult> {
@@ -172,6 +174,7 @@ export async function submitLead(data: LeadFormData): Promise<ActionResult> {
     return {
       success: true,
       message: "Thank you for your enquiry! We will contact you shortly.",
+      reference: created.enquiryNumber,
     };
   } catch (error) {
     console.error("Error submitting lead:", error);
