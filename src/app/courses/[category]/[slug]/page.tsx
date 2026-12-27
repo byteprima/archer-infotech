@@ -3,6 +3,7 @@ import { catVar } from "@/lib/category-theme";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
 import { CompanyTiles } from "@/components/common/company-tiles";
+import { LinkedinIcon } from "@/components/common/social-icons";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -1009,44 +1010,89 @@ export default async function CoursePage({ params }: CoursePageProps) {
             <p className="text-muted-foreground mb-8">
               Every batch is led by a working professional with years of MNC experience.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trainers.map((trainer) => (
-                <Link
-                  key={trainer.id}
-                  href={`/trainers/${trainer.id}`}
-                  className="group relative flex items-center gap-4 overflow-hidden p-5 rounded-2xl border bg-background shadow-sm transition-all hover:border-[var(--cat)]/40 hover:shadow-lg motion-safe:hover:-translate-y-0.5"
-                >
-                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[var(--cat)]" />
-                  {trainer.image ? (
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 ring-4 ring-[var(--cat)]/15">
-                      <Image
-                        src={trainer.image}
-                        alt={`${trainer.name}, ${trainer.role} at Archer Infotech, Pune`}
-                        fill
-                        className="object-cover"
-                        sizes="64px"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold shrink-0">
-                      {trainer.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </div>
-                  )}
-                  <div>
-                    <div className="font-bold group-hover:text-[var(--cat)] transition-colors">
-                      {trainer.name}
-                    </div>
-                    <div className="text-sm text-muted-foreground">{trainer.role}</div>
-                    <div className="mt-1.5 inline-flex rounded-full bg-[var(--cat)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--cat)]">
-                      {trainer.experience} experience
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0">
+              {trainers.map((trainer) => {
+                const isFounder = trainer.id === "yogesh-patil";
+                return (
+                  <li key={trainer.id}>
+                    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-background shadow-sm transition-all duration-300 hover:border-[var(--cat)]/40 hover:shadow-xl motion-safe:hover:-translate-y-1">
+                      {/* Band in the track colour (amber for the founder). */}
+                      <div className={`relative h-20 ${isFounder ? "bg-secondary" : "bg-[var(--cat)]"}`}>
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 opacity-[0.12]"
+                          style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }}
+                        />
+                        <span aria-hidden="true" className="absolute -right-8 -top-10 h-32 w-32 rounded-full border-[16px] border-white/15" />
+                        {isFounder && (
+                          <span className="absolute right-4 top-3 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold text-white">
+                            <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                            Founder
+                          </span>
+                        )}
+                      </div>
+                      <div className="relative -mt-12 flex flex-1 flex-col px-6 pb-6">
+                        <div className="flex items-end justify-between gap-3">
+                          {trainer.image ? (
+                            <div className="relative h-24 w-24 overflow-hidden rounded-full bg-muted ring-4 ring-background shadow-md">
+                              <Image
+                                src={trainer.image}
+                                alt={`${trainer.name}, ${trainer.role} at Archer Infotech, Pune`}
+                                fill
+                                className="object-cover object-top"
+                                sizes="96px"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--cat)] text-2xl font-bold text-white ring-4 ring-background shadow-md">
+                              {trainer.name.split(" ").map((n) => n[0]).join("")}
+                            </div>
+                          )}
+                          {trainer.linkedin && (
+                            <TrackedAnchor
+                              href={trainer.linkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={`${trainer.name} on LinkedIn`}
+                              className="relative z-10 mb-1 flex h-9 w-9 items-center justify-center rounded-full border bg-background text-muted-foreground transition-colors hover:border-[#0077B5] hover:text-[#0077B5]"
+                              event="team_linkedin_clicked"
+                              properties={{ member_name: trainer.name, location: "course_trainers", course_slug: slug }}
+                            >
+                              <LinkedinIcon className="h-4 w-4" />
+                            </TrackedAnchor>
+                          )}
+                        </div>
+                        <h3 className="mt-4 text-lg font-bold leading-tight">{trainer.name}</h3>
+                        <p className="mt-1 text-sm font-medium text-secondary">{trainer.role}</p>
+                        <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--cat)]">
+                          <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                          {trainer.experience} experience
+                        </p>
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {trainer.expertise.slice(0, 3).map((skill) => (
+                            <span key={skill} className="rounded-full bg-muted px-2.5 py-1 text-xs">
+                              {skill}
+                            </span>
+                          ))}
+                          {trainer.expertise.length > 3 && (
+                            <span className="rounded-full border border-dashed px-2.5 py-1 text-xs text-muted-foreground">
+                              +{trainer.expertise.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                        <Link
+                          href={`/trainers/${trainer.id}`}
+                          className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--cat)] after:absolute after:inset-0 after:content-['']"
+                        >
+                          View profile
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
       )}
