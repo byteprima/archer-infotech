@@ -11,7 +11,9 @@ import { getPublishedPosts, getCategories, getRecentPosts } from "@/lib/actions/
 import { siteConfig } from "@/data/site-config";
 import { buildPageMetadata } from "@/lib/seo";
 import { categoryPath } from "@/lib/blog/category-slug";
-import { PenLine } from "lucide-react";
+import Image from "next/image";
+import { PenLine, BookOpen, Layers, CalendarDays, Sparkles } from "lucide-react";
+import { StatBand } from "@/components/page/stat-band";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { catVar } from "@/lib/category-theme";
@@ -59,6 +61,12 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     getRecentPosts(5),
   ]);
 
+  // Three newest covers for the hero stack; newest date for the stat band.
+  const coverStack = recentPosts.slice(0, 3);
+  const newest = recentPosts[0]?.publishedAt ?? posts[0]?.publishedAt ?? null;
+  const latestDate = newest
+    ? newest.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+    : "—";
   // Lead post only on the plain first page — on a tag view or page 2 the
   // "latest" framing would be wrong.
   const showFeatured = page === 1 && !tag && !category && posts.length > 1;
@@ -81,9 +89,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       {/* ───────────────────────── Hero ───────────────────────── */}
       <section className="relative overflow-hidden gradient-hero text-white">
         <HeroBackdrop />
-        <div className="relative container mx-auto px-4 pt-10 pb-14 md:pt-12 md:pb-16">
+        <div className="relative container mx-auto px-4 pt-10 pb-24 md:pt-12 md:pb-32">
           <Breadcrumbs variant="light" items={[{ name: "Blog" }]} />
-          <div className="mt-6 max-w-3xl">
+          <div className="mt-6 grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+          <div className="max-w-3xl">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs md:text-sm font-medium text-white/90">
               <PenLine className="h-4 w-4 text-secondary-bright" aria-hidden="true" />
               Written by the trainers who teach at our Kothrud centre
@@ -114,8 +124,63 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               <span className="ml-1 text-sm text-white/60">· {totalCount} articles</span>
             </nav>
           )}
+          </div>
+
+          {/* Fanned stack of the three newest covers — decorative, links
+              already exist below, so hidden from assistive tech. */}
+          {coverStack.length > 0 && (
+            <div aria-hidden="true" className="relative hidden h-80 lg:block">
+              <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-secondary/30 via-transparent to-accent/30 blur-2xl" />
+              {coverStack.map((p, i) => (
+                <div
+                  key={p.slug}
+                  className={`absolute left-1/2 top-1/2 w-72 overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl transition-transform duration-500 ${
+                    i === 0
+                      ? "z-30 -translate-x-1/2 -translate-y-1/2"
+                      : i === 1
+                        ? "z-20 -translate-x-[15%] -translate-y-[62%] rotate-6"
+                        : "z-10 -translate-x-[85%] -translate-y-[38%] -rotate-6"
+                  }`}
+                >
+                  <div className="relative aspect-video bg-gradient-to-br from-primary/30 to-secondary/30">
+                    {p.featuredImage && (
+                      <Image src={p.featuredImage} alt="" fill sizes="288px" className="object-cover" />
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <p className="line-clamp-1 text-xs font-bold text-foreground">{p.title}</p>
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
+                      {p.publishedAt
+                        ? p.publishedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+                        : "Archer Infotech blog"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              {/* Floating badges */}
+              <span className="absolute -left-2 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-xl">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Roadmaps · careers · tutorials
+              </span>
+              <span className="absolute -right-2 top-2 z-40 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground shadow-xl">
+                <PenLine className="h-3.5 w-3.5" />
+                By our trainers
+              </span>
+            </div>
+          )}
+          </div>
         </div>
       </section>
+
+      <StatBand
+        label="The blog at a glance"
+        stats={[
+          { value: String(totalCount), label: "Articles published", icon: BookOpen, tone: "bg-primary/10 text-primary", bar: "bg-primary" },
+          { value: String(heroCategories.length), label: "Topics covered", icon: Layers, tone: "bg-accent/15 text-accent", bar: "bg-accent" },
+          { value: latestDate, label: "Latest article", icon: CalendarDays, tone: "bg-secondary/10 text-secondary", bar: "bg-secondary" },
+          { value: "Free", label: "To read, no sign-up", icon: Sparkles, tone: "bg-[#7A4AA0]/10 text-[#7A4AA0]", bar: "bg-[#7A4AA0]" },
+        ]}
+      />
 
       {/* Summary block — audit 2026-08-17. Individual posts all carry one;
           this index did not, so a retrieval engine reading the top of the
