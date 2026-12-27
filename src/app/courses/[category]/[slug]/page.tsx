@@ -3,6 +3,7 @@ import { catVar } from "@/lib/category-theme";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
 import { CompanyTiles } from "@/components/common/company-tiles";
+import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { LinkedinIcon } from "@/components/common/social-icons";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -1159,7 +1160,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                       <Link
                         href={href}
                         style={catVar(rc.categorySlug)}
-                        className="group relative flex items-center gap-5 px-6 py-5 transition-colors hover:bg-[var(--cat)]/[0.04]"
+                        className="group relative flex items-center gap-4 px-6 py-5 transition-colors hover:bg-[var(--cat)]/[0.04]"
                       >
                         {/* Track-colour rail that grows on hover. */}
                         <span
@@ -1169,6 +1170,17 @@ export default async function CoursePage({ params }: CoursePageProps) {
                         <span className="w-7 shrink-0 text-2xl font-bold tabular-nums text-[var(--cat)]/30 transition-colors group-hover:text-[var(--cat)]">
                           {String(ri + 1).padStart(2, "0")}
                         </span>
+                        {(() => {
+                          const RcIcon = CATEGORY_ICONS[getCategory(rc.categorySlug)?.icon ?? "Code"];
+                          return (
+                            <span
+                              aria-hidden="true"
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--cat)]/10 text-[var(--cat)] transition-colors group-hover:bg-[var(--cat)] group-hover:text-white"
+                            >
+                              <RcIcon className="h-5 w-5" />
+                            </span>
+                          );
+                        })()}
                         <span className="min-w-0 flex-1">
                           <h3 className="font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--cat)]">
                             {rc.title}
