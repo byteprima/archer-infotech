@@ -126,6 +126,13 @@ export const CATEGORY_COLORS: Record<string, CategoryColor> = {
     row: "bg-lime-500/[0.07] hover:bg-lime-500/20",
     rowSelected: "bg-lime-500/30",
   },
+  "career-employability-skills": {
+    dot: "bg-sky-600",
+    text: "text-sky-700 dark:text-sky-300",
+    border: "border-sky-600/40",
+    row: "bg-sky-500/[0.07] hover:bg-sky-500/20",
+    rowSelected: "bg-sky-500/30",
+  },
 };
 
 export function categoryColor(slug: string): CategoryColor {

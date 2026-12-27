@@ -13,7 +13,7 @@ Archer Infotech is an IT training institute with campuses in Kothrud, Pune and V
 - Phone: +91 9850 678451
 - Email: info@archerinfotech.in
 - Website: https://archerinfotech.in
-- Catalogue: 62 courses across 11 technology categories, plus 3 bootcamps (65 total programs)
+- Catalogue: 64 courses across 12 categories, plus 3 bootcamps (67 total programs)
 
 ## Locations
 
@@ -50,6 +50,7 @@ number (+91 9850 678451):
 - [Generative AI](https://archerinfotech.in/courses/generative-ai): Generative AI, ChatGPT & LLMs, Prompt Engineering, AI Tools for Productivity.
 - [Mobile App Development](https://archerinfotech.in/courses/mobile-app-development): Android, Flutter, React Native, iOS / Swift.
 - [Database Technologies](https://archerinfotech.in/courses/database-technologies): MySQL, PostgreSQL, MongoDB, Oracle, Firebase.
+- [Career & Employability Skills](https://archerinfotech.in/courses/career-employability-skills): Quantitative Aptitude & Logical Reasoning (100 guided hours, 14 modules), Spoken English & Professional Communication Skills (80 guided hours, 14 modules). Independent courses; no employer, test-provider or CEFR endorsement.
 
 ## Placements
 

@@ -7,6 +7,7 @@ import {
   Code,
   Database,
   Globe,
+  GraduationCap,
   Layers,
   Rocket,
   Smartphone,
@@ -44,4 +45,5 @@ export const CATEGORY_ICONS: Record<CategoryIconName, LucideIcon> = {
   Bug,
   Briefcase,
   Rocket,
+  GraduationCap,
 };

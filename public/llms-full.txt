@@ -22,7 +22,7 @@ This is the expanded companion to /llms.txt. It lists the full course catalogue,
 - 5,000+ students placed
 - 90% placement rate across flagship batches whose students complete training and clear at least one mock interview (institute records; not a job guarantee)
 - 100+ corporate / hiring partners
-- 62 courses across 11 categories, plus 3 bootcamps (65 total programs); 1,000+ batches completed
+- 64 courses across 12 categories, plus 3 bootcamps (67 total programs); 1,000+ batches completed
 - 6-person core faculty with 54+ combined years of MNC engineering experience
 - Active corporate-training clients: Amdocs, Capgemini, MindTree, Tech Mahindra
 
@@ -140,6 +140,10 @@ Every course is offered in three modes — classroom (Kothrud, Pune; a narrower 
 
 ### Salesforce — https://archerinfotech.in/courses/salesforce
 - [Salesforce](https://archerinfotech.in/courses/salesforce/salesforce-training-in-pune)
+
+### Career & Employability Skills — https://archerinfotech.in/courses/career-employability-skills
+- [Quantitative Aptitude & Logical Reasoning](https://archerinfotech.in/courses/career-employability-skills/aptitude-and-reasoning-training-in-pune): 100 guided hours, 14 modules: arithmetic, percentages and ratios, data interpretation, puzzles, critical and non-verbal reasoning, timed placement-test strategy. Needs whole-number arithmetic; no programming. Not an official TCS NQT or AMCAT course. Syllabus (Markdown): https://archerinfotech.in/courses/career-employability-skills/aptitude-and-reasoning-training-in-pune/syllabus.md
+- [Spoken English & Professional Communication Skills](https://archerinfotech.in/courses/career-employability-skills/spoken-english-communication-skills-training-in-pune): 80 guided hours, 14 modules: grammar, pronunciation, conversation, business email, meetings, IT project communication, group discussion, presentations, placement verbal ability, mock interviews. Assessed on a published six-skill rubric; does not award a CEFR level. Syllabus (Markdown): https://archerinfotech.in/courses/career-employability-skills/spoken-english-communication-skills-training-in-pune/syllabus.md
 
 ## Career paths
 

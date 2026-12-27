@@ -1291,6 +1291,19 @@ export function BootcampDetailPage({
               </div>
             ))}
           </div>
+          {bootcamp.id === "techready" && (
+            <p className="mt-8 rounded-2xl bg-muted p-5 text-sm leading-7 text-muted-foreground">
+              TechReady includes communication, soft-skills and mock-interview modules. For placement aptitude, or more communication practice on its own, there are two separate standalone courses:{" "}
+              <Link href="/courses/career-employability-skills/aptitude-and-reasoning-training-in-pune" className="font-semibold text-primary hover:underline">
+                Quantitative Aptitude &amp; Logical Reasoning
+              </Link>{" "}
+              and{" "}
+              <Link href="/courses/career-employability-skills/spoken-english-communication-skills-training-in-pune" className="font-semibold text-primary hover:underline">
+                Spoken English &amp; Professional Communication Skills
+              </Link>
+              . Neither is required for TechReady.
+            </p>
+          )}
         </div>
       </section>
 

@@ -25,6 +25,7 @@ export const CATEGORY_ICON_NAMES = [
   "Bug",
   "Briefcase",
   "Rocket",
+  "GraduationCap",
 ] as const;
 
 export type CategoryIconName = (typeof CATEGORY_ICON_NAMES)[number];
@@ -122,6 +123,13 @@ export const categories: Category[] = [
     name: "Bootcamps",
     description: "Intensive career-focused programs with placement support",
     icon: "Rocket",
+  },
+  {
+    id: "career-employability-skills",
+    slug: "career-employability-skills",
+    name: "Career & Employability Skills",
+    description: "Placement aptitude, logical reasoning, spoken English and workplace communication",
+    icon: "GraduationCap",
   },
 ];
 
@@ -1089,6 +1097,30 @@ export const coursesSummary: CourseSummary[] = [
     tileImage: "/images/courses/agentic-ai-v1.webp",
     isFeatured: true,
     isPopular: true,
+  },
+  {
+    id: "aptitude-reasoning",
+    slug: "aptitude-and-reasoning-training-in-pune",
+    title: "Quantitative Aptitude & Logical Reasoning",
+    shortTitle: "Aptitude & Reasoning",
+    category: "Career & Employability Skills",
+    categorySlug: "career-employability-skills",
+    shortDescription: "100 hours of arithmetic, data interpretation and reasoning with timed placement practice",
+    duration: "100 Hours",
+    level: "All Levels",
+    mode: [],
+  },
+  {
+    id: "english-communication",
+    slug: "spoken-english-communication-skills-training-in-pune",
+    title: "Spoken English & Professional Communication Skills",
+    shortTitle: "Spoken English & Communication",
+    category: "Career & Employability Skills",
+    categorySlug: "career-employability-skills",
+    shortDescription: "80 hours of conversation, business writing, presentations and mock interviews",
+    duration: "80 Hours",
+    level: "All Levels",
+    mode: [],
   },
 ];
 

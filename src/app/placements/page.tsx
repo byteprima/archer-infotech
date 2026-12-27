@@ -869,6 +869,13 @@ export default async function PlacementsPage() {
             Infotech placement-team debriefs with hiring panels, last 12
             months.
           </p>
+          <p className="text-center text-sm text-muted-foreground mt-4 max-w-3xl mx-auto">
+            Want more practice on the test and the conversation than the placement process gives you? The{" "}
+            <Link href="/courses/career-employability-skills" className="font-semibold text-primary hover:underline">
+              Career &amp; Employability Skills courses
+            </Link>{" "}
+            cover placement aptitude and reasoning, and spoken English and communication, as separate standalone courses.
+          </p>
         </div>
       </section>
 

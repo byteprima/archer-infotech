@@ -2393,6 +2393,55 @@ export const categoryContent: CategoryContent[] = [
 
   },
   // ============================================================
+  // CAREER & EMPLOYABILITY SKILLS
+  // ============================================================
+  // Copy is drawn from the two curricula in src/data/career-skills.ts.
+  // No fees, batch dates, salary bands or placement figures: none are
+  // confirmed for these courses, and the technical tracks' numbers do not
+  // transfer to them.
+  {
+    slug: "career-employability-skills",
+    metaTitle: "Aptitude & Spoken English Courses in Pune",
+    h1: "Career & Employability Skills Courses in Pune: Aptitude, Reasoning and Spoken English",
+    subhead:
+      "Two standalone courses at Archer Infotech, Kothrud Pune: 100 hours of quantitative aptitude and logical reasoning for placement tests, and 80 hours of spoken English and professional communication for interviews and the workplace.",
+    paragraphs: [
+      "Most campus and off-campus hiring in IT starts long before a technical interview. The first filter is usually an online test with quantitative, reasoning and verbal sections, and the rounds after it reward candidates who can introduce themselves clearly, explain a project and answer follow-up questions. These are skills, not talents, and they improve with structured practice and honest feedback.",
+      "This category holds two courses that are deliberately separate. Quantitative Aptitude & Logical Reasoning is 100 guided hours across 14 modules, from number systems and percentages through data interpretation, puzzles and critical reasoning to timed placement-test strategy. Spoken English & Professional Communication Skills is 80 guided hours across 14 modules, from practical grammar and pronunciation to business email, meetings, group discussions, presentations and mock interviews.",
+      "The split matters because the two halves of a placement test need different practice. Numerical and logical questions are learnt by working examples, timing yourself and reviewing errors. Verbal ability and live communication are learnt by speaking, writing and revising after feedback. The aptitude course leaves English verbal ability to the communication course, which covers it in Module 07, so you can take either course on its own or both together.",
+      "Neither course needs programming knowledge, which makes them useful to students from any branch, graduates from non-IT backgrounds and working professionals. Both courses publish their full syllabus, module hours and assessment weights on their pages, with a sample lesson you can try without giving any contact details.",
+      "These are independent training courses at Archer Infotech, an IT training institute in Kothrud, Pune since 2009. They are not affiliated with TCS, AMCAT, the British Council or any CEFR body, and they do not guarantee a test score, a proficiency level or a job.",
+    ],
+    careerOutcomes: [],
+    faqs: [
+      {
+        question: "Which should I take first: aptitude or spoken English?",
+        answer:
+          "Start with the one your next hurdle needs. If an online placement test is coming up, the aptitude course covers its numerical, data interpretation and reasoning sections. If you are clearing tests but struggling in group discussions or interviews, start with spoken English and communication. The courses do not overlap, so taking both covers the full test and interview process.",
+      },
+      {
+        question: "Do these courses cover the verbal section of placement tests?",
+        answer:
+          "Yes, in the spoken English course. Module 07 covers sentence correction, vocabulary in context, cloze passages, paragraph order and reading comprehension with a timed set. The aptitude course deliberately leaves verbal ability out and covers quantitative and reasoning sections.",
+      },
+      {
+        question: "Do I need an IT or engineering background?",
+        answer:
+          "No. Neither course needs programming. The aptitude course expects whole-number arithmetic, and the English course expects you to read short sentences and answer simple questions with support.",
+      },
+      {
+        question: "Are these official TCS NQT, AMCAT or CEFR courses?",
+        answer:
+          "No. Archer Infotech designed both courses independently. Public test formats and CEFR descriptors informed the topic selection, but no employer, test provider or language body endorses them, and the English course does not award an official CEFR level.",
+      },
+      {
+        question: "How long are the courses?",
+        answer:
+          "Quantitative Aptitude & Logical Reasoning is 100 guided hours (a sample timetable is 10 weeks of five two-hour sessions). Spoken English & Professional Communication Skills is 80 guided hours (10 weeks of four two-hour sessions). Fees and batch timings are confirmed by a counsellor on +91 9850678451.",
+      },
+    ],
+  },
+  // ============================================================
   // BOOTCAMPS
   // ============================================================
   {

@@ -1,3 +1,5 @@
+import { careerSkillsCourses, careerSkillsCourseModules } from "./career-skills";
+
 export interface CourseModule {
   title: string;
   topics: string[];
@@ -145,6 +147,7 @@ export const CATEGORY_ICON_NAMES = [
   "Bug",
   "Briefcase",
   "Rocket",
+  "GraduationCap",
 ] as const;
 
 export type CategoryIconName = (typeof CATEGORY_ICON_NAMES)[number];
@@ -242,6 +245,13 @@ export const categories: Category[] = [
     name: "Bootcamps",
     description: "Intensive career-focused programs with placement support",
     icon: "Rocket",
+  },
+  {
+    id: "career-employability-skills",
+    slug: "career-employability-skills",
+    name: "Career & Employability Skills",
+    description: "Placement aptitude, logical reasoning, spoken English and workplace communication",
+    icon: "GraduationCap",
   },
 ];
 
@@ -4208,6 +4218,56 @@ export const courses: Course[] = [
     careerOpportunities: ["AI Engineer", "Agentic AI Developer", "GenAI Application Engineer", "AI Solutions Engineer", "GenAI Architect (Sr.)"],
     tools: ["LangChain", "LangGraph", "OpenAI Assistants API", "Anthropic Claude API + tool use", "Pinecone / Weaviate / pgvector", "LangSmith / Helicone (observability)", "FastAPI", "Python 3.11+"],
     targetAudience: ["Python developers pivoting to GenAI", "Backend engineers wanting agentic skills", "Data scientists moving up the stack", "Generative AI track graduates wanting a deeper agent specialisation"],
+  },
+  // Career & Employability Skills — rich content lives in ./career-skills.ts;
+  // modules, FAQs and prerequisites below are derived from it, so edit there.
+  {
+    id: "aptitude-reasoning",
+    slug: "aptitude-and-reasoning-training-in-pune",
+    title: "Quantitative Aptitude & Logical Reasoning",
+    shortTitle: "Aptitude & Reasoning",
+    seoTitle: careerSkillsCourses["aptitude-reasoning"].seoTitle,
+    heroHeading: careerSkillsCourses["aptitude-reasoning"].h1,
+    seoDescription: careerSkillsCourses["aptitude-reasoning"].metaDescription,
+    lastReviewed: "2026-12-27",
+    relatedSlugs: careerSkillsCourses["aptitude-reasoning"].relatedSlugs,
+    category: "Career & Employability Skills",
+    categorySlug: "career-employability-skills",
+    description: careerSkillsCourses["aptitude-reasoning"].overview,
+    shortDescription: "100 hours of arithmetic, data interpretation and reasoning with timed placement practice",
+    duration: "100 Hours",
+    level: "All Levels",
+    mode: [],
+    highlights: careerSkillsCourses["aptitude-reasoning"].outcomes,
+    modules: careerSkillsCourseModules("aptitude-reasoning"),
+    faqs: careerSkillsCourses["aptitude-reasoning"].faqs,
+    prerequisites: careerSkillsCourses["aptitude-reasoning"].prerequisites,
+    careerOpportunities: [],
+    targetAudience: careerSkillsCourses["aptitude-reasoning"].audience.map((a) => a.title),
+  },
+  {
+    id: "english-communication",
+    slug: "spoken-english-communication-skills-training-in-pune",
+    title: "Spoken English & Professional Communication Skills",
+    shortTitle: "Spoken English & Communication",
+    seoTitle: careerSkillsCourses["english-communication"].seoTitle,
+    heroHeading: careerSkillsCourses["english-communication"].h1,
+    seoDescription: careerSkillsCourses["english-communication"].metaDescription,
+    lastReviewed: "2026-12-27",
+    relatedSlugs: careerSkillsCourses["english-communication"].relatedSlugs,
+    category: "Career & Employability Skills",
+    categorySlug: "career-employability-skills",
+    description: careerSkillsCourses["english-communication"].overview,
+    shortDescription: "80 hours of conversation, business writing, presentations and mock interviews",
+    duration: "80 Hours",
+    level: "All Levels",
+    mode: [],
+    highlights: careerSkillsCourses["english-communication"].outcomes,
+    modules: careerSkillsCourseModules("english-communication"),
+    faqs: careerSkillsCourses["english-communication"].faqs,
+    prerequisites: careerSkillsCourses["english-communication"].prerequisites,
+    careerOpportunities: [],
+    targetAudience: careerSkillsCourses["english-communication"].audience.map((a) => a.title),
   },
 ];
 

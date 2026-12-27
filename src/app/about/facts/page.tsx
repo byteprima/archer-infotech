@@ -6,6 +6,7 @@ import { DefinitiveAnswer } from "@/components/seo/definitive-answer";
 import { FaqSection } from "@/components/seo/faq-section";
 import { LastUpdated } from "@/components/seo/last-updated";
 import { siteConfig } from "@/data/site-config";
+import { catalogueStats } from "@/data/catalogue-stats";
 import { getDisplayRating, combineReviewSources } from "@/lib/reviews/rating";
 import { buildPageMetadata } from "@/lib/seo";
 import { ENTITY_FACTS_LAST_REVIEWED } from "@/lib/seo/content-dates";
@@ -199,10 +200,11 @@ export default async function AboutFactsPage() {
               Training Programmes
             </h2>
             <p className="text-muted-foreground mb-4">
-              Course catalogue spans 11 categories. Every course is offered in
-              both Onsite (Kothrud classroom) and Online (live instructor)
+              Course catalogue spans {catalogueStats.courseCategories} categories. Every technical course is
+              offered in both Onsite (Kothrud classroom) and Online (live instructor)
               modes — combined as Blended in our schema. Weekday, weekend, and
-              full-time intensive schedules available.
+              full-time intensive schedules available. Delivery for the Career &amp;
+              Employability Skills courses is confirmed at enquiry.
             </p>
             <dl className="grid sm:grid-cols-[200px_1fr] gap-x-6 gap-y-3">
               <dt className="font-semibold text-foreground">Programming</dt>
@@ -227,6 +229,12 @@ export default async function AboutFactsPage() {
               <dd className="text-muted-foreground">Selenium with Java, Software Testing (ISTQB-aligned)</dd>
               <dt className="font-semibold text-foreground">Salesforce</dt>
               <dd className="text-muted-foreground">Admin (ADM 201) + Developer (PD1) certification track</dd>
+              <dt className="font-semibold text-foreground">Career &amp; Employability</dt>
+              <dd className="text-muted-foreground">
+                <Link href="/courses/career-employability-skills" className="underline-offset-2 hover:underline">
+                  Quantitative Aptitude &amp; Logical Reasoning (100 h), Spoken English &amp; Professional Communication (80 h)
+                </Link>
+              </dd>
               <dt className="font-semibold text-foreground">Bootcamps</dt>
               <dd className="text-muted-foreground">CodeLeap (12th-pass), CareerCode (engineering students), TechReady (graduates)</dd>
               <dt className="font-semibold text-foreground">Fee range</dt>

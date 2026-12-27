@@ -35,6 +35,7 @@ const BY_CATEGORY: Record<string, CategoryTheme> = {
   "testing-qa": JOB,
   salesforce: JOB,
   bootcamps: JOB,
+  "career-employability-skills": JOB,
 };
 
 export function categoryTheme(slug: string): CategoryTheme {

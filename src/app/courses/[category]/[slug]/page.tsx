@@ -78,6 +78,8 @@ import { getRelatedBlogPosts } from "@/lib/actions/blog";
 import { deriveCourseKeywords } from "@/lib/seo/course-keywords";
 import { getRelatedAssetsForCourse } from "@/lib/seo/course-related-assets";
 import { CounselorDialogLazy } from "@/components/common/counselor-dialog-lazy";
+import { getCareerSkillsCourseBySlug } from "@/data/career-skills";
+import { CareerSkillsCoursePage } from "@/components/courses/career-skills/career-skills-course-page";
 
 interface CoursePageProps {
   params: Promise<{
@@ -113,6 +115,18 @@ export async function generateMetadata({
 
   // Canonical is built from the course's OWN category, never the requested one.
   // A course has exactly one home; see the category-mismatch redirect below.
+  // Career & Employability Skills courses carry their own title/description
+  // (no "with Placement" suffix: these courses make no placement claim).
+  const careerSkills = getCareerSkillsCourseBySlug(slug);
+  if (careerSkills) {
+    return buildPageMetadata({
+      title: careerSkills.seoTitle,
+      description: careerSkills.metaDescription,
+      path: `/courses/${course.categorySlug}/${slug}`,
+      lastModified: course.lastReviewed ?? COURSE_LAST_REVIEWED,
+    });
+  }
+
   return buildPageMetadata({
     title: course.seoTitle ?? `${course.title} Training in Pune with Placement`,
     // Composed from the course's real duration/mode/EMI fields rather than
@@ -164,6 +178,21 @@ export default async function CoursePage({ params }: CoursePageProps) {
   // duplicate and consolidates its signals onto the real page.
   if (categorySlug !== course.categorySlug) {
     permanentRedirect(`/courses/${course.categorySlug}/${slug}`);
+  }
+
+  // The two Career & Employability Skills courses have their own template:
+  // curriculum hours, sample lessons, assessment rubric, and no placement,
+  // rating or fee claims borrowed from the technical tracks.
+  const careerSkills = getCareerSkillsCourseBySlug(slug);
+  if (careerSkills) {
+    const batch = await getNextBatchForCourse(slug);
+    return (
+      <CareerSkillsCoursePage
+        course={careerSkills}
+        lastReviewed={course.lastReviewed ?? COURSE_LAST_REVIEWED}
+        nextBatch={batch}
+      />
+    );
   }
 
   const nextBatch = await getNextBatchForCourse(slug);
