@@ -3,7 +3,6 @@ import { catVar } from "@/lib/category-theme";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
 import { CompanyTiles } from "@/components/common/company-tiles";
-import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { LinkedinIcon } from "@/components/common/social-icons";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -1116,57 +1115,55 @@ export default async function CoursePage({ params }: CoursePageProps) {
               <p className="text-muted-foreground mb-8">
                 Students who joined {course.shortTitle} also explored these:
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {related.map((rc) => {
+              {/* One panel, rows divided by hairlines — reads as a curated
+                  list rather than a wall of cards. Two columns on desktop. */}
+              <ul className="grid overflow-hidden rounded-2xl border bg-background shadow-sm md:grid-cols-2 list-none p-0 [&>li]:border-b md:[&>li:nth-child(odd)]:border-r [&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0">
+                {related.map((rc, ri) => {
                   const href =
                     rc.categorySlug === "bootcamps"
                       ? `/bootcamps/${rc.slug.replace("-bootcamp", "")}`
                       : `/courses/${rc.categorySlug}/${rc.slug}`;
                   return (
-                    <Link
-                      key={rc.id}
-                      href={href}
-                      style={catVar(rc.categorySlug)}
-                      className="group flex items-start gap-4 rounded-xl border bg-background p-4 transition-all duration-200 hover:border-[var(--cat)]/50 hover:shadow-md"
-                    >
-                      {(() => {
-                        const RcIcon = CATEGORY_ICONS[getCategory(rc.categorySlug)?.icon ?? "Code"];
-                        return (
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--cat)]/10 text-[var(--cat)] transition-colors group-hover:bg-[var(--cat)] group-hover:text-white">
-                            <RcIcon className="h-5 w-5" aria-hidden="true" />
-                          </span>
-                        );
-                      })()}
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--cat)]">
-                          {rc.category}
+                    <li key={rc.id}>
+                      <Link
+                        href={href}
+                        style={catVar(rc.categorySlug)}
+                        className="group relative flex items-center gap-5 px-6 py-5 transition-colors hover:bg-[var(--cat)]/[0.04]"
+                      >
+                        {/* Track-colour rail that grows on hover. */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-[var(--cat)] opacity-60 transition-all duration-300 group-hover:inset-y-0 group-hover:opacity-100"
+                        />
+                        <span className="w-7 shrink-0 text-2xl font-bold tabular-nums text-[var(--cat)]/30 transition-colors group-hover:text-[var(--cat)]">
+                          {String(ri + 1).padStart(2, "0")}
                         </span>
-                        <h3 className="mt-0.5 text-[15px] font-semibold leading-snug text-foreground">
-                          {rc.title}
-                        </h3>
-                        <span className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                          {rc.shortDescription}
-                        </span>
-                        <span className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                            {rc.duration}
-                          </span>
-                          <span className="h-3 w-px bg-border" aria-hidden="true" />
-                          <span className="inline-flex items-center gap-1">
-                            <BarChart className="h-3.5 w-3.5" aria-hidden="true" />
-                            {rc.level}
+                        <span className="min-w-0 flex-1">
+                          <h3 className="font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--cat)]">
+                            {rc.title}
+                          </h3>
+                          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-foreground/70">
+                              <span className="h-2 w-2 rounded-full bg-[var(--cat)]" aria-hidden="true" />
+                              {rc.category}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rc.duration}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rc.level}</span>
                           </span>
                         </span>
-                      </span>
-                      <ArrowRight
-                        className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-[var(--cat)]"
-                        aria-hidden="true"
-                      />
-                    </Link>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-muted-foreground transition-all group-hover:border-[var(--cat)] group-hover:bg-[var(--cat)] group-hover:text-white"
+                        >
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
           </section>
         );
