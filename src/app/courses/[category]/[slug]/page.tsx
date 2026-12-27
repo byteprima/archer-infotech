@@ -3,7 +3,7 @@ import { catVar } from "@/lib/category-theme";
 import { HeroBackdrop } from "@/components/page/hero-backdrop";
 import { heroPrimaryButton, heroSecondaryButton } from "@/components/page/page-hero";
 import { CompanyTiles } from "@/components/common/company-tiles";
-import { CourseImagePlaceholder } from "@/components/courses/course-image-placeholder";
+import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { LinkedinIcon } from "@/components/common/social-icons";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -1116,7 +1116,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               <p className="text-muted-foreground mb-8">
                 Students who joined {course.shortTitle} also explored these:
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {related.map((rc) => {
                   const href =
                     rc.categorySlug === "bootcamps"
@@ -1127,41 +1127,42 @@ export default async function CoursePage({ params }: CoursePageProps) {
                       key={rc.id}
                       href={href}
                       style={catVar(rc.categorySlug)}
-                      className="group relative flex flex-col overflow-hidden rounded-2xl border bg-background shadow-sm transition-all duration-300 hover:border-[var(--cat)]/40 hover:shadow-xl motion-safe:hover:-translate-y-1"
+                      className="group flex items-start gap-4 rounded-xl border bg-background p-4 transition-all duration-200 hover:border-[var(--cat)]/50 hover:shadow-md"
                     >
-                      <span aria-hidden="true" className="absolute inset-x-0 top-0 z-20 h-1.5 bg-[var(--cat)]" />
-                      <div className="relative h-36 overflow-hidden bg-muted/40">
-                        <div className="h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
-                          <CourseImagePlaceholder course={rc} />
-                        </div>
-                        <span className="absolute left-3 top-4 z-10 rounded-full bg-[var(--cat)] px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+                      {(() => {
+                        const RcIcon = CATEGORY_ICONS[getCategory(rc.categorySlug)?.icon ?? "Code"];
+                        return (
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--cat)]/10 text-[var(--cat)] transition-colors group-hover:bg-[var(--cat)] group-hover:text-white">
+                            <RcIcon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                        );
+                      })()}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--cat)]">
                           {rc.category}
                         </span>
-                      </div>
-                      <div className="flex flex-1 flex-col p-5">
-                        <h3 className="font-bold leading-snug mb-2 group-hover:text-[var(--cat)] transition-colors">
+                        <h3 className="mt-0.5 text-[15px] font-semibold leading-snug text-foreground">
                           {rc.title}
                         </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2">
+                        <span className="mt-1 text-sm text-muted-foreground line-clamp-2">
                           {rc.shortDescription}
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-2.5 py-1 text-[var(--cat)]">
+                        </span>
+                        <span className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                             {rc.duration}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cat)]/10 px-2.5 py-1 text-[var(--cat)]">
+                          <span className="h-3 w-px bg-border" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1">
                             <BarChart className="h-3.5 w-3.5" aria-hidden="true" />
                             {rc.level}
                           </span>
-                        </div>
-                        <span className="mt-auto pt-5">
-                          <span className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border-2 border-input text-sm font-semibold transition-colors duration-300 group-hover:border-[var(--cat)] group-hover:bg-[var(--cat)] group-hover:text-white">
-                            View course
-                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                          </span>
                         </span>
-                      </div>
+                      </span>
+                      <ArrowRight
+                        className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-[var(--cat)]"
+                        aria-hidden="true"
+                      />
                     </Link>
                   );
                 })}
