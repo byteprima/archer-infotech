@@ -1,24 +1,22 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import {
-  Users,
+  ArrowRight,
   Award,
-  Briefcase,
-  CheckCircle,
+  BadgeCheck,
+  Building2,
+  Check,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  FolderOpen,
   GraduationCap,
-  Code,
-  Laptop,
-  Brain,
-  Cloud,
-  Globe,
-  Cpu,
-  Database,
-  FileText,
-  ClipboardList,
-  Target,
+  MapPin,
+  MonitorSmartphone,
+  ShieldAlert,
+  Sparkles,
+  Users,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageEvent } from "@/components/analytics/page-event";
 import { buildPageMetadata } from "@/lib/seo";
@@ -31,6 +29,23 @@ import { LastUpdated } from "@/components/seo/last-updated";
 import { EVERGREEN_LAST_REVIEWED } from "@/lib/seo/content-dates";
 import { SourceCitations } from "@/components/seo/source-citations";
 import { InternshipInterestDialog } from "@/components/internships/internship-interest-dialog";
+import { CurrentInternsSection } from "@/components/internships/current-interns-section";
+import { InternshipPathFinder } from "@/components/internships/internship-path-finder";
+import { InternshipIcon } from "@/components/internships/internship-icon";
+import { siteConfig } from "@/data/site-config";
+import { visibleInterns } from "@/data/internship-cohort";
+import {
+  CAREER_OUTCOMES,
+  COLLEGE_DOCS,
+  DURATION_SUMMARY,
+  ELIGIBILITY,
+  HOW_TO_APPLY,
+  INTERNSHIP_JOURNEY,
+  INTERNSHIP_PATHS,
+  SIX_MONTH_PROGRAMS,
+  THREE_MONTH_PROGRAMS,
+  type InternshipProgram,
+} from "@/data/internships";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "IT Internship in Pune for BCA, BTech, MCA & Diploma Students",
@@ -39,630 +54,368 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/internships",
 });
 
-/**
- * The four internship paths.
- *
- * The page previously offered only "3-month" and "6-month", which are
- * products rather than goals — a BCA student who needs 120 mapped hours and a
- * logbook could not tell which one applied to them. These are named by the
- * situation the visitor is actually in.
- */
-const INTERNSHIP_PATHS = [
-  {
-    name: "Academic Internship / OJT",
-    icon: ClipboardList,
-    bestFor: "Diploma, BCA / BSc, B.E. / B.Tech",
-    duration: "4–16 weeks",
-    outcome: "Hours + mentor + project + logbook/report + certificate",
-  },
-  {
-    name: "3-Month Skill + Project",
-    icon: Code,
-    bestFor: "College students needing skills and a portfolio",
-    duration: "12 weeks",
-    outcome: "Job-relevant stack + capstone project",
-  },
-  {
-    name: "MCA Final-Semester Project",
-    icon: FileText,
-    bestFor: "MCA students",
-    duration: "3–4 months",
-    outcome: "End-to-end SDLC project + report + viva",
-  },
-  {
-    name: "6-Month Job-Ready",
-    icon: Target,
-    bestFor: "Final-year students and graduates",
-    duration: "6 months",
-    outcome: "Deep specialisation + projects + placement preparation",
-  },
-] as const;
-
-/** What a student actually does, week to week. */
-const WHAT_YOU_DO = [
-  "Technology orientation and environment setup",
-  "Git and GitHub from first commit to pull request",
-  "Agile task tracking, stand-ups and sprint rhythm",
-  "Coding, debugging and documentation practices",
-  "A mini assignment before the main build",
-  "An industry-style project, with live-project exposure where available",
-  "Testing and quality checks on your own work",
-  "Deployment and demo where the project allows it",
-  "Responsible AI-assisted development and testing",
-] as const;
-
-/** Documentation a college typically asks for. */
-const COLLEGE_DOCS = [
-  "Internship offer / joining letter",
-  "Program title, domain, dates and expected hours",
-  "Named internship mentor or supervisor",
-  "Attendance and engagement record",
-  "Daily or weekly logbook",
-  "Weekly progress review",
-  "Project statement and objectives",
-  "Project report template and guidance",
-  "Mentor evaluation in your college's format where feasible",
-  "Internship completion certificate",
-  "Final presentation and viva support",
-] as const;
-
-/** What the student leaves with, for the job hunt rather than the college. */
-const CAREER_OUTCOMES = [
-  "A GitHub profile and portfolio with the project in it",
-  "A resume write-up of the project that survives questioning",
-  "A LinkedIn project description",
-  "A mock technical interview with feedback",
-  "Presentation and communication practice",
-  "A performance-based letter of recommendation",
-  "Placement assistance on eligible programs",
-] as const;
-
-interface InternshipProgram {
-  id: string;
+/** Section heading used throughout: small eyebrow, big title, short intro. */
+function SectionHead({
+  eyebrow,
+  title,
+  intro,
+  center = false,
+}: {
+  eyebrow: string;
   title: string;
-  duration: string;
-  mode: string;
-  skills: string[];
-  description: string;
-  icon: React.ElementType;
-  track?: string;
+  intro?: React.ReactNode;
+  center?: boolean;
+}) {
+  return (
+    <div className={`mb-10 max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-secondary">{eyebrow}</p>
+      <h2 className="mb-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
+      {intro && <p className="text-muted-foreground md:text-lg">{intro}</p>}
+    </div>
+  );
 }
 
-const diplomaPrograms: InternshipProgram[] = [
-  {
-    id: "prog-fundamentals",
-    title: "Programming Fundamentals",
-    duration: "3 Months",
-    mode: "Hybrid",
-    skills: ["C", "C++", "Python", "DSA Basics", "Problem Solving"],
-    description:
-      "Build a strong foundation in programming with C, C++, and Python. Learn data structures and algorithms to solve real-world problems.",
-    icon: Code,
-  },
-  {
-    id: "php-fullstack-ai",
-    title: "PHP Full Stack + AI",
-    duration: "3 Months",
-    mode: "Hybrid",
-    skills: ["PHP", "MySQL", "Laravel", "AI Integration", "REST APIs"],
-    description:
-      "Develop dynamic web applications with PHP and Laravel, integrated with AI capabilities for modern solutions.",
-    icon: Globe,
-  },
-  {
-    id: "web-dev-ai",
-    title: "Web Development + AI",
-    duration: "3 Months",
-    mode: "Hybrid",
-    skills: ["HTML5", "CSS3", "JavaScript", "AI Tools", "Responsive Design"],
-    description:
-      "Master frontend web development and learn to integrate AI tools for enhanced user experiences and productivity.",
-    icon: Laptop,
-  },
-  {
-    id: "data-analytics-diploma",
-    title: "Data Analytics",
-    duration: "3 Months",
-    mode: "Hybrid",
-    skills: ["Python", "SQL", "Excel", "Power BI", "Data Visualization"],
-    description:
-      "Analyze real-world datasets, create insightful visualizations, and learn to make data-driven decisions.",
-    icon: Database,
-  },
-  {
-    id: "ai-ml-basics",
-    title: "AI/ML Basics",
-    duration: "3 Months",
-    mode: "Hybrid",
-    skills: ["Python", "Machine Learning", "Neural Networks", "AI Tools", "Projects"],
-    description:
-      "Get started with artificial intelligence and machine learning. Build foundational skills for the AI-driven future.",
-    icon: Brain,
-  },
-];
-
-const degreePrograms: InternshipProgram[] = [
-  // Full Stack Tracks
-  {
-    id: "java-fullstack-degree",
-    title: "Java Full Stack Developer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["Spring Boot", "Microservices", "AI Integration", "Cloud", "DevOps"],
-    description:
-      "Become a job-ready Java Full Stack developer with expertise in Spring Boot, microservices architecture, AI integration, and cloud deployment.",
-    icon: Code,
-    track: "Full Stack",
-  },
-  {
-    id: "dotnet-fullstack-degree",
-    title: ".NET Full Stack Developer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["ASP.NET Core", "Microservices", "Cloud", "AI", "SQL Server"],
-    description:
-      "Master the Microsoft ecosystem with ASP.NET Core, build enterprise applications with AI capabilities and cloud deployment.",
-    icon: Code,
-    track: "Full Stack",
-  },
-  {
-    id: "mern-degree",
-    title: "MERN Stack Developer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["React", "Node.js", "MongoDB", "AI Integration", "DevOps"],
-    description:
-      "Build modern web applications with the MERN stack, integrated AI features, and DevOps practices for deployment.",
-    icon: Globe,
-    track: "Full Stack",
-  },
-  {
-    id: "python-fullstack-degree",
-    title: "Python Full Stack Developer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["Django", "REST APIs", "AI/ML", "Cloud", "PostgreSQL"],
-    description:
-      "Develop scalable web applications with Django, integrate AI/ML capabilities, and deploy on cloud platforms.",
-    icon: Code,
-    track: "Full Stack",
-  },
-  // AI/Data Tracks
-  {
-    id: "ai-engineer",
-    title: "AI Engineer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["Generative AI", "LLMs", "Prompt Engineering", "LangChain", "RAG"],
-    description:
-      "Specialize in cutting-edge AI technologies including Generative AI, Large Language Models, and building AI-powered applications.",
-    icon: Brain,
-    track: "AI/Data",
-  },
-  {
-    id: "data-scientist",
-    title: "Data Scientist",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["Python", "Machine Learning", "Deep Learning", "Statistics", "Visualization"],
-    description:
-      "Master data science with machine learning, statistical analysis, and advanced visualization techniques for actionable insights.",
-    icon: Brain,
-    track: "AI/Data",
-  },
-  {
-    id: "data-engineer",
-    title: "Data Engineer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["Apache Spark", "Kafka", "Airflow", "Data Pipelines", "Cloud"],
-    description:
-      "Build robust data pipelines and infrastructure using modern data engineering tools and cloud platforms.",
-    icon: Database,
-    track: "AI/Data",
-  },
-  // System Tracks
-  {
-    id: "cloud-devops",
-    title: "Cloud & DevOps Engineer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["AWS/Azure", "Docker", "Kubernetes", "CI/CD", "Terraform"],
-    description:
-      "Master cloud platforms and DevOps practices. Build, deploy, and manage applications at scale.",
-    icon: Cloud,
-    track: "Systems",
-  },
-  // Emerging Tech
-  {
-    id: "iot-ai",
-    title: "IoT + AI Engineer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["IoT Platforms", "Sensors", "Edge AI", "Python", "Cloud IoT"],
-    description:
-      "Combine IoT and AI to build intelligent connected systems. Work with sensors, edge computing, and cloud IoT platforms.",
-    icon: Cpu,
-    track: "Emerging Tech",
-  },
-  // Core Engineering
-  {
-    id: "software-engineer",
-    title: "Software Engineer",
-    duration: "6 Months",
-    mode: "Hybrid",
-    skills: ["DSA", "System Design", "LLD/HLD", "Problem Solving", "Coding"],
-    description:
-      "Build strong software engineering fundamentals with DSA, system design, and coding practices for top tech companies.",
-    icon: Code,
-    track: "Core Engineering",
-  },
-];
-
 function ProgramCard({ program }: { program: InternshipProgram }) {
-  const IconComponent = program.icon;
   return (
-    <Card className="group hover:shadow-lg transition-shadow h-full flex flex-col">
-      <CardHeader>
-        <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <Badge variant="outline">{program.mode}</Badge>
-          <Badge variant="outline">{program.duration}</Badge>
-          {program.track && (
-            <Badge className="bg-primary/10 text-primary">{program.track}</Badge>
-          )}
+    <article className="group relative flex h-full flex-col rounded-2xl border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+          <InternshipIcon name={program.icon} className="h-5 w-5" />
         </div>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0 transition-colors group-hover:bg-primary">
-            <IconComponent className="h-5 w-5 text-primary transition-colors group-hover:text-primary-foreground" />
-          </div>
-          <CardTitle className="text-lg">{program.title}</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="flex-grow flex flex-col">
-        <p className="text-muted-foreground text-sm mb-4">
-          {program.description}
+        <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
+          {program.duration} · {program.mode}
+        </span>
+      </div>
+      <h3 className="mb-2 text-lg font-semibold">{program.title}</h3>
+      <p className="mb-4 text-sm text-muted-foreground">{program.description}</p>
+      <div className="mb-5 mt-auto flex flex-wrap gap-1.5">
+        {program.skills.map((skill) => (
+          <span key={skill} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
+            {skill}
+          </span>
+        ))}
+      </div>
+      {/* The dialog opens with this programme preselected, so the context
+          the visitor chose is not lost on a blank form. */}
+      <InternshipInterestDialog
+        triggerClassName="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-secondary"
+        defaultTrack={program.title}
+        analyticsEvent="internship_apply_clicked"
+        analyticsProperties={{
+          program_id: program.id,
+          program_title: program.title,
+          duration: program.duration,
+          location: "program_card",
+        }}
+      >
+        Apply now <ArrowRight className="h-4 w-4" aria-hidden />
+      </InternshipInterestDialog>
+    </article>
+  );
+}
+
+function DurationSummary({ which }: { which: "three" | "six" }) {
+  const s = DURATION_SUMMARY[which];
+  const dark = which === "six";
+  return (
+    <div
+      className={`mb-8 flex flex-col gap-5 rounded-2xl p-6 md:flex-row md:items-center md:justify-between ${
+        dark ? "gradient-hero text-white" : "border bg-muted/40"
+      }`}
+    >
+      <div className="md:max-w-xs">
+        <p className={`text-xs font-semibold uppercase tracking-wider ${dark ? "text-secondary" : "text-primary"}`}>
+          {s.tagline}
         </p>
-        <div className="mb-4 mt-auto">
-          <h4 className="text-sm font-medium mb-2">Skills you&apos;ll learn:</h4>
-          <div className="flex flex-wrap gap-1.5">
-            {program.skills.map((skill) => (
-              <Badge key={skill} variant="secondary" className="text-xs">
-                {skill}
-              </Badge>
-            ))}
-          </div>
-        </div>
-        {/* Collection stays on this page. The card already knows which
-            programme the visitor is looking at, so the popup opens with that
-            track preselected rather than sending them to a blank /contact
-            form that has forgotten the context. */}
-        <InternshipInterestDialog
-          triggerClassName="inline-flex items-center text-sm font-medium text-primary hover:text-secondary transition-colors"
-          defaultTrack={program.title}
-          analyticsEvent="internship_apply_clicked"
-          analyticsProperties={{
-            program_id: program.id,
-            program_title: program.title,
-            duration: program.duration,
-            location: "program_card",
-          }}
-        >
-          Apply Now →
-        </InternshipInterestDialog>
-      </CardContent>
-    </Card>
+        <h3 className="mt-1 text-2xl font-bold">{s.label}</h3>
+        {dark && (
+          <Link
+            href="/final-year-internship"
+            className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-white/85 underline-offset-2 hover:underline"
+          >
+            Final-year student? See the Java &amp; Python program, syllabus and fees
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        )}
+      </div>
+      <ul className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {s.points.map((point) => (
+          <li key={point} className={`flex gap-2 text-sm ${dark ? "text-white/85" : "text-muted-foreground"}`}>
+            <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-secondary" : "text-primary"}`} aria-hidden />
+            {point}
+          </li>
+        ))}
+      </ul>
+      <InternshipInterestDialog
+        triggerClassName={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition ${
+          dark
+            ? "bg-secondary text-secondary-foreground hover:bg-secondary/90"
+            : "bg-primary text-primary-foreground hover:bg-primary/90"
+        }`}
+        defaultPath={dark ? "6-Month Job-Ready Internship" : "3-Month Skill + Project Internship"}
+        analyticsEvent="internship_apply_clicked"
+        analyticsProperties={{ duration: dark ? "6-month" : "3-month", location: "programs_summary" }}
+      >
+        Apply for {dark ? "6 months" : "3 months"}
+      </InternshipInterestDialog>
+    </div>
   );
 }
 
 export default function InternshipsPage() {
+  const sixMonthGroups = Array.from(new Set(SIX_MONTH_PROGRAMS.map((p) => p.track ?? "Other"))).map((track) => ({
+    track,
+    programs: SIX_MONTH_PROGRAMS.filter((p) => (p.track ?? "Other") === track),
+  }));
+  const hasInterns = visibleInterns().length > 0;
+
+  const nav: [string, string][] = [
+    ["#paths", "Paths"],
+    ["#programs", "Programs"],
+    ...(hasInterns ? ([["#current-interns", "Current interns"]] as [string, string][]) : []),
+    ["#journey", "What you do"],
+    ["#college", "College documents"],
+    ["#apply", "How to apply"],
+    ["#faqs", "FAQs"],
+  ];
+
   return (
     <>
-      {/* Two-level BreadcrumbList — these are top-level pages, so the
-          trail is Home > page. Added 2026-08-06; the crawl found the
-          six top-level marketing/legal pages were the only public
-          routes emitting no BreadcrumbList at all. */}
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "/" },
           { name: "Internships", url: "/internships" },
         ]}
       />
-
       <PageEvent
         event="internships_page_viewed"
         properties={{ page_type: "internships", page_path: "/internships" }}
       />
 
-      {/* Hero Section */}
-      <section className="gradient-hero text-white py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            <Badge className="mb-4 inline-flex items-center gap-2 bg-white/20">
-              <span className="h-2.5 w-2.5 rounded-full bg-secondary animate-pulse" />
-              <span>Now Accepting Applications</span>
-            </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              IT Internship Programs in Pune for Diploma, BCA, BSc, B.E./B.Tech
-              &amp; MCA Students
+      {/* ───────────── Hero ───────────── */}
+      <section className="relative overflow-hidden bg-[oklch(0.2_0.05_258)] text-white">
+        {/* Grid texture and two soft glows. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_75%)]"
+        />
+        <div aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-primary/60 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[28rem] w-[28rem] rounded-full bg-secondary/25 blur-3xl" />
+
+        <div className="container relative mx-auto grid gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14">
+          <div>
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/85">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Now accepting applications
+            </span>
+            <h1 className="mb-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl lg:text-[3.4rem]">
+              IT Internship Programs in Pune for{" "}
+              <span className="bg-gradient-to-r from-secondary to-amber-300 bg-clip-text text-transparent">
+                Diploma, BCA, BSc, B.E./B.Tech &amp; MCA
+              </span>{" "}
+              Students
             </h1>
-            <LastUpdated iso={EVERGREEN_LAST_REVIEWED} className="mt-3 text-xs md:text-sm text-white/70" />
-            <p className="text-lg text-white/80 mb-6">
-              Build practical IT skills, complete an industry-style project and
-              get the documentation you need for college and career. Archer
-              Infotech offers mentor-led internship and OJT programs in Full
-              Stack Development, Data &amp; AI, Generative AI, Software Testing,
-              Cloud &amp; DevOps and more — available in classroom, live-online
-              and hybrid formats.
+            <p className="mb-6 max-w-xl text-lg text-white/75">
+              Build practical IT skills, complete an industry-style project and get the documentation you need for
+              college and career. Mentor-led internship and OJT programs in Full Stack, Data &amp; AI, Generative AI,
+              Software Testing, Cloud &amp; DevOps and more, in classroom, live-online and hybrid formats.
             </p>
-            <div className="mb-6 flex flex-wrap gap-3">
-              {INTERNSHIP_PATHS.map((path) => (
-                <div
-                  key={path.name}
-                  className="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2"
-                >
-                  <path.icon className="h-5 w-5 text-secondary" />
-                  <span className="text-sm">{path.name}</span>
+            <div className="mb-8 flex flex-wrap gap-3">
+              <InternshipInterestDialog
+                triggerClassName="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-secondary px-6 font-semibold text-secondary-foreground shadow-lg shadow-secondary/30 transition hover:bg-secondary/90"
+                analyticsEvent="internship_apply_clicked"
+                analyticsProperties={{ location: "hero" }}
+              >
+                Tell us what you need <ArrowRight className="h-4 w-4" aria-hidden />
+              </InternshipInterestDialog>
+              <a
+                href="#programs"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 px-6 font-semibold text-white transition hover:bg-white/10"
+              >
+                Browse programs
+              </a>
+            </div>
+            <dl className="grid max-w-xl grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+              {[
+                [siteConfig.stats.yearsExperience, "years training in Pune"],
+                [siteConfig.stats.studentsTrained, "students trained"],
+                [siteConfig.stats.corporatePartners, "hiring partners"],
+                ["3", "formats: class, online, hybrid"],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="text-2xl font-bold">{value}</dd>
+                  <dd className="text-xs text-white/60">{label}</dd>
                 </div>
               ))}
-            </div>
-            <InternshipInterestDialog triggerClassName="inline-flex h-12 items-center justify-center rounded-lg bg-secondary px-6 font-medium text-secondary-foreground transition-colors hover:bg-secondary/90">
-              Tell us what you need
-            </InternshipInterestDialog>
+            </dl>
+            <LastUpdated iso={EVERGREEN_LAST_REVIEWED} className="mt-5 text-xs text-white/50" />
           </div>
+
+          <InternshipPathFinder />
         </div>
       </section>
 
-      {/* Definitive Answer Paragraph — citation-friendly factual opening
-          enumerating both internship tracks and program list. P8-07. */}
+      {/* ───────────── In-page navigation ───────────── */}
+      <nav
+        aria-label="On this page"
+        className="sticky top-16 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75 md:top-[101px]"
+      >
+        <div className="container mx-auto flex gap-1 overflow-x-auto px-4 py-2 text-sm [scrollbar-width:none]">
+          {nav.map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="shrink-0 rounded-full px-3 py-1.5 font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              {label}
+            </a>
+          ))}
+          <InternshipInterestDialog
+            triggerClassName="ml-auto shrink-0 rounded-full bg-secondary px-4 py-1.5 font-semibold text-secondary-foreground hover:bg-secondary/90"
+            analyticsEvent="internship_apply_clicked"
+            analyticsProperties={{ location: "sticky_nav" }}
+          >
+            Apply
+          </InternshipInterestDialog>
+        </div>
+      </nav>
+
       <DefinitiveAnswer eyebrow="Internship Programs at Archer Infotech, Pune">
-        Archer Infotech runs four internship paths for IT learners in Pune.
-        The Academic Internship / OJT path runs 4 to 16 weeks and is mapped to
-        the requirement a college shares with us. The 3-Month Skill + Project
-        Internship is a 12-week portfolio-focused track. The MCA
-        Final-Semester Internship / Project runs 3 to 4 months as an
-        end-to-end SDLC project with report and viva support. The 6-Month
-        Job-Ready Internship adds deep specialisation and interview
-        preparation. Final-year students can take it as the{" "}
+        Archer Infotech runs four internship paths for IT learners in Pune. The Academic Internship / OJT path runs 4
+        to 16 weeks and is mapped to the requirement a college shares with us. The 3-Month Skill + Project Internship
+        is a 12-week portfolio-focused track. The MCA Final-Semester Internship / Project runs 3 to 4 months as an
+        end-to-end SDLC project with report and viva support. The 6-Month Job-Ready Internship adds deep
+        specialisation and interview preparation. Final-year students can take it as the{" "}
         <Link href="/final-year-internship" className="underline underline-offset-2">
           Final Year Internship &amp; AI-Assisted Full Stack Program
         </Link>{" "}
-        in Java or Python, at ₹20,000 online or ₹45,000 in the classroom. Technology tracks include Java, Python, MERN and .NET
-        Full Stack, Data Analytics, Data Science and Machine Learning,
-        Generative AI, Software Testing and QA Automation, and Cloud and
-        DevOps. All paths run in classroom, live-online or hybrid format from
-        the Kothrud campus, include a mentor, an industry-style project,
-        logbook and report guidance, and an Archer Infotech Internship
-        Completion Certificate. Final credit acceptance is governed by your
-        college or university.
+        in Java or Python, at ₹20,000 online or ₹45,000 in the classroom. Technology tracks include Java, Python, MERN
+        and .NET Full Stack, Data Analytics, Data Science and Machine Learning, Generative AI, Software Testing and QA
+        Automation, and Cloud and DevOps. All paths run in classroom, live-online or hybrid format from the Kothrud
+        campus, include a mentor, an industry-style project, logbook and report guidance, and an Archer Infotech
+        Internship Completion Certificate. Final credit acceptance is governed by your college or university.
       </DefinitiveAnswer>
 
-      {/* Choose your internship goal — the page's real entry point. */}
-      <section className="py-16">
+      {/* ───────────── Four paths ───────────── */}
+      <section id="paths" className="scroll-mt-28 py-16 md:scroll-mt-40 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <h2 className="mb-3 text-3xl font-bold">
-              Choose your internship goal
-            </h2>
-            <p className="text-muted-foreground">
-              Four paths, named by the situation you are in rather than by how
-              long they run. If none of them quite fits your college&rsquo;s
-              requirement, tell us and we will map one.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <caption className="sr-only">
-                Archer Infotech internship paths compared by audience,
-                duration and outcome
-              </caption>
-              <thead>
-                <tr className="bg-muted/50">
-                  <th scope="col" className="p-4 text-left font-semibold">Path</th>
-                  <th scope="col" className="p-4 text-left font-semibold">Best for</th>
-                  <th scope="col" className="p-4 text-left font-semibold">Typical duration</th>
-                  <th scope="col" className="p-4 text-left font-semibold">Primary outcome</th>
-                </tr>
-              </thead>
-              <tbody>
-                {INTERNSHIP_PATHS.map((path) => (
-                  <tr key={path.name} className="border-t">
-                    <th scope="row" className="p-4 text-left font-medium">
-                      {path.name}
-                    </th>
-                    <td className="p-4 text-muted-foreground">{path.bestFor}</td>
-                    <td className="p-4 text-muted-foreground">{path.duration}</td>
-                    <td className="p-4 text-muted-foreground">{path.outcome}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* College Internship / OJT — the section this page most needed. */}
-      <section className="bg-muted/30 py-16">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="mb-3 text-3xl font-bold">
-              Need an internship for your college curriculum?
-            </h2>
-            <p className="mb-6 text-muted-foreground">
-              Share your college&rsquo;s internship or OJT requirement with us —
-              duration, hours, domain and documentation format. We will help map
-              your internship plan to the requirement and provide structured
-              mentoring, project work, progress reviews and completion
-              documentation.
-            </p>
-
-            <h3 className="mb-3 font-semibold">Support can include</h3>
-            <ul className="mb-6 grid gap-2 sm:grid-cols-2">
-              {COLLEGE_DOCS.map((doc) => (
-                <li key={doc} className="flex gap-2.5 text-sm">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <span className="text-muted-foreground">{doc}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Stated plainly rather than buried: we do not control credit. */}
-            <blockquote className="mb-6 border-l-4 border-secondary bg-background p-4 text-sm text-muted-foreground">
-              Final approval and credit acceptance are governed by your college
-              or university. We provide documentation support and map the plan
-              to the requirement you share with us — we cannot guarantee credits
-              on your college&rsquo;s behalf.
-            </blockquote>
-
-            <InternshipInterestDialog triggerClassName="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-              Share your college requirement
-            </InternshipInterestDialog>
-          </div>
-        </div>
-      </section>
-
-      {/* What you will actually do + what you leave with. */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-10 lg:grid-cols-2">
-            <div>
-              <h2 className="mb-3 text-2xl font-bold">
-                What you will actually do
-              </h2>
-              <p className="mb-5 text-sm text-muted-foreground">
-                Project-based work, not certificate-only participation.
-              </p>
-              <ul className="space-y-2.5">
-                {WHAT_YOU_DO.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm">
-                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span className="text-muted-foreground">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="mb-3 text-2xl font-bold">What you leave with</h2>
-              <p className="mb-5 text-sm text-muted-foreground">
-                Evidence for the job hunt, not only for the college file.
-              </p>
-              <ul className="space-y-2.5">
-                {CAREER_OUTCOMES.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm">
-                    <Award className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
-                    <span className="text-muted-foreground">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Why Intern with Us?</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Our internship programs are designed to bridge the gap between
-              academic learning and industry requirements.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: Laptop,
-                title: "Live Projects",
-                description: "Work on real client projects and build your portfolio",
-              },
-              {
-                icon: Users,
-                title: "Expert Mentorship",
-                description: "Get guidance from industry professionals with 10+ years experience",
-              },
-              {
-                icon: Award,
-                title: "Certificate",
-                description: "Receive an industry-recognized internship certificate",
-              },
-              {
-                icon: Briefcase,
-                title: "Job Opportunities",
-                description: "placement assistance with our corporate partners",
-              },
-            ].map((benefit) => (
-              <Card key={benefit.title} className="group transition-shadow hover:shadow-lg">
-                <CardContent className="pt-6 text-center">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4 transition-colors group-hover:bg-primary">
-                    <benefit.icon className="h-6 w-6 text-primary transition-colors group-hover:text-primary-foreground" />
+          <SectionHead
+            eyebrow="Choose your internship goal"
+            title="Four paths, named by your situation"
+            intro={
+              <>
+                Pick the one that matches why you need an internship, not how long it runs. If none fits your
+                college&rsquo;s requirement exactly, tell us and we will map one.
+              </>
+            }
+          />
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {INTERNSHIP_PATHS.map((path, i) => (
+              <article
+                key={path.id}
+                className={`relative flex flex-col rounded-2xl border p-6 transition hover:shadow-xl ${
+                  path.recommended ? "border-secondary/60 bg-secondary/[0.06] ring-1 ring-secondary/30" : "bg-card"
+                }`}
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="text-4xl font-bold text-muted-foreground/25">0{i + 1}</span>
+                  {path.recommended ? (
+                    <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-secondary-foreground">
+                      Recommended
+                    </span>
+                  ) : (
+                    <InternshipIcon name={path.icon} className="h-6 w-6 text-primary" />
+                  )}
+                </div>
+                <p className="mb-1 text-sm italic text-muted-foreground">&ldquo;{path.situation}&rdquo;</p>
+                <h3 className="mb-4 text-xl font-bold">{path.name}</h3>
+                <dl className="mb-5 space-y-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Best for</dt>
+                    <dd>{path.bestFor}</dd>
                   </div>
-                  <h3 className="font-semibold mb-2">{benefit.title}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {benefit.description}
-                  </p>
-                </CardContent>
-              </Card>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Typical duration</dt>
+                    <dd className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden /> {path.duration}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Primary outcome</dt>
+                    <dd>{path.outcome}</dd>
+                  </div>
+                </dl>
+                <InternshipInterestDialog
+                  triggerClassName={`mt-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                    path.recommended
+                      ? "bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                      : "border hover:border-primary hover:text-primary"
+                  }`}
+                  defaultPath={path.dialogPath}
+                  analyticsEvent="internship_apply_clicked"
+                  analyticsProperties={{ path: path.id, location: "path_card" }}
+                >
+                  Choose this path <ArrowRight className="h-4 w-4" aria-hidden />
+                </InternshipInterestDialog>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Programs Section with Tabs */}
-      <section className="py-16">
+      {/* ───────────── Programs ───────────── */}
+      <section id="programs" className="scroll-mt-28 bg-muted/40 py-16 md:scroll-mt-40 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Available Programs</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Choose from our range of technology-focused internship programs
-              designed to give you hands-on experience.
-            </p>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHead
+              eyebrow="Available programs"
+              title="Pick a technology track"
+              intro="Every program is hybrid: classroom at Kothrud, live online, or a mix."
+            />
           </div>
-
-          <Tabs defaultValue="diploma" className="w-full">
-            <TabsList
-              size="lg"
-              className="mx-auto mb-8 grid max-w-3xl grid-cols-1 gap-2 border border-primary/10 bg-primary/5 shadow-sm sm:grid-cols-2"
-            >
+          <Tabs defaultValue="six" className="w-full">
+            <TabsList className="mb-8 inline-flex h-auto rounded-full border bg-background p-1 shadow-sm">
               <TabsTrigger
-                value="diploma"
-                className="gap-2 border border-transparent bg-transparent text-foreground/70 hover:bg-background/70 hover:text-foreground data-active:border-primary/15 data-active:bg-background data-active:text-primary data-active:shadow-sm"
+                value="six"
+                className="gap-2 rounded-full px-5 py-2 data-active:bg-primary data-active:text-primary-foreground"
               >
-                <GraduationCap className="h-5 w-5 shrink-0" />
-                <span>3-Month Internship</span>
+                <Award className="h-4 w-4" aria-hidden /> 6-month · {SIX_MONTH_PROGRAMS.length}
               </TabsTrigger>
               <TabsTrigger
-                value="degree"
-                className="gap-2 border border-transparent bg-transparent text-foreground/70 hover:bg-background/70 hover:text-foreground data-active:border-primary/15 data-active:bg-background data-active:text-primary data-active:shadow-sm"
+                value="three"
+                className="gap-2 rounded-full px-5 py-2 data-active:bg-primary data-active:text-primary-foreground"
               >
-                <Award className="h-5 w-5 shrink-0" />
-                <span>6-Month Internship</span>
+                <GraduationCap className="h-4 w-4" aria-hidden /> 3-month · {THREE_MONTH_PROGRAMS.length}
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="diploma">
-              <div className="mb-6 text-center">
-                <Badge className="bg-secondary/10 text-secondary mb-2">Foundation + Exposure</Badge>
-                <p className="text-muted-foreground">
-                  Perfect for students looking to gain foundational skills and industry exposure
-                </p>
-              </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {diplomaPrograms.map((program) => (
-                  <ProgramCard key={program.id} program={program} />
+            <TabsContent value="six">
+              <DurationSummary which="six" />
+              <div className="space-y-10">
+                {sixMonthGroups.map((group) => (
+                  <div key={group.track}>
+                    <h3 className="mb-4 flex items-center gap-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                      {group.track}
+                      <span className="h-px flex-1 bg-border" />
+                    </h3>
+                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {group.programs.map((program) => (
+                        <ProgramCard key={program.id} program={program} />
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </TabsContent>
 
-            <TabsContent value="degree">
-              <div className="mb-6 text-center">
-                <Badge className="bg-secondary/10 text-secondary mb-2">Specialization + Industry + Placement</Badge>
-                <p className="text-muted-foreground">
-                  Comprehensive programs designed to make you job-ready with specialized skills
-                </p>
-              </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {degreePrograms.map((program) => (
+            <TabsContent value="three">
+              <DurationSummary which="three" />
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {THREE_MONTH_PROGRAMS.map((program) => (
                   <ProgramCard key={program.id} program={program} />
                 ))}
               </div>
@@ -671,166 +424,175 @@ export default function InternshipsPage() {
         </div>
       </section>
 
-      {/* Comparison Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Choose Your Path</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Compare our programs to find the best fit for your career goals
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* 3-Month Internship Card */}
-            <Card className="border-2 border-primary/20">
-              <CardHeader className="text-center bg-primary/5">
-                <GraduationCap className="h-12 w-12 text-primary mx-auto mb-2" />
-                <CardTitle className="text-2xl">3-Month Internship</CardTitle>
-                <p className="text-muted-foreground">Foundation internship track</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <ul className="space-y-3">
-                  {[
-                    "Foundation skills building",
-                    "Industry exposure",
-                    "Live project experience",
-                    "Certificate on completion",
-                    "Basic placement support",
-                    "Perfect for students",
-                  ].map((item, index) => (
-                    <li key={index} className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <InternshipInterestDialog
-                  triggerClassName="inline-flex items-center justify-center w-full gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors mt-6"
-                  defaultPath="3-Month Skill + Project Internship"
-                  analyticsEvent="internship_apply_clicked"
-                  analyticsProperties={{ duration: "3-month", location: "comparison_card" }}
-                >
-                  Apply for 3-Month Internship
-                </InternshipInterestDialog>
-              </CardContent>
-            </Card>
+      {/* ───────────── Current interns ───────────── */}
+      <CurrentInternsSection />
 
-            {/* 6-Month Internship Card */}
-            <Card className="border-2 border-secondary">
-              <CardHeader className="text-center bg-secondary/10">
-                <div className="absolute top-2 right-2">
-                  <Badge className="bg-secondary text-secondary-foreground">Recommended</Badge>
-                </div>
-                <Award className="h-12 w-12 text-secondary mx-auto mb-2" />
-                <CardTitle className="text-2xl">6-Month Internship</CardTitle>
-                <p className="text-muted-foreground">Advanced job-ready internship track</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <ul className="space-y-3">
-                  {[
-                    "Deep specialization tracks",
-                    "Industry-level projects",
-                    "AI/Cloud integration skills",
-                    "Resume & interview prep",
-                    "placement assistance",
-                    "Perfect for job seekers",
-                  ].map((item, index) => (
-                    <li key={index} className="flex items-start gap-2">
-                      <CheckCircle className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <InternshipInterestDialog
-                  triggerClassName="inline-flex items-center justify-center w-full gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors mt-6"
-                  defaultPath="6-Month Job-Ready Internship"
-                  analyticsEvent="internship_apply_clicked"
-                  analyticsProperties={{ duration: "6-month", location: "comparison_card" }}
-                >
-                  Apply for 6-Month Internship
-                </InternshipInterestDialog>
-                <Link
-                  href="/final-year-internship"
-                  className="mt-3 block text-center text-sm font-medium text-primary underline-offset-2 hover:underline"
-                >
-                  Final-year student? See the full 6-month Java &amp; Python program, syllabus and fees
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Eligibility Section */}
-      <section className="py-16">
+      {/* ───────────── Journey + outcomes ───────────── */}
+      <section id="journey" className="scroll-mt-28 py-16 md:scroll-mt-40 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold mb-6">Eligibility Criteria</h2>
-              <ul className="space-y-4">
-                {[
-                  "Currently pursuing or completed B.Tech/BCA/MCA/B.Sc (IT/CS) or Diploma",
-                  "Basic understanding of programming concepts",
-                  "Eagerness to learn and work on real projects",
-                  "Good communication skills",
-                  "Ability to commit full-time for the program duration",
-                ].map((item, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
-                    <span>{item}</span>
+          <SectionHead
+            eyebrow="What you will actually do"
+            title="Project work, not certificate-only participation"
+            intro="The order an internship runs in, from your first day to the final demo."
+          />
+          <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <ol className="relative grid gap-3 sm:grid-cols-2">
+              {INTERNSHIP_JOURNEY.map((step, i) => (
+                <li
+                  key={step.title}
+                  className={`flex gap-4 rounded-2xl border bg-card p-4 ${
+                    i === INTERNSHIP_JOURNEY.length - 1 ? "sm:col-span-2" : ""
+                  }`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="font-semibold">{step.title}</p>
+                    <p className="text-sm text-muted-foreground">{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="gradient-hero relative overflow-hidden rounded-3xl p-7 text-white lg:sticky lg:top-44 lg:self-start">
+              <Sparkles aria-hidden className="absolute right-6 top-6 h-8 w-8 text-secondary/60" />
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-secondary">What you leave with</p>
+              <h3 className="mb-2 text-2xl font-bold">Evidence for the job hunt</h3>
+              <p className="mb-5 text-sm text-white/70">Not only for the college file.</p>
+              <ul className="space-y-3">
+                {CAREER_OUTCOMES.map((item) => (
+                  <li key={item} className="flex gap-3 text-sm text-white/90">
+                    <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden />
+                    {item}
                   </li>
                 ))}
               </ul>
             </div>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <GraduationCap className="h-6 w-6 text-secondary" />
-                  How to Apply
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="space-y-4">
-                  {[
-                    "Fill out the enquiry form with your details",
-                    "Choose your preferred internship track (3-month/6-month)",
-                    "Attend a brief technical assessment",
-                    "Interview with our team leads",
-                    "Start your internship journey!",
-                  ].map((step, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm font-medium shrink-0">
-                        {index + 1}
-                      </span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-                <InternshipInterestDialog
-                  triggerClassName="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors mt-6 w-full justify-center"
-                  analyticsEvent="internship_apply_clicked"
-                  analyticsProperties={{ location: "how_to_apply_section" }}
-                >
-                  Enquire About Internship Programs
-                </InternshipInterestDialog>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </section>
 
-      {/* FAQ block + FAQPage JSON-LD — eligibility, certificate validity,
-          3 vs 6 month difference, stipend / fee, placement conversion.
-          P8-08. */}
+      {/* ───────────── College / OJT ───────────── */}
+      <section id="college" className="scroll-mt-28 bg-muted/40 py-16 md:scroll-mt-40 md:py-24">
+        <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-2 lg:items-center">
+          <div>
+            <SectionHead
+              eyebrow="College internship / OJT"
+              title="Need an internship for your college curriculum?"
+              intro={
+                <>
+                  Share your college&rsquo;s internship or OJT requirement: duration, hours, domain and documentation
+                  format. We map your internship plan to it and provide structured mentoring, project work, progress
+                  reviews and completion documentation.
+                </>
+              }
+            />
+            <div className="mb-6 grid gap-3 sm:grid-cols-3">
+              {[
+                { icon: Building2, label: "Kothrud campus, Pune" },
+                { icon: MonitorSmartphone, label: "Classroom, online or hybrid" },
+                { icon: Users, label: "A named mentor" },
+              ].map(({ icon: Icon, label }) => (
+                <div key={label} className="flex items-center gap-2 rounded-xl border bg-background px-3 py-2.5 text-sm">
+                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden /> {label}
+                </div>
+              ))}
+            </div>
+            {/* Stated plainly rather than buried: we do not control credit. */}
+            <div className="mb-6 flex gap-3 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+              <p>
+                Final approval and credit acceptance are governed by your college or university. We provide
+                documentation support and map the plan to the requirement you share with us; we cannot guarantee
+                credits on your college&rsquo;s behalf.
+              </p>
+            </div>
+            <InternshipInterestDialog
+              triggerClassName="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-semibold text-primary-foreground transition hover:bg-primary/90"
+              defaultPath="Academic Internship / OJT (4–16 weeks)"
+              analyticsEvent="internship_apply_clicked"
+              analyticsProperties={{ location: "college_section" }}
+            >
+              Share your college requirement <ArrowRight className="h-4 w-4" aria-hidden />
+            </InternshipInterestDialog>
+          </div>
+
+          {/* The document checklist, drawn as a folder. */}
+          <div className="relative">
+            <div className="absolute -top-3 left-6 h-6 w-32 rounded-t-xl bg-primary" aria-hidden />
+            <div className="relative rounded-2xl rounded-tl-none border-t-4 border-primary bg-card p-6 shadow-xl">
+              <p className="mb-4 flex items-center gap-2 font-semibold">
+                <FolderOpen className="h-5 w-5 text-primary" aria-hidden /> Your internship file can include
+              </p>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {COLLEGE_DOCS.map((doc) => (
+                  <li key={doc} className="flex gap-2.5 text-sm">
+                    <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                    <span className="text-muted-foreground">{doc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────── Eligibility + how to apply ───────────── */}
+      <section id="apply" className="scroll-mt-28 py-16 md:scroll-mt-40 md:py-24">
+        <div className="container mx-auto px-4">
+          <SectionHead eyebrow="How to apply" title="From enquiry to day one in five steps" center />
+          <ol className="mb-14 grid gap-4 md:grid-cols-5">
+            {HOW_TO_APPLY.map((step, i) => (
+              <li key={step.title} className="relative rounded-2xl border bg-card p-5 text-center">
+                {i < HOW_TO_APPLY.length - 1 && (
+                  <span aria-hidden className="absolute -right-4 top-1/2 hidden h-px w-4 bg-border md:block" />
+                )}
+                <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-secondary/15 text-sm font-bold text-secondary">
+                  {i + 1}
+                </span>
+                <p className="font-semibold">{step.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{step.detail}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="grid gap-6 rounded-3xl border bg-muted/30 p-6 md:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <h3 className="mb-4 text-xl font-bold">Eligibility criteria</h3>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {ELIGIBILITY.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-sm">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2 lg:w-72">
+              <InternshipInterestDialog
+                triggerClassName="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary px-6 font-semibold text-secondary-foreground transition hover:bg-secondary/90"
+                analyticsEvent="internship_apply_clicked"
+                analyticsProperties={{ location: "how_to_apply_section" }}
+              >
+                Enquire about internships
+              </InternshipInterestDialog>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5" aria-hidden /> Kothrud campus, Pune · classroom, online or hybrid
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <FaqSection
         heading="Internship FAQs"
         intro="Eligibility, certificates, the difference between 3-month and 6-month tracks, fees, and how the program connects to placement."
         items={internshipsFaqs}
       />
 
-      {/* P5-17 — newsletter banner. */}
-      <section className="py-8 bg-background border-t">
-        <div className="container mx-auto px-4 max-w-3xl">
+      <section className="border-t bg-background py-8">
+        <div className="container mx-auto max-w-3xl px-4">
           <NewsletterSignupForm
             placement="internships"
             variant="banner"
@@ -840,34 +602,36 @@ export default function InternshipsPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 gradient-hero text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Ready to Start Your Career?
-          </h2>
-          <p className="text-white/80 mb-6 max-w-2xl mx-auto">
-            Apply for our internship program and get hands-on experience that
-            will set you apart in the job market. placement assistance for
-            selected 6-month internship tracks.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <InternshipInterestDialog
-              triggerClassName="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors"
-              analyticsEvent="internship_apply_clicked"
-              analyticsProperties={{ location: "final_cta" }}
-            >
-              Apply Now
-            </InternshipInterestDialog>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-2 bg-white/10 text-white px-6 py-3 rounded-lg font-medium hover:bg-white/20 transition-colors"
-            >
-              Explore Courses
-            </Link>
+      {/* ───────────── Final CTA ───────────── */}
+      <section className="px-4 pb-16">
+        <div className="relative container mx-auto overflow-hidden rounded-3xl bg-[oklch(0.2_0.05_258)] px-6 py-14 text-center text-white md:py-20">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-secondary/30 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-primary/70 blur-3xl" />
+          <div className="relative">
+            <h2 className="mb-4 text-3xl font-bold md:text-4xl">Ready to start your career?</h2>
+            <p className="mx-auto mb-8 max-w-2xl text-white/75">
+              Apply for an internship and get hands-on experience that sets you apart in the job market. Placement
+              assistance is available on selected 6-month internship tracks.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <InternshipInterestDialog
+                triggerClassName="inline-flex h-12 items-center gap-2 rounded-xl bg-secondary px-6 font-semibold text-secondary-foreground transition hover:bg-secondary/90"
+                analyticsEvent="internship_apply_clicked"
+                analyticsProperties={{ location: "final_cta" }}
+              >
+                Apply now <ArrowRight className="h-4 w-4" aria-hidden />
+              </InternshipInterestDialog>
+              <Link
+                href="/courses"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/20 px-6 font-semibold text-white transition hover:bg-white/10"
+              >
+                Explore courses
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
       <SourceCitations
         heading="Sources"
         intro="References for the claims made on this page."
@@ -879,7 +643,6 @@ export default function InternshipsPage() {
           },
         ]}
       />
-
     </>
   );
 }

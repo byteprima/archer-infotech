@@ -66,7 +66,6 @@ async function ensureAdmin(): Promise<ActionResult | null> {
 function bust() {
   revalidatePath("/admin");
   revalidatePath("/admin/seminars");
-  revalidatePath("/seminars");
   revalidatePath("/corporate-training");
 }
 

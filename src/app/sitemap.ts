@@ -238,7 +238,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const courseLocationHub: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/courses/in`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/placement-drives`, lastModified: EVERGREEN, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/seminars`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.6 },
   ];
   const courseLocationPages: MetadataRoute.Sitemap = courseLocations.map(
     (c) => ({

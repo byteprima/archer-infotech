@@ -49,14 +49,7 @@ const mainNavItems = [
     ],
   },
   { name: "Internships", href: "/internships" },
-  {
-    name: "Corporate Training",
-    href: "/corporate-training",
-    children: [
-      { name: "What we deliver", href: "/corporate-training" },
-      { name: "Sessions delivered", href: "/seminars" },
-    ],
-  },
+  { name: "Corporate Training", href: "/corporate-training" },
   { name: "Batch Schedule", href: "/batch-schedule" },
   { name: "Blog", href: "/blog" },
   { name: "About", href: "/about" },

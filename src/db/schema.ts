@@ -1569,6 +1569,36 @@ export type Seminar = typeof seminars.$inferSelect;
 export type NewSeminar = typeof seminars.$inferInsert;
 
 /**
+ * Reviews of a delivered session, written by people who attended it.
+ *
+ * Anyone can submit one from /corporate-training, so nothing here is public
+ * until an admin approves it: rows start as "pending" and only "approved"
+ * rows render. The email is for verification and is never shown.
+ */
+export const seminarReviews = sqliteTable("seminar_reviews", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  seminarId: integer("seminar_id").notNull(),
+  reviewerName: text("reviewer_name").notNull(),
+  /** e.g. "Software Engineer" or "Final-year B.E. student". */
+  reviewerRole: text("reviewer_role"),
+  reviewerOrganisation: text("reviewer_organisation"),
+  email: text("email").notNull(),
+  /** 1–5. */
+  rating: integer("rating").notNull(),
+  content: text("content").notNull(),
+  linkedinUrl: text("linkedin_url"),
+  githubUrl: text("github_url"),
+  /** Any other public profile: portfolio, X, Instagram, YouTube… */
+  otherProfileUrl: text("other_profile_url"),
+  /** "pending" | "approved" | "rejected" */
+  status: text("status").notNull().default("pending"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
+});
+
+export type SeminarReview = typeof seminarReviews.$inferSelect;
+
+/**
  * Newsletter subscribers — kept apart from `leads` on purpose. Someone who
  * wants the monthly email has not made a course enquiry, so they must not
  * inflate lead counts or land in a counsellor's list. Email is the identity;
