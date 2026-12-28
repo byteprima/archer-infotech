@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { courses, categories } from "@/data/courses";
 import { bootcamps } from "@/data/bootcamps";
+import { publishedFoundationCourses } from "@/data/careercode-foundations";
 import { FYI_LAST_REVIEWED, FYI_PATH } from "@/data/final-year-internship";
 import { teamMembers } from "@/data/team";
 import { neighbourhoods } from "@/data/locations";
@@ -178,6 +179,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
+  // CareerCode Foundational Track course pages (only the published ones).
+  const careerCodeFoundationPages: MetadataRoute.Sitemap = publishedFoundationCourses.map((c) => ({
+    url: `${baseUrl}/bootcamps/careercode/${c.slug}`,
+    lastModified: BOOTCAMP,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
   // Trainer pages — Pillar 1 #18 (E-E-A-T author bylines, evergreen cadence).
   const trainerListingPage: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/trainers`, lastModified: EVERGREEN, changeFrequency: "monthly", priority: 0.7 },
@@ -293,6 +302,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...videoPages,
     ...bootcampListingPage,
     ...bootcampPages,
+    ...careerCodeFoundationPages,
     ...trainerListingPage,
     ...trainerPages,
     ...locationListingPage,

@@ -360,7 +360,10 @@ def esc_rich(text):
     return out
 
 
-def build_programme(md_path, out_path, course_title):
+def build_programme(md_path, out_path, course_title,
+                    eyebrow="FINAL YEAR INTERNSHIP PROGRAMME",
+                    cta_path="/final-year-internship",
+                    keyword="final year internship"):
     raw = open(md_path, encoding="utf-8").read()
     st = styles()
     st["cell"] = ParagraphStyle("cell", parent=st["li"], fontSize=8.3, leading=11)
@@ -393,7 +396,7 @@ def build_programme(md_path, out_path, course_title):
         topMargin=MARGIN + HEADER_H, bottomMargin=MARGIN + FOOTER_H,
         title=f"{course_title} — {ORG}, Pune",
         author=ORG, subject=f"{course_title} syllabus",
-        keywords=f"{course_title}, final year internship, Archer Infotech, Pune",
+        keywords=f"{course_title}, {keyword}, Archer Infotech, Pune",
     )
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="body")
     doc.addPageTemplates([
@@ -486,7 +489,7 @@ def build_programme(md_path, out_path, course_title):
                 seen_title = True
                 # Cover band: navy block with the track title in white.
                 band = Table([
-                    [Paragraph("SYLLABUS &nbsp;·&nbsp; FINAL YEAR INTERNSHIP PROGRAMME", st["band_eyebrow"])],
+                    [Paragraph(f"SYLLABUS &nbsp;·&nbsp; {esc(eyebrow)}", st["band_eyebrow"])],
                     [Paragraph(esc_rich(text), st["band_title"])],
                     [Paragraph(
                         f"{ORG}, Kothrud, Pune &nbsp;·&nbsp; Live online &amp; classroom "
@@ -538,7 +541,7 @@ def build_programme(md_path, out_path, course_title):
     story.append(Spacer(1, 10))
     story.append(boxed(Paragraph(
         f"<b>Apply or book a free counselling call.</b> {ORG}, {ADDRESS}. "
-        f"Phone / WhatsApp {PHONE}. Email {EMAIL}. Web {SITE}/final-year-internship",
+        f"Phone / WhatsApp {PHONE}. Email {EMAIL}. Web {SITE}{cta_path}",
         st["callout"],
     ), GOLD_SOFT, GOLD))
 
@@ -560,8 +563,15 @@ if __name__ == "__main__":
              "sections, '###' sub-sections, real tables and '>' callouts "
              "(the final-year internship track syllabi).",
     )
+    ap.add_argument("--eyebrow", default="FINAL YEAR INTERNSHIP PROGRAMME",
+                    help="programme style: label above the cover title.")
+    ap.add_argument("--cta-path", default="/final-year-internship",
+                    help="programme style: site path printed in the closing box.")
+    ap.add_argument("--keyword", default="final year internship",
+                    help="programme style: extra PDF metadata keyword.")
     a = ap.parse_args()
     if a.style == "programme":
-        print("written:", build_programme(a.md, a.out, a.title))
+        print("written:", build_programme(a.md, a.out, a.title,
+                                          a.eyebrow, a.cta_path, a.keyword))
     else:
         print("written:", build(a.md, a.out, a.title, a.style))

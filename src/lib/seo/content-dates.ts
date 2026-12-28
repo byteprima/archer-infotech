@@ -34,6 +34,9 @@ export const COURSE_LAST_REVIEWED = "2026-06-11";
  */
 export const BOOTCAMP_LAST_REVIEWED = "2026-05-08";
 
+/** CareerCode Foundational Track course pages (/bootcamps/careercode/<course>). */
+export const CAREERCODE_FOUNDATIONS_LAST_REVIEWED = "2026-12-29";
+
 /**
  * Evergreen marketing surfaces (Home, About, Placements, Courses index,
  * Bootcamps index, Trainers, Contact, Internships, Corporate Training,

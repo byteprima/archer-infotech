@@ -11,6 +11,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   internship_interest: "Internship form",
   final_year_internship: "Final-year internship page",
   codeleap_2027: "CodeLeap 2027 page",
+  careercode_foundations: "CareerCode foundation course page",
   career_skills_course: "Aptitude / English course page",
 };
 

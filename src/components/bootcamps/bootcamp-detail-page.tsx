@@ -33,6 +33,7 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { LastUpdated } from "@/components/seo/last-updated";
 import { BOOTCAMP_LAST_REVIEWED } from "@/lib/seo/content-dates";
 import { FaqSection } from "@/components/seo/faq-section";
+import { CareerCodeFoundationalTrack } from "@/components/bootcamps/careercode-foundational-track";
 
 /* C1 perf: heavy interactive sub-trees (TrackTabs / FoundationCurriculum
  * Accordion / ProgramTabs) live in their own client chunk and lazy-hydrate
@@ -181,6 +182,9 @@ function getAnchorSections(bootcamp: Bootcamp) {
   const sections: { href: string; label: string }[] = [
     { href: "#overview", label: "Overview" },
     { href: "#why-join", label: "Why Join" },
+    ...(bootcamp.id === "careercode"
+      ? [{ href: "#foundational-track", label: "Foundational Track" }]
+      : []),
     { href: "#curriculum", label: structure.contentLabel },
   ];
 
@@ -1091,6 +1095,10 @@ export function BootcampDetailPage({
           </div>
         </section>
       )}
+
+      {/* CareerCode's Foundational Track: six foundation courses for second,
+          third and final-year students, ahead of the specialisation tracks. */}
+      {bootcamp.id === "careercode" && <CareerCodeFoundationalTrack />}
 
       <section id="curriculum" className="py-16 md:py-20">
         <div className="container mx-auto px-4">

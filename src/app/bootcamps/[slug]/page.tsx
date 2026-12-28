@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageEvent } from "@/components/analytics/page-event";
 import { BootcampDetailPage } from "@/components/bootcamps/bootcamp-detail-page";
 import { CodeLeap2027Page } from "@/components/bootcamps/codeleap-2027-page";
+import { CareerCodePage } from "@/components/bootcamps/careercode/careercode-page";
 import { codeleap2027 } from "@/data/codeleap-2027";
 import {
   BreadcrumbJsonLd,
@@ -104,6 +105,8 @@ export default async function BootcampPage({ params }: BootcampPageProps) {
 
       {isCodeLeap ? (
         <CodeLeap2027Page lastReviewed={BOOTCAMP_LAST_REVIEWED} />
+      ) : slug === "careercode" ? (
+        <CareerCodePage bootcamp={bootcamp} nextBatch={nextBatch} lastReviewed={BOOTCAMP_LAST_REVIEWED} />
       ) : (
         <BootcampDetailPage bootcamp={bootcamp} slug={slug} nextBatch={nextBatch} />
       )}
